@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>智哨 · 成都地铁全网首末班时刻表</title>
+<style>
+  :root{
+    --stage:#2e2e58; --card:#ffffff; --ink:#1d1d2b; --fg:#4a4b60; --muted:#9a9bb0;
+    --line:#eef0f5; --brand:#3f54c8; --ok-bg:#d8f5ea; --ok:#0a9d6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{background:linear-gradient(160deg,#34346a,#26264d);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    padding:28px 16px;display:flex;justify-content:center;align-items:flex-start}
+  .sheet{width:100%;max-width:900px;background:var(--card);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.34);overflow:hidden}
+  .hd{display:flex;align-items:center;justify-content:space-between;padding:24px 30px 18px;border-bottom:1px solid var(--line)}
+  .hd h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.4px;color:var(--ink)}
+  .hd .x{width:34px;height:34px;border:0;background:transparent;color:#9a9bb0;font-size:24px;cursor:pointer;line-height:1;border-radius:50%}
+  .hd .x:hover{background:#f2f3f8;color:var(--ink)}
+  .sub{padding:16px 30px 6px}
+  .stats{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .stat{background:#f2f4fc;color:#4150a0;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px}
+  .stat b{font-size:14px}
+  .badge-real{display:inline-flex;align-items:center;gap:5px;background:var(--ok-bg);color:var(--ok);font-size:11px;font-weight:800;padding:5px 10px;border-radius:7px;letter-spacing:.4px}
+  .filters{padding:12px 30px 20px;display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--fg);font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+  .chip:hover{border-color:#c7cbe8}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(63,84,200,.32)}
+  .chip .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .chip.on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+  .body{padding:20px 30px 26px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .lncard{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .lnhd{display:flex;align-items:center;gap:10px;padding:12px 15px;background:#fafbfe}
+  .bar{width:5px;height:22px;border-radius:3px;flex:none}
+  .lnname{font-size:15px;font-weight:800}
+  .lncnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
+  .dir{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:11px 15px;border-top:1px solid var(--line);font-size:13px}
+  .dir .to{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dir .to small{color:var(--muted);font-size:11px;margin-left:6px}
+  .dir .t b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px}
+  .dir .t span{color:var(--muted);font-size:11px;margin-right:5px}
+  .dir .t{text-align:right;white-space:nowrap}
+  .ft{padding:18px 30px 24px;background:#fafbfe;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+  .ft p{margin:0;font-size:12px;color:#8a8ba0;line-height:1.75}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  @media(max-width:680px){.grid{grid-template-columns:1fr}.hd,.sub,.filters,.body,.ft{padding-left:18px;padding-right:18px}.hd h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="hd">
+    <h1>首末班时刻 · 成都地铁全网</h1>
+    <button class="x" id="closeBtn" title="close">×</button>
+  </div>
+  <div class="sub">
+    <div class="stats">
+      <span class="stat"><b>17</b> 条线路</span>
+      <span class="stat"><b>37</b> 个运行方向</span>
+      <span class="badge-real">● REAL 官方时刻</span>
+      <span class="stat" style="background:#fff6e8;color:#a86a00">部分线路 ESTIMATED 估算</span>
+    </div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="body"><div class="grid" id="grid"></div></div>
+  <div class="ft">
+    <span class="badge-real" style="flex:none">REAL</span>
+    <p>时刻来自成都轨道集团官方时刻表及公开时刻数据，为各方向始发站的首班 / 末班发车时间（仅载客车次，按当日运行图口径）。<b>数据分级</b>：1/3/4/5/6/8/9/10/13/27/30 号线为 REAL 官方时刻；2/7/17/18/19 号线及 S3 线暂无官方逐站时刻，表中为 ESTIMATED 估算值，仅供大致参考，赶车请以「末班车安全」页的单车次判定为准。环线、支线及机场线按实际运行方向分别列出；末班跨零点时刻已折算为当日 24 小时制。</p>
+  </div>
+</div>
+
+<script>
+const LINES = [{"key":"l1","name":"1号线","color":"#1E6FC4","dirs":[{"to":"科学城","from":"韦家碾","first":"06:10:00","last":"22:50:00"},{"to":"韦家碾","from":"科学城","first":"06:10:00","last":"22:50:00"},{"to":"五根松","from":"韦家碾","first":"06:15:00","last":"23:00:00"},{"to":"韦家碾（支线）","from":"五根松","first":"06:15:00","last":"23:00:00"}]},{"key":"l2","name":"2号线","color":"#D98B1F","dirs":[{"to":"龙泉驿","from":"犀浦","first":"06:10:00","last":"23:00:00"},{"to":"犀浦","from":"龙泉驿","first":"06:10:00","last":"23:00:00"}]},{"key":"l3","name":"3号线","color":"#E0432F","dirs":[{"to":"成都医学院","from":"双流西站","first":"06:00:00","last":"22:50:00"},{"to":"双流西站","from":"成都医学院","first":"06:10:00","last":"22:50:00"}]},{"key":"l4","name":"4号线","color":"#3B8C3B","dirs":[{"to":"西河","from":"万盛","first":"06:10:00","last":"23:00:00"},{"to":"万盛","from":"西河","first":"06:10:00","last":"23:00:00"}]},{"key":"l5","name":"5号线","color":"#8E44AD","dirs":[{"to":"华桂路","from":"回龙","first":"06:10:00","last":"22:50:00"},{"to":"回龙","from":"华桂路","first":"06:10:00","last":"22:50:00"}]},{"key":"l6","name":"6号线","color":"#A6791A","dirs":[{"to":"兰家沟","from":"望丛祠","first":"06:10:00","last":"22:30:00"},{"to":"望丛祠","from":"兰家沟","first":"06:10:00","last":"22:30:00"}]},{"key":"l7","name":"7号线","color":"#00A2E8","dirs":[{"to":"北站西二路","from":"火车北站","first":"06:18:00","last":"23:59:00"},{"to":"火车北站","from":"北站西二路","first":"06:17:00","last":"23:21:00"}]},{"key":"l8","name":"8号线","color":"#1ABC9C","dirs":[{"to":"龙港","from":"桂龙路","first":"06:00:00","last":"23:00:00"},{"to":"桂龙路","from":"龙港","first":"06:00:00","last":"23:00:00"}]},{"key":"l9","name":"9号线","color":"#7D3C98","dirs":[{"to":"金融城东","from":"黄田坝","first":"06:10:00","last":"23:00:00"},{"to":"黄田坝","from":"金融城东","first":"06:10:00","last":"23:00:00"}]},{"key":"l10","name":"10号线","color":"#0096D7","dirs":[{"to":"太平园","from":"新平","first":"06:00:00","last":"22:40:00"},{"to":"新平","from":"太平园","first":"06:00:00","last":"23:10:00"}]},{"key":"l13","name":"13号线","color":"#0055A4","dirs":[{"to":"瓦窑滩","from":"龙安","first":"06:10:00","last":"22:50:00"},{"to":"龙安","from":"瓦窑滩","first":"06:10:00","last":"23:00:00"}]},{"key":"l17","name":"17号线","color":"#00A651","dirs":[{"to":"九江北","from":"高洪","first":"06:10:00","last":"23:00:00"},{"to":"高洪","from":"九江北","first":"06:10:00","last":"23:00:00"}]},{"key":"l18","name":"18号线","color":"#0D47A1","dirs":[{"to":"天府机场北","from":"火车南站","first":"06:00:00","last":"23:30:00"},{"to":"火车南站","from":"天府机场北","first":"06:00:00","last":"23:30:00"}]},{"key":"l19","name":"19号线","color":"#F5A623","dirs":[{"to":"金星","from":"天府机场北","first":"06:05:00","last":"23:25:00"},{"to":"天府机场北","from":"金星","first":"06:00:00","last":"23:00:00"},{"to":"双流机场2航站楼东","from":"天府机场北","first":"06:05:00","last":"23:35:00"}]},{"key":"l27","name":"27号线","color":"#F5A623","dirs":[{"to":"石佛","from":"蜀鑫路","first":"06:10:00","last":"23:00:00"},{"to":"蜀鑫路","from":"石佛","first":"06:10:00","last":"22:40:00"}]},{"key":"l30","name":"30号线","color":"#E4002B","dirs":[{"to":"双流机场2航站楼东","from":"龙泉驿火车站南","first":"06:10:00","last":"23:10:00"},{"to":"龙泉驿火车站南","from":"双流机场2航站楼东","first":"06:10:00","last":"23:10:00"}]},{"key":"s3","name":"S3线","color":"#9d9d9e","dirs":[{"to":"资阳北站","from":"福田","first":"06:30:00","last":"22:00:00"},{"to":"福田","from":"资阳北站","first":"06:30:00","last":"22:00:00"}]}];
+const filters=document.getElementById('filters'), grid=document.getElementById('grid');
+
+function renderFilters(active){
+  const all=`<div class="chip ${active==='all'?'on':''}" data-k="all">全部线路</div>`;
+  const chips=LINES.map(l=>`<div class="chip ${active===l.key?'on':''}" data-k="${l.key}"><span class="dot" style="background:${l.color}"></span>${l.name}</div>`).join('');
+  filters.innerHTML=all+chips;
+  filters.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>render(c.dataset.k)));
+}
+function render(key){
+  renderFilters(key);
+  const list = key==='all'?LINES:LINES.filter(l=>l.key===key);
+  grid.innerHTML = list.map(l=>{
+    const rows=l.dirs.map(d=>`<div class="dir">
+      <div class="to">开往 ${esc(d.to)}</div>
+      <div class="t"><span>首班</span><b>${d.first}</b></div>
+      <div class="t"><span>末班</span><b>${d.last}</b></div>
+    </div>`).join('');
+    return `<div class="lncard">
+      <div class="lnhd"><span class="bar" style="background:${l.color}"></span>
+        <span class="lnname" style="color:${l.color}">${l.name}</span>
+        <span class="lncnt">${l.dirs.length} 个方向</span></div>
+      ${rows}</div>`;
+  }).join('') || '<div class="empty">该线路暂无时刻数据</div>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+document.getElementById('closeBtn').addEventListener('click',()=>alert('这是原型预览页面，关闭按钮仅作展示。'));
+render('all');
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>智哨出行 · 新视觉提案</title>
+<style>
+:root{
+  --paper:#F7F6F2; --surface:#FFFFFF; --ink:#16181A; --muted:#6B6F73; --faint:#9A9E9F;
+  --line:#D9D7D0; --line-soft:#E9E7E0; --accent:#C8452D; --accent-soft:#FBEFEA;
+  --ok:#1F6E4B; --ok-soft:#EAF3ED; --warn:#9A6B12; --warn-soft:#FBF2DF;
+  --blue:#1D5AA8; --green:#1F6E4B; --orange:#B25E16;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:#E9E8E3;color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.preview-bar{position:sticky;top:0;z-index:99;background:#16181A;color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.preview-bar .lbl{font-size:13px;font-weight:700;letter-spacing:.5px}
+.preview-bar .lbl em{font-style:normal;color:#9AA0A6;font-weight:400;margin-left:10px}
+.switches{display:flex;gap:6px;flex-wrap:wrap}
+.switches button{border:1px solid #3A3D42;background:transparent;color:#C9CDD2;font-size:12px;padding:6px 13px;cursor:pointer;border-radius:2px}
+.switches button.on{background:#fff;color:#16181A;border-color:#fff;font-weight:700}
+.frame{max-width:1120px;margin:26px auto 80px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 #fff inset,0 18px 50px rgba(0,0,0,.08)}
+.view{display:none}
+.view.on{display:block}
+
+/* ============ 顶栏：细线 + 字导航，无胶囊 ============ */
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+.nav{max-width:1040px;margin:0 auto;height:64px;display:flex;align-items:center;gap:32px;padding:0 24px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.4px;white-space:nowrap}
+.logo .mark{width:20px;height:20px;background:var(--accent);position:relative;display:inline-block}
+.logo .mark:before,.logo .mark:after{content:"";position:absolute;background:#fff}
+.logo .mark:before{left:9px;top:3px;bottom:3px;width:2px}
+.logo .mark:after{top:9px;left:3px;right:3px;height:2px}
+.logo small{display:block;font-size:10px;color:var(--faint);font-weight:500;letter-spacing:1.5px;line-height:1}
+.nav nav{display:flex;gap:26px;flex:1}
+.nav nav a{font-size:13.5px;color:var(--muted);cursor:pointer;padding:20px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.nav nav a:hover{color:var(--ink)}
+.nav nav a.active{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.nav .right{display:flex;align-items:center;gap:18px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.nav .right .entry{color:var(--accent);font-weight:700;cursor:pointer}
+.nav .right .clock{font-family:var(--mono)}
+
+main{max-width:1040px;margin:0 auto;padding:44px 24px 80px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+
+/* ============ 首页 ============ */
+.hero-title{font-size:40px;font-weight:800;letter-spacing:-1.5px;line-height:1.25;margin-bottom:10px}
+.hero-sub{font-size:15px;color:var(--muted);margin-bottom:34px}
+.searchline{display:grid;grid-template-columns:1fr 34px 1fr auto;gap:10px;align-items:stretch;border-top:2px solid var(--ink);padding-top:18px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;height:46px;border:1px solid var(--line);background:var(--surface);padding:0 13px;font-size:16px;font-weight:600;color:var(--ink);outline:none;border-radius:0}
+.field input:focus{border-color:var(--ink)}
+.swap{display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);cursor:pointer;border:1px solid var(--line);background:var(--surface)}
+.go{background:var(--ink);color:#fff;border:none;padding:0 30px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;border-radius:0}
+.go:hover{background:var(--accent)}
+.meta-row{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.meta-row b{color:var(--ink);font-family:var(--mono);font-weight:600}
+
+.sec{margin-top:52px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:9px;margin-bottom:0}
+.sec-h h2{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.sec-h span{font-size:12px;color:var(--faint)}
+.rows{list-style:none}
+.rows li{border-bottom:1px solid var(--line-soft);display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:15px 0}
+.rows .r-main{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rows .r-main b{font-size:16px;font-weight:700}
+.rows .r-main .arrow{color:var(--faint);font-size:12px}
+.rows .r-meta{font-size:12px;color:var(--muted)}
+.rows .r-time{font-family:var(--mono);font-size:19px;font-weight:700;letter-spacing:-.5px}
+.rows .r-time small{display:block;font-family:inherit;font-size:10.5px;color:var(--faint);font-weight:500;text-align:right;letter-spacing:0}
+.rows .ln{display:inline-block;width:3px;height:15px;vertical-align:-2px;margin-right:8px}
+
+.note-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+.note-item{padding:16px 0;border-bottom:1px solid var(--line-soft)}
+.note-item .tag{font-family:var(--mono);font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:1px}
+.note-item p{font-size:13.5px;margin-top:6px;color:var(--ink)}
+.note-item small{color:var(--faint);font-size:11.5px}
+
+/* ============ 路线规划结果 ============ */
+.plan-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:26px;flex-wrap:wrap}
+.plan-head h2{font-size:30px;font-weight:800;letter-spacing:-1px}
+.plan-head .od{font-size:13px;color:var(--muted);margin-top:4px}
+.plan-head .facts{display:flex;gap:26px}
+.fact{text-align:right}
+.fact span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:1px}
+.fact b{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-1px}
+
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.tabs a{font-size:13.5px;color:var(--muted);padding:0 0 11px;border-bottom:2px solid transparent;cursor:pointer}
+.tabs a.active{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+
+.result{border:1px solid var(--line);background:var(--surface)}
+.result-top{display:grid;grid-template-columns:150px 1fr auto;gap:24px;padding:24px 26px;border-bottom:1px solid var(--line);align-items:center}
+.dep{font-family:var(--mono);font-size:46px;font-weight:700;letter-spacing:-3px;line-height:1}
+.dep small{display:block;font-family:inherit;font-size:10.5px;letter-spacing:1px;color:var(--faint);font-weight:500;margin-top:6px}
+.route-brand{display:flex;align-items:center;gap:12px}
+.lnbox{width:34px;height:34px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.lnbox.green{background:var(--green)} .lnbox.orange{background:var(--orange)}
+.route-brand b{font-size:17px}
+.route-brand p{font-size:12.5px;color:var(--muted)}
+.cert{border:1px solid var(--line);padding:7px 12px;font-size:11.5px;font-weight:700;color:var(--ok)}
+.cert.est{color:var(--warn)}
+
+.timeline{padding:26px 26px 18px}
+.tl-row{display:grid;grid-template-columns:78px 26px 1fr auto;gap:14px;align-items:center;padding:9px 0;font-size:14px}
+.tl-time{font-family:var(--mono);font-weight:700;font-size:15px}
+.tl-dot{width:9px;height:9px;border:2px solid var(--ink);border-radius:50%;justify-self:center;background:var(--surface)}
+.tl-dot.fill{background:var(--accent);border-color:var(--accent)}
+.tl-name b{font-weight:700}
+.tl-name small{color:var(--faint);font-size:11px;margin-left:8px}
+.tl-tag{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.tl-line{grid-column:2;width:2px;height:18px;background:var(--line);justify-self:center;margin:-6px 0}
+.result-foot{display:flex;gap:20px;flex-wrap:wrap;padding:14px 26px;background:var(--paper);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.result-foot b{color:var(--ink);font-family:var(--mono)}
+
+.disclaimer{margin-top:20px;padding:16px 18px;border-left:3px solid var(--warn);background:var(--warn-soft);font-size:13px;color:#5E4410}
+.disclaimer b{color:var(--warn)}
+
+/* ============ 末班车 ============ */
+.big-answer{border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:30px 0 26px;display:grid;grid-template-columns:auto 1fr;gap:42px;align-items:end}
+.big-num{font-family:var(--mono);font-size:74px;font-weight:700;letter-spacing:-5px;line-height:.95}
+.big-num small{display:block;font-size:12px;font-family:inherit;letter-spacing:2px;color:var(--faint);font-weight:500;margin-top:12px}
+.answer-detail p{font-size:16px;font-weight:600;margin-bottom:14px}
+.answer-detail .metrics{display:flex;gap:32px;flex-wrap:wrap}
+.answer-detail .metrics div span{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.answer-detail .metrics div b{font-family:var(--mono);font-size:20px}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:40px}
+.cols h3{font-size:15px;font-weight:800;border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.cols p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.cols .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.cols .kv b{font-family:var(--mono)}
+
+/* ============ 我的 ============ */
+.account{border:1px solid var(--line);background:var(--surface);padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.account .who b{font-size:19px}
+.account .who p{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:3px}
+.btn-line{border:1px solid var(--ink);background:transparent;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;border-radius:0}
+.btn-line:hover{background:var(--ink);color:#fff}
+.btn-solid{background:var(--ink);color:#fff;border:none;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;border-radius:0}
+
+.foot{max-width:1040px;margin:0 auto;padding:0 24px 40px;color:var(--faint);font-size:11.5px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:820px){
+  .nav{gap:14px;padding:0 16px}.nav nav{display:none}
+  main{padding:30px 16px 60px}
+  .hero-title{font-size:30px}
+  .searchline{grid-template-columns:1fr;gap:8px}.swap{height:32px}
+  .result-top{grid-template-columns:1fr;gap:14px}.cert{justify-self:start}
+  .cols,.note-grid{grid-template-columns:1fr}
+  .big-answer{grid-template-columns:1fr;gap:18px}.big-num{font-size:56px}
+  .plan-head .facts{width:100%;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <div class="lbl">智哨出行 · 新视觉提案 <em>交通信息设计风格 / 可点上方切换页面</em></div>
+  <div class="switches">
+    <button class="on" data-v="home">首页</button>
+    <button data-v="plan">路线规划</button>
+    <button data-v="last">末班车安全</button>
+    <button data-v="me">我的</button>
+  </div>
+</div>
+
+<div class="frame">
+
+<!-- ==================== 首页 ==================== -->
+<div class="view on" id="v-home">
+  <header><div class="nav">
+    <div class="logo"><span class="mark"></span><div>智哨<small>ZHISHAO</small></div></div>
+    <nav><a class="active">首页</a><a>路线规划</a><a>末班车安全</a><a>周边服务</a><a>我的</a></nav>
+    <div class="right"><span class="clock">11月17日 周二 20:18</span><span class="entry">登录</span></div>
+  </div></header>
+  <main>
+    <div class="eyebrow">成都轨道交通 · 出行查询</div>
+    <h1 class="hero-title">今晚还能赶上吗？</h1>
+    <p class="hero-sub">查末班车、算换乘、看票价。时刻来自官方首末班数据，推算部分会明确标注。</p>
+
+    <div class="searchline">
+      <div class="field"><label>出发站</label><input value="春熙路" /></div>
+      <div class="swap" title="交换">⇄</div>
+      <div class="field"><label>目的站</label><input value="犀浦" /></div>
+      <button class="go">查询</button>
+    </div>
+    <div class="meta-row">
+      <span>日期 <b>今天</b></span><span>运行图 <b>自动</b></span><span>天气 <b>晴 12°C</b></span><span>运营状态 <b>正常</b></span>
+    </div>
+
+    <section class="sec">
+      <div class="sec-h"><h2>常用路线</h2><span>点击直接查询</span></div>
+      <ul class="rows">
+        <li>
+          <div class="r-main"><span class="ln" style="background:var(--blue)"></span><b>春熙路</b><span class="arrow">→</span><b>犀浦</b><span class="r-meta">2号线 · 直达 · 38 分钟</span></div>
+          <div class="r-time">23:32<small>末班车</small></div>
+        </li>
+        <li>
+          <div class="r-main"><span class="ln" style="background:var(--blue)"></span><span class="ln" style="background:var(--green)"></span><b>省体育馆</b><span class="arrow">→</span><b>宽窄巷子</b><span class="r-meta">1号线 换 4号线 · 22 分钟</span></div>
+          <div class="r-time">23:04<small>最晚换乘</small></div>
+        </li>
+        <li>
+          <div class="r-main"><span class="ln" style="background:var(--orange)"></span><b>天府广场</b><span class="arrow">→</span><b>龙泉驿</b><span class="r-meta">2号线 · 直达 · 46 分钟</span></div>
+          <div class="r-time">23:37<small>末班车</small></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>运营提示</h2><span>成都轨道集团</span></div>
+      <div class="note-grid">
+        <div class="note-item"><div class="tag">公告</div><p>周末部分线路行车间隔调整，请以站台广播为准。</p><small>示例内容 · 后端下发</small></div>
+        <div class="note-item"><div class="tag">提示</div><p>末班车前请确认列车终点方向，避免误乘区间折返车。</p><small>出行常识</small></div>
+      </div>
+    </section>
+  </main>
+  <div class="foot">智哨出行 · 时刻数据来自官方首末班表与运行图推演，可信度分级标注 · 最终以车站公告为准</div>
+</div>
+
+<!-- ==================== 路线规划 ==================== -->
+<div class="view" id="v-plan">
+  <header><div class="nav">
+    <div class="logo"><span class="mark"></span><div>智哨<small>ZHISHAO</small></div></div>
+    <nav><a>首页</a><a class="active">路线规划</a><a>末班车安全</a><a>周边服务</a><a>我的</a></nav>
+    <div class="right"><span class="clock">11月17日 周二 20:18</span><span class="entry">登录</span></div>
+  </div></header>
+  <main>
+    <div class="plan-head">
+      <div><div class="eyebrow">路线规划</div><h2>春熙路 → 犀浦</h2><div class="od">今天 · 2号线 · 无换乘</div></div>
+      <div class="facts">
+        <div class="fact"><span>车程</span><b>38′</b></div>
+        <div class="fact"><span>票价</span><b>¥6</b></div>
+        <div class="fact"><span>末班</span><b>23:32</b></div>
+      </div>
+    </div>
+
+    <div class="tabs"><a class="active">末班规划</a><a>日常出行</a></div>
+
+    <div class="result">
+      <div class="result-top">
+        <div class="dep">23:32<small>最晚发车</small></div>
+        <div class="route-brand">
+          <span class="lnbox">2</span>
+          <div><b>2号线 · 全程车</b><p>开往 犀浦 · 车次 L20239 · 预计 00:10 到达</p></div>
+        </div>
+        <div class="cert">官方实测时刻</div>
+      </div>
+      <div class="timeline">
+        <div class="tl-row"><div class="tl-time">23:32</div><div class="tl-dot fill"></div><div class="tl-name"><b>春熙路</b><small>上车</small></div><div class="tl-tag">起点</div></div>
+        <div class="tl-line"></div>
+        <div class="tl-row"><div class="tl-time">23:40</div><div class="tl-dot"></div><div class="tl-name"><b>天府广场</b><small>可换 1号线</small></div><div class="tl-tag">途经</div></div>
+        <div class="tl-line"></div>
+        <div class="tl-row"><div class="tl-time">00:10</div><div class="tl-dot fill"></div><div class="tl-name"><b>犀浦</b><small>下车</small></div><div class="tl-tag">终点</div></div>
+      </div>
+      <div class="result-foot"><span>步行到站 <b>8 分钟</b></span><span>站台余量 <b>5 分钟</b></span><span>全车程 <b>38 分钟</b></span><span>建议出门 <b>23:19</b></span></div>
+    </div>
+
+    <div class="disclaimer"><b>时刻说明：</b>本方案发车时刻来自官方首末班表（实测）。列表中标"推算"的车次由运行图推演，建议额外预留 3 分钟，并以站台屏幕为准。</div>
+
+    <section class="sec">
+      <div class="sec-h"><h2>备选方案</h2><span>2 个可赶上</span></div>
+      <ul class="rows">
+        <li><div class="r-main"><span class="ln" style="background:var(--blue)"></span><b>23:26 发车</b><span class="r-meta">2号线 · 区间车至 犀浦</span></div><div class="r-time">23:26<small>官方实测</small></div></li>
+        <li><div class="r-main"><span class="ln" style="background:var(--blue)"></span><span class="ln" style="background:var(--green)"></span><b>23:18 发车</b><span class="r-meta">2号线 换 6号线 · 稍早但更稳</span></div><div class="r-time">23:18<small>推算</small></div></li>
+      </ul>
+    </section>
+  </main>
+  <div class="foot">智哨出行 · 每条方案均经真实停靠序列校验，非载客车次已排除</div>
+</div>
+
+<!-- ==================== 末班车安全 ==================== -->
+<div class="view" id="v-last">
+  <header><div class="nav">
+    <div class="logo"><span class="mark"></span><div>智哨<small>ZHISHAO</small></div></div>
+    <nav><a>首页</a><a>路线规划</a><a class="active">末班车安全</a><a>周边服务</a><a>我的</a></nav>
+    <div class="right"><span class="clock">11月17日 周二 20:18</span><span class="entry">登录</span></div>
+  </div></header>
+  <main>
+    <div class="eyebrow">末班车安全</div>
+    <div class="big-answer">
+      <div class="big-num">23:19<small>最晚出门</small></div>
+      <div class="answer-detail">
+        <p>现在出发来得及。您还有充足时间到达车站并赶上末班车。</p>
+        <div class="metrics">
+          <div><span>步行到站</span><b>8′</b></div>
+          <div><span>安检余量</span><b>5′</b></div>
+          <div><span>实际余量</span><b>5′</b></div>
+          <div><span>推荐车次</span><b>L20239</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div><h3>为什么不是"末班车发车时间"</h3>
+        <p>时刻表上最晚的车，未必能到你要去的站。回库车、调试车、中途折返的区间车都看起来更晚，实际坐不上。</p>
+        <p>智哨逐车次核对真实停靠序列，并用模型过滤非载客车次，只把"确实能到"的车推荐给你。</p>
+      </div>
+      <div><h3>本次判定明细</h3>
+        <div class="kv"><span>出发 / 到达</span><b>春熙路 → 犀浦</b></div>
+        <div class="kv"><span>最晚上车</span><b>23:32</b></div>
+        <div class="kv"><span>预计到达</span><b>00:10</b></div>
+        <div class="kv"><span>时刻来源</span><b>官方实测</b></div>
+        <div class="kv"><span>运行图</span><b>工作日 · 含高峰</b></div>
+      </div>
+    </div>
+  </main>
+  <div class="foot">以上时刻为推算建议，实际以车站公告与运营方信息为准</div>
+</div>
+
+<!-- ==================== 我的 ==================== -->
+<div class="view" id="v-me">
+  <header><div class="nav">
+    <div class="logo"><span class="mark"></span><div>智哨<small>ZHISHAO</small></div></div>
+    <nav><a>首页</a><a>路线规划</a><a>末班车安全</a><a>周边服务</a><a class="active">我的</a></nav>
+    <div class="right"><span class="clock">11月17日 周二 20:18</span><span class="entry">手机用户_8000</span></div>
+  </div></header>
+  <main>
+    <div class="eyebrow">个人中心</div>
+    <div class="account">
+      <div class="who"><b>手机用户_8000</b><p>138****8000 · 已登录</p></div>
+      <button class="btn-line">退出登录</button>
+    </div>
+
+    <section class="sec">
+      <div class="sec-h"><h2>收藏路线</h2><span>登录后多设备同步</span></div>
+      <ul class="rows">
+        <li><div class="r-main"><span class="ln" style="background:var(--blue)"></span><b>春熙路 → 犀浦</b><span class="r-meta">2号线 · 收藏于 11月12日</span></div><button class="btn-line">查看</button></li>
+        <li><div class="r-main"><span class="ln" style="background:var(--blue)"></span><span class="ln" style="background:var(--green)"></span><b>省体育馆 → 宽窄巷子</b><span class="r-meta">换 4号线 · 收藏于 11月10日</span></div><button class="btn-line">查看</button></li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>出门提醒</h2><span>到点前 10 分钟提示</span></div>
+      <ul class="rows">
+        <li><div class="r-main"><b>春熙路 → 犀浦</b><span class="r-meta">最晚 23:19 出门</span></div><button class="btn-line">删除</button></li>
+      </ul>
+    </section>
+  </main>
+  <div class="foot">未登录时数据仅存本机；登录后自动迁移到账号，换设备同步。</div>
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('.switches button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.switches button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+    document.getElementById('v-'+b.dataset.v).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>

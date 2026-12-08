@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.StopTimeMapper">
+
+    <select id="findByTripId" resultType="StopTime">
+        SELECT trip_id, stop_id, stop_name, stop_seq, arr_min, dep_min, arr_time, dep_time
+        FROM stop_times
+        WHERE trip_id = #{tripId}
+        ORDER BY stop_seq
+    </select>
+
+    <!-- 批量加载停靠序列，避免逐车次查询造成的 N+1 -->
+    <select id="findByTripIds" resultType="StopTime">
+        SELECT trip_id, stop_id, stop_name, stop_seq, arr_min, dep_min, arr_time, dep_time
+        FROM stop_times
+        WHERE trip_id IN
+        <foreach collection="tripIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY trip_id, stop_seq
+    </select>
+
+</mapper>

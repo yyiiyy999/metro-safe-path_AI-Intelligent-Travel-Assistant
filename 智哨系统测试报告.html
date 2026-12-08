@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>智哨系统 · 系统化测试报告</title>
+<style>
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --panel-2:#fafbfd; --ink:#1f2733; --muted:#6b7686;
+  --line:#e3e8ef; --accent:#2563eb; --accent-dim:#eaf1ff;
+  --p0:#dc2626; --p1:#ea580c; --p2:#d97706; --p3:#0891b2; --ok:#16a34a;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);line-height:1.68;font-size:14.5px;
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px 90px}
+a{color:var(--accent)}
+
+/* header */
+.top{padding:50px 0 26px;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);border:1px solid #bfd3f7;border-radius:999px;
+  padding:4px 12px;background:var(--accent-dim);font-weight:600}
+h1{font-size:34px;line-height:1.22;margin:16px 0 8px;letter-spacing:-.5px}
+h1 span{color:var(--accent)}
+.lede{color:var(--muted);max-width:780px;margin:0;font-size:15px}
+.metaline{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px;font-size:12.5px;color:var(--muted)}
+.metaline b{color:var(--ink);font-weight:600}
+.metaline code{font-family:var(--mono);font-size:12px;color:#475569;background:#eef2f7;padding:1px 6px;border-radius:4px}
+
+section{padding-top:44px}
+.sec-no{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.08em;font-weight:600}
+h2{font-size:22px;margin:5px 0 5px;letter-spacing:-.2px}
+.sec-sub{color:var(--muted);font-size:13.5px;max-width:840px;margin:0 0 22px}
+h3{font-size:15.5px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.muted{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px}
+
+/* verdict */
+.verdict{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:6px}
+.verdict .big{padding:24px 26px;border-radius:12px;border:1px solid #b7e4c7;
+  background:linear-gradient(180deg,#eafaef,#f3fbf6)}
+.verdict .big .grade{font-family:var(--mono);font-size:13px;color:var(--ok);letter-spacing:.06em;font-weight:600}
+.verdict .big h3{font-size:20px;margin:8px 0 10px;line-height:1.45}
+.verdict .big p{margin:0;font-size:14px;color:#374151}
+.scores{display:flex;flex-direction:column;gap:11px}
+.score-row{display:grid;grid-template-columns:120px 1fr 46px;align-items:center;gap:12px;font-size:12.5px}
+.score-row .track{height:7px;border-radius:99px;background:#eef2f7;overflow:hidden}
+.score-row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80)}
+.score-row .v{font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--muted)}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px 18px 16px}
+.kpi .n{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1;color:var(--accent)}
+.kpi .n.g{color:var(--ok)} .kpi .n.o{color:var(--p1)}
+.kpi .l{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:11px 12px;
+  border-bottom:1px solid var(--line);letter-spacing:.03em;background:var(--panel-2);text-transform:uppercase}
+.tbl td{padding:9px 12px;border-bottom:1px solid #f0f3f7;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .id{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tbl .mono{color:#475569}
+.pill{display:inline-block;font-size:11px;border-radius:5px;padding:1px 8px;font-weight:600;white-space:nowrap}
+.pill.ok{color:#15803d;background:#dcfce7;border:1px solid #bbf7d0}
+.pill.p0{color:#b91c1c;background:#fee2e2;border:1px solid #fecaca}
+.pill.p1{color:#c2410c;background:#ffedd5;border:1px solid #fed7aa}
+.pill.p2{color:#a16207;background:#fef9c3;border:1px solid #fde68a}
+.pill.p3{color:#0e7490;background:#cffafe;border:1px solid #a5f3fc}
+
+/* defect cards */
+.defs{display:grid;gap:14px}
+.def{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--p2);border-radius:10px;padding:17px 20px}
+.def.p0{border-left-color:var(--p0)} .def.p1{border-left-color:var(--p1)}
+.def.p2{border-left-color:var(--p2)} .def.p3{border-left-color:var(--p3)}
+.def-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:7px}
+.def-id{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.def h3{font-size:15.5px;margin:0}
+.def .loc{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto;background:#f1f5f9;padding:2px 7px;border-radius:4px}
+.def p{margin:5px 0 0;font-size:13.5px;color:#374151}
+.def .blk{margin-top:10px;display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:12.5px}
+.def .blk .k{font-weight:600;color:var(--muted)}
+.def code{font-family:var(--mono);font-size:11.5px;background:#eef2f7;color:#b91c1c;padding:1px 5px;border-radius:4px}
+
+/* module bars */
+.mods{display:grid;gap:10px}
+.mod{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:14px;font-size:13px}
+.mod .track{height:22px;border-radius:6px;background:#eef2f7;overflow:hidden;display:flex}
+.mod .track .p{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80)}
+.mod .track .f{height:100%;background:#f87171}
+.mod .cnt{font-family:var(--mono);font-size:12px;text-align:right;color:var(--muted)}
+
+/* two col */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+ul.clean{margin:0;padding-left:18px}
+ul.clean li{margin:6px 0;font-size:13.5px;color:#374151}
+ul.clean li b{color:var(--ink)}
+
+.foot{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+
+@media(max-width:760px){
+  .verdict,.two{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:0 16px 60px} h1{font-size:27px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <span class="eyebrow">◆ Systematic QA Report</span>
+  <h1>智哨系统 · <span>系统化测试报告</span></h1>
+  <p class="lede">对「智哨 · 城市轨道交通末班车安全智能预警系统」开展的接口功能、数据一致性、静态代码与前端原型的系统化检测。本报告为黑盒 + 白盒结合的独立测试结论。</p>
+  <div class="metaline">
+    <span>被测对象 <b>智哨便携版 v1.0.0</b></span>
+    <span>技术栈 <code>Spring Boot 3.3.5 · MySQL 8 · MongoDB</code></span>
+    <span>测试日期 <b>2026-11-24</b></span>
+    <span>报告版本 <b>v1.0</b></span>
+  </div>
+</div>
+
+<!-- 结论 -->
+<section>
+  <div class="sec-no">01 / EXECUTIVE SUMMARY</div>
+  <h2>总体结论</h2>
+  <p class="sec-sub">系统核心功能与数据完整性强，接口与数据测试全部通过；但静态审查发现若干需修复的缺陷，其中 1 项已动态复现为真实业务逻辑问题。</p>
+  <div class="verdict">
+    <div class="big">
+      <div class="grade">● 质量评级：良好（有条件通过）</div>
+      <h3>功能可用、数据可靠，建议修复已确认缺陷后上线</h3>
+      <p>接口层 63/63、数据层 31/31 全部通过，参数校验与安全拦截到位。静态审查共识别 <b>10 项缺陷</b>，其中跨日缓存串日期问题已实测复现，需优先修复；其余为安全加固与原型可用性问题。</p>
+    </div>
+    <div class="scores">
+      <div class="score-row"><span>接口功能</span><div class="track"><i style="width:100%"></i></div><span class="v">100%</span></div>
+      <div class="score-row"><span>数据一致性</span><div class="track"><i style="width:100%"></i></div><span class="v">100%</span></div>
+      <div class="score-row"><span>安全性</span><div class="track"><i style="width:70%"></i></div><span class="v">70%</span></div>
+      <div class="score-row"><span>代码健壮性</span><div class="track"><i style="width:75%"></i></div><span class="v">75%</span></div>
+      <div class="score-row"><span>前端可用性</span><div class="track"><i style="width:72%"></i></div><span class="v">72%</span></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="n g">94</div><div class="l">测试用例总数</div></div>
+    <div class="kpi"><div class="n g">94</div><div class="l">通过用例</div></div>
+    <div class="kpi"><div class="n o">10</div><div class="l">静态审查缺陷</div></div>
+    <div class="kpi"><div class="n">23.5<span style="font-size:14px">ms</span></div><div class="l">接口响应中位数</div></div>
+  </div>
+</section>
+
+<!-- 测试范围 -->
+<section>
+  <div class="sec-no">02 / SCOPE & METHOD</div>
+  <h2>测试范围与方法</h2>
+  <p class="sec-sub">四个维度协同：黑盒接口测试 + 数据库直查 + 后端源码审查 + 前端原型评审。</p>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th style="width:120px">维度</th><th>手段</th><th style="width:110px">覆盖量</th><th style="width:90px">结果</th></tr></thead>
+      <tbody>
+        <tr><td><b>接口/功能</b></td><td>HTTP 请求逐个调用全部对外接口，覆盖正常流程、必填校验、非法入参、鉴权、边界与探索性攻击</td><td class="mono">63 项</td><td><span class="pill ok">全部通过</span></td></tr>
+        <tr><td><b>数据一致性</b></td><td>MySQL 直查：表完整性、引用完整性、时刻表逻辑、换乘分级、预测概率分布、账号表</td><td class="mono">31 项</td><td><span class="pill ok">全部通过</span></td></tr>
+        <tr><td><b>后端静态审查</b></td><td>源码走查：异常处理、安全、边界、并发、业务一致性、坏味道</td><td class="mono">8 项问题</td><td><span class="pill p2">见缺陷</span></td></tr>
+        <tr><td><b>前端原型审查</b></td><td>3 个 HTML 页面评审：功能、交互、数据一致性、可访问性、XSS</td><td class="mono">2 项问题</td><td><span class="pill p2">见缺陷</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 模块通过率 -->
+<section>
+  <div class="sec-no">03 / MODULE RESULTS</div>
+  <h2>接口模块执行情况</h2>
+  <p class="sec-sub">按业务模块聚合的接口与功能测试结果，各模块均 100% 通过。</p>
+  <div class="card mods">
+    <div class="mod"><span>基础服务 <span class="muted">(11)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">11 / 11</span></div>
+    <div class="mod"><span>核心查询 <span class="muted">(13)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">13 / 13</span></div>
+    <div class="mod"><span>增值服务 <span class="muted">(5)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">5 / 5</span></div>
+    <div class="mod"><span>统计与 AI <span class="muted">(7)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">7 / 7</span></div>
+    <div class="mod"><span>参数异常 <span class="muted">(10)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">10 / 10</span></div>
+    <div class="mod"><span>健壮性 <span class="muted">(5)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">5 / 5</span></div>
+    <div class="mod"><span>账号鉴权 <span class="muted">(8)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">8 / 8</span></div>
+    <div class="mod"><span>用户数据 <span class="muted">(5)</span></span><div class="track"><div class="p" style="width:100%"></div></div><span class="cnt">5 / 5</span></div>
+  </div>
+</section>
+
+<!-- 关键验证 -->
+<section>
+  <div class="sec-no">04 / KEY VERIFICATIONS</div>
+  <h2>关键功能与安全验证</h2>
+  <p class="sec-sub">抽查具有代表性的正确行为，确认系统按设计约束运行。</p>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th style="width:170px">验证点</th><th>实测结果</th><th style="width:80px">判定</th></tr></thead>
+      <tbody>
+        <tr><td>同线末班车查询</td><td class="mono">春熙路→犀浦 末班 23:32，返回车次/到达时刻/置信度</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>跨线拒绝引导</td><td class="mono">返回 400：「跨线路出行，请使用换乘校验接口 /api/journey」</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>换乘路径校验</td><td class="mono">省体育馆→宽窄巷子，自动识别骡马市换乘，接续 4 分钟</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>票价数据分级</td><td class="mono">省体育馆→宽窄巷子 fee=2 元 / 4.3km，basis=REAL（高德）</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>SQL 注入拦截</td><td class="mono">name=' OR 1=1 -- → 400「站点不在当前线网数据中」，无注入</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>账号鉴权隔离</td><td class="mono">无 token 访问 /me 返回 401；注册/登录/收藏流程闭环正常</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>换乘分级正确性</td><td class="mono">枢纽 24 条(6min) / 三线 36 条(5min) / 常规 130 条(4min)</td><td><span class="pill ok">通过</span></td></tr>
+        <tr><td>引用完整性</td><td class="mono">停站/换乘/特征孤儿记录均为 0；预测概率 ∈ [0.00004, 0.99956]</td><td><span class="pill ok">通过</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 性能 -->
+<section>
+  <div class="sec-no">05 / PERFORMANCE</div>
+  <h2>接口性能快照</h2>
+  <p class="sec-sub">单次冷/温请求耗时（本地环境，仅供参考）。中位 23.5ms，P95 约 460ms。</p>
+  <div class="card">
+    <div class="two">
+      <div>
+        <h3>响应耗时分布</h3>
+        <div class="mods">
+          <div class="mod"><span>最快</span><div class="track"><div class="p" style="width:3%"></div></div><span class="cnt">2.8 ms</span></div>
+          <div class="mod"><span>中位数</span><div class="track"><div class="p" style="width:12%"></div></div><span class="cnt">23.5 ms</span></div>
+          <div class="mod"><span>P95</span><div class="track"><div class="f" style="width:24%"></div></div><span class="cnt">460 ms</span></div>
+          <div class="mod"><span>最慢</span><div class="track"><div class="f" style="width:48%"></div></div><span class="cnt">1894 ms</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>较慢接口 Top 4</h3>
+        <ul class="clean">
+          <li><b>每日计划（带时间）</b> ~1894ms — 首次冷启动含路径搜索</li>
+          <li><b>模型自检</b> ~1060ms — 逐树遍历 4701 条一致性校验</li>
+          <li><b>风险周报</b> ~504ms — MongoDB 查询日志聚类</li>
+          <li><b>坑人车次统计</b> ~460ms — 全网络 17 线扫描</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">※ 慢接口均为计算/聚合密集型，且多含缓存机制，二次请求显著加快；无超时（&lt;2s）与错误响应。</p>
+  </div>
+</section>
+
+<!-- 缺陷清单 -->
+<section>
+  <div class="sec-no">06 / DEFECTS</div>
+  <h2>缺陷清单</h2>
+  <p class="sec-sub">按严重级别排序。P0/P1 为已复现或高影响问题，建议优先处理。</p>
+  <div class="defs">
+
+    <div class="def p1">
+      <div class="def-top"><span class="pill p1">P1 · 已复现</span><span class="def-id">BUG-01</span><h3>跨日查询命中缓存，返回错误日期的运行图结论</h3><span class="loc">TripService.java:724</span></div>
+      <p>缓存旁路仅以 <code>minDep==null</code> 为条件，未校验 date 是否为今天；缓存键 <code>from&gt;to</code> 与运行图指纹均不含 date。用户查询未来日期时返回了今天的日历信息且标注 <code>cached:true</code>。</p>
+      <div class="blk"><span class="k">复现</span><span>先查今天「春熙路→犀浦」，再带 <code>date=2026-12-25</code> 查同一 OD → 返回 <code>calendarInfo.date=2026-11-24</code>（错误）。</span></div>
+      <div class="blk"><span class="k">影响</span><span>指定日期的末班车结论可能基于错误运行图，直接影响「安全预警」核心承诺。</span></div>
+      <div class="blk"><span class="k">建议</span><span>仅当 date 为空/今天时允许读缓存，否则跳过；或将 date 纳入缓存键与指纹。</span></div>
+    </div>
+
+    <div class="def p1">
+      <div class="def-top"><span class="pill p1">P1 · 安全</span><span class="def-id">BUG-02</span><h3>高德地图 API Key 明文硬编码在配置中</h3><span class="loc">application.yml:59</span></div>
+      <p>配置项 <code>amap.key</code> 默认值写死为真实 Key：<code>${AMAP_KEY:e023773154eaab1ce69809802dc304ab}</code>。源码与分发包均可见。</p>
+      <div class="blk"><span class="k">影响</span><span>密钥泄露、被盗刷调用额度；违反密钥管理规范。</span></div>
+      <div class="blk"><span class="k">建议</span><span>删除默认值强制环境变量注入，并在高德控制台轮换该 Key。</span></div>
+    </div>
+
+    <div class="def p1">
+      <div class="def-top"><span class="pill p1">P1 · 前端</span><span class="def-id">BUG-03</span><h3>线路规划页地图占位符未替换，核心功能整体失效</h3><span class="loc">换乘标注.html:63,255</span></div>
+      <p><code>serviceHost</code> 残留 <code>__WB_HTTP_PORT__</code> / <code>__WB_TMAP_SECRET__</code> 占位符，叠加外网 SDK；<code>TMap</code> 未加载时 <code>new TMap.Map</code> 抛 <code>ReferenceError</code>，地图与方案绘制全部失效且无降级提示。</p>
+      <div class="blk"><span class="k">影响</span><span>该页面核心展示（线路/换乘标注）在演示环境可能完全不可用。</span></div>
+      <div class="blk"><span class="k">建议</span><span>替换为真实代理地址或内置 SVG 示意图，并为 SDK 加载失败提供 try/catch 降级。</span></div>
+    </div>
+
+    <div class="def p2">
+      <div class="def-top"><span class="pill p2">P2 · 安全</span><span class="def-id">BUG-04</span><h3>缓存管理接口无鉴权，仅凭 RemoteAddr 判回环</h3><span class="loc">CacheAdminController.java:43,55,70</span></div>
+      <p><code>/api/cache/corrupt</code>、<code>/rebuild</code> 等管理接口以 <code>getRemoteAddr()</code> 判 127.0.0.1，反向代理下该值恒为回环，任何外部请求都被视为本机。</p>
+      <div class="blk"><span class="k">影响</span><span>外网可投毒缓存或触发高 CPU 重建。</span></div>
+      <div class="blk"><span class="k">建议</span><span>改用 Spring Security + 环境开关，勿信任 RemoteAddr。</span></div>
+    </div>
+
+    <div class="def p2">
+      <div class="def-top"><span class="pill p2">P2 · 安全</span><span class="def-id">BUG-05</span><h3>附件仅校验客户端 Content-Type，存在存储型 XSS 风险</h3><span class="loc">LostFoundForumController.java:66</span></div>
+      <p>上传只校验客户端可控的 <code>Content-Type</code>，不验文件魔数；<code>media()</code> 用 <code>probeContentType</code> 动态定类型，伪装 HTML 可能被当作 <code>text/html</code> 执行。</p>
+      <div class="blk"><span class="k">建议</span><span>校验文件魔数、固定白名单类型、响应加 <code>X-Content-Type-Options: nosniff</code>。</span></div>
+    </div>
+
+    <div class="def p2">
+      <div class="def-top"><span class="pill p2">P2 · 健壮性</span><span class="def-id">BUG-06</span><h3>全局异常兜底吞异常且不记日志，同时原样透出错误信息</h3><span class="loc">GlobalExceptionHandler.java:38-50</span></div>
+      <p>兜底 <code>catch(Exception)</code> 只回固定文案、不记堆栈；另一分支又原样返回 <code>getMessage()</code>，叠加服务层把异常类名拼进响应，故障难追溯且内部实现外泄。</p>
+      <div class="blk"><span class="k">建议</span><span>记录 error 级堆栈，对外仅返回安全文案与 traceId。</span></div>
+    </div>
+
+    <div class="def p3">
+      <div class="def-top"><span class="pill p3">P3 · 逻辑</span><span class="def-id">BUG-07</span><h3>长会话 ID 截断后存取键不一致，记忆永久失效</h3><span class="loc">ChatMemory.java:44</span></div>
+      <p>sid 长度 &gt;64 时写入按截断键存、查询用原键，导致会话记忆始终 miss。</p>
+      <div class="blk"><span class="k">建议</span><span>存取统一走同一规范化函数。</span></div>
+    </div>
+
+    <div class="def p3">
+      <div class="def-top"><span class="pill p3">P3 · 边界</span><span class="def-id">BUG-08</span><h3>方案列表为空时取首个元素存在越界风险</h3><span class="loc">RoutePlanService.java:323</span></div>
+      <p><code>catchable/overLimit/missed</code> 全空时 <code>ordered.get(0)</code> 可能抛 <code>IndexOutOfBoundsException</code>。</p>
+      <div class="blk"><span class="k">建议</span><span>取元素前判空。</span></div>
+    </div>
+
+    <div class="def p3">
+      <div class="def-top"><span class="pill p3">P3 · 前端</span><span class="def-id">BUG-09</span><h3>决策台反推时间校验被静默回退旁路</h3><span class="loc">末班车决策台.html:883</span></div>
+      <p><code>toMin(v) || toMin(clock())</code> 使空值/非法输入回退为场景时间，<code>isNaN</code> 提示永不触发；且无 0–1439 范围校验（「25:99」被接受）。日期选择控件赋值后提交逻辑从不读取。</p>
+      <div class="blk"><span class="k">建议</span><span>显式判空 + 正则校验 HH:MM + 范围检查。</span></div>
+    </div>
+
+    <div class="def p3">
+      <div class="def-top"><span class="pill p3">P3 · 一致性</span><span class="def-id">BUG-10</span><h3>跨页配色与数据源标注不一致</h3><span class="loc">时刻表.html / 决策台.html</span></div>
+      <p>1 号线两页配色不同（<code>#222A8C</code> vs <code>#1E6FC4</code>）；时刻表页标注「REAL 官方时刻」但部分线路无 schedule 数据、来源不明；站点数文档记 366、实测 454。</p>
+      <div class="blk"><span class="k">建议</span><span>统一设计 token 与数据源口径，同步文档。</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 建议 -->
+<section>
+  <div class="sec-no">07 / RECOMMENDATIONS</div>
+  <h2>改进建议与测试结论</h2>
+  <div class="two">
+    <div class="card">
+      <h3>修复优先级</h3>
+      <ul class="clean">
+        <li><b>立即（上线前）</b>：BUG-01 跨日缓存、BUG-02 密钥硬编码、BUG-03 地图占位符</li>
+        <li><b>短期</b>：BUG-04/05/06 鉴权与异常处理加固</li>
+        <li><b>迭代优化</b>：P3 边界与一致性问题</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>总体评价</h3>
+      <p style="font-size:13.5px;color:#374151;margin:0">系统在功能完整性与数据可靠性上表现扎实，参数校验、跨线引导、注入拦截、鉴权隔离等安全约束均按设计生效，94 项动态测试全部通过。主要短板集中在<b>缓存日期维度缺失</b>、<b>密钥与接口鉴权</b>及<b>原型可用性</b>。修复 P1 三项后，系统可满足生产使用要求。</p>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  智哨系统系统化测试报告 · 生成于 2026-11-24 · 测试执行：接口/数据自动化测试 + 源码静态审查 + 前端原型评审<br>
+  注：静态审查结论已对关键项（跨日缓存、密钥、占位符、时间校验）逐条动态/源码复核。
+</div>
+
+</div>
+</body>
+</html>

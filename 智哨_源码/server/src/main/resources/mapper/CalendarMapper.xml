@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.CalendarMapper">
+
+    <select id="findAll" resultType="CalendarEntry">
+        SELECT service_id, monday, tuesday, wednesday, thursday, friday,
+               saturday, sunday, start_date, end_date
+        FROM calendar
+        ORDER BY service_id
+    </select>
+
+    <select id="findAllDates" resultType="CalendarDate">
+        SELECT service_id, date, exception_type
+        FROM calendar_dates
+        ORDER BY date
+    </select>
+
+</mapper>

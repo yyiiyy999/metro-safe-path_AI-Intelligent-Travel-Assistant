@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>智哨 · 线路规划与换乘标注</title>
+<style>
+  :root{
+    --bg:#f5f6fb; --card:#ffffff; --ink:#14162a; --fg2:#5a5f7a; --fg3:#8b90a8;
+    --rule:#e8eaf2; --brand:#5b5bd6; --brand-soft:#eef0ff; --brand2:#7a7ae8;
+    --green:#0f9d58; --amber:#e08a00; --shadow:0 8px 30px rgba(30,34,80,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;padding:22px;display:flex;flex-direction:column;gap:16px}
+  .wrap{max-width:1180px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow)}
+  .pad{padding:20px 22px}
+
+  /* ---- 方案卡片（复刻截图） ---- */
+  .opt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .opt-title{font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .opt-reason{font-size:12.5px;line-height:1.75;color:var(--fg2);margin-top:6px;max-width:880px}
+  .opt-reason b{color:var(--ink)}
+  .btn{border:1px solid var(--rule);background:#fff;border-radius:9px;padding:7px 13px;
+    font-size:12.5px;color:var(--fg2);cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--brand2);color:var(--brand)}
+  .opt-list{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .opt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;
+    border:1.5px solid var(--rule);border-radius:12px;padding:13px 16px;cursor:pointer;
+    transition:border-color .18s,box-shadow .18s,background .18s;background:#fff}
+  .opt-row:hover{border-color:var(--brand2)}
+  .opt-row.sel{border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,91,214,.10);background:#fcfcff}
+  .opt-name{font-weight:750;font-size:14.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;line-height:1.5}
+  .badge.ok{background:#e6f6ee;color:var(--green)}
+  .badge.blue{background:#e8f0ff;color:#2b62c9}
+  .badge.purple{background:var(--brand-soft);color:var(--brand)}
+  .badge.muted{background:#f0f1f6;color:var(--fg3)}
+  .opt-sub{font-size:12px;color:var(--fg2);margin-top:6px}
+  .opt-metrics{display:flex;gap:26px;text-align:right;align-items:center}
+  .opt-metrics>div{display:flex;flex-direction:column;gap:2px;min-width:56px}
+  .opt-metrics b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .opt-metrics span{font-size:10.5px;color:var(--fg3);white-space:nowrap}
+  .crowd-舒适{color:var(--green)} .crowd-一般{color:var(--amber)} .crowd-拥挤{color:#d64545}
+  .note{font-size:11.5px;color:var(--fg3);line-height:1.7;margin-top:12px}
+
+  /* ---- 线路规划 ---- */
+  .plan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .plan-head h2{font-size:15px;margin:0;font-weight:800}
+  .od{font-size:12.5px;color:var(--fg2)}
+  .od b{color:var(--ink)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--fg2)}
+  .legend i{display:inline-block;width:16px;height:4px;border-radius:3px;vertical-align:middle;margin-right:5px}
+  #map{width:100%;height:460px;border-radius:12px;overflow:hidden;background:#eef1f7;position:relative}
+  .foot{font-size:11px;color:var(--fg3);line-height:1.7}
+</style>
+<!-- 地图 SDK 由页面脚本按需动态加载（BUG-03 修复）：
+     移除未替换的 __WB_HTTP_PORT__ / __WB_TMAP_SECRET__ 占位符；
+     加载失败或超时时自动降级为内置 SVG 线路示意图，方案展示不中断。 -->
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 方案卡片 -->
+  <section class="card pad">
+    <div class="opt-head">
+      <div>
+        <div class="opt-title">避开拥挤 · 2 个可赶上的方案</div>
+        <div class="opt-reason">按「避开拥挤」推荐：<b>骡马市 换乘</b>，全程平均拥挤度「舒适」（指数 35），最挤的一段在「华西坝」（舒适），且不牺牲用时。另有 1 个方案因绕行过久（明显慢于最快方案）未参与推荐。拥挤度为客流规律推演值（SIMULATED），非实时车厢载重。</div>
+      </div>
+      <button class="btn" id="optHelp">偏好怎么算的?</button>
+    </div>
+    <div class="opt-list" id="optList"></div>
+    <div class="note">所有方案都已通过车次级载客校验（只含真正能到目的站的载客列车）；拥挤度为客流规律推演值（SIMULATED）。<b>点任意一行</b>可在下方查看该方案的线路规划与换乘标注。</div>
+  </section>
+
+  <!-- 线路规划 -->
+  <section class="card pad">
+    <div class="plan-head" style="margin-bottom:12px">
+      <div><h2>线路规划 · 换乘标注</h2>
+        <div class="od" id="odLine" style="margin-top:5px"></div></div>
+      <div class="legend">
+        <span><i style="background:#1E6FC4"></i>1号线</span>
+        <span><i style="background:#E0432F"></i>3号线</span>
+        <span><i style="background:#3B8C3B"></i>4号线</span>
+        <span><i style="background:#F59E0B;height:10px;width:10px;border-radius:50%"></i>换乘站</span>
+      </div>
+    </div>
+    <div id="map"></div>
+    <div class="foot" id="foot" style="margin-top:10px"></div>
+  </section>
+
+</div>
+
+<script>
+/* ================== 数据（成都地铁，原型示意） ================== */
+// 站点 GCJ-02 近似坐标，仅用于原型示意，非测绘成果
+const S = {
+  '火车北站':[30.6980,104.0760],'人民北路':[30.6890,104.0720],'文殊院':[30.6790,104.0680],
+  '骡马市':[30.6700,104.0660],'天府广场':[30.6570,104.0665],'华西坝':[30.6410,104.0620],
+  '省体育馆':[30.6310,104.0605],'前锋路':[30.6470,104.0720],'市二医院':[30.6740,104.0835],
+  '太升南路':[30.6720,104.0745],'玉双路':[30.6680,104.0930],'槐树店':[30.6640,104.1040],
+  '宽窄巷子':[30.6640,104.0550],'锦江宾馆':[30.6500,104.0640]
+};
+// BUG-10 修复：统一为后端 /api/routes 的权威线路配色（与决策台/时刻表一致）
+const LINE = {
+  '1':{name:'1号线',color:'#1E6FC4'},
+  '3':{name:'3号线',color:'#E0432F'},
+  '4':{name:'4号线',color:'#3B8C3B'}
+};
+const PLANS = [
+  {
+    id:'p1', name:'骡马市 换乘', badges:['推荐','最快','最晚出发'], missedTag:null,
+    depart:'23:17', arrive:'23:32', minutes:15, crowdLevel:'舒适', crowdIndex:35,
+    transfers:1, via:'骡马市',
+    segments:[
+      {line:'1', stops:['火车北站','人民北路','文殊院','骡马市']},
+      {line:'4', stops:['骡马市','太升南路','市二医院','玉双路']}
+    ],
+    transferNotes:[{station:'骡马市', from:'1号线', to:'4号线'}],
+    reason:'全程 15 分钟，1 次换乘（骡马市），拥挤度舒适且不牺牲用时。'
+  },
+  {
+    id:'p2', name:'市二医院 换乘', badges:[], missedTag:'绕行较久',
+    depart:'23:04', arrive:'23:32', minutes:28, crowdLevel:'舒适', crowdIndex:34,
+    transfers:1, via:'市二医院',
+    segments:[
+      {line:'1', stops:['火车北站','人民北路','文殊院','骡马市','天府广场','华西坝','省体育馆']},
+      {line:'3', stops:['省体育馆','前锋路','市二医院']},
+      {line:'4', stops:['市二医院','玉双路','槐树店']}
+    ],
+    transferNotes:[{station:'市二医院', from:'3号线', to:'4号线'}],
+    reason:'比最快方案慢 13 分钟，绕行较久，未被推荐。'
+  }
+];
+
+/* ================== 方案列表渲染 ================== */
+const $ = s => document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const BADGE_CLS = {'推荐':'ok','最快':'blue','最晚出发':'purple'};
+
+function renderList(){
+  $('#optList').innerHTML = PLANS.map((p,i)=>`
+    <div class="opt-row ${i===0?'sel':''}" data-idx="${i}">
+      <div>
+        <div class="opt-name">${esc(p.name)}
+          ${p.badges.map(b=>`<span class="badge ${BADGE_CLS[b]||'ok'}">${esc(b)}</span>`).join('')}
+          ${p.missedTag?`<span class="badge muted">${esc(p.missedTag)}</span>`:''}
+        </div>
+        <div class="opt-sub">${esc(p.depart)} 出发 → ${esc(p.arrive)} 到达 · ${p.transfers===0?'不换乘':p.transfers+' 次换乘'}${p.missedTag?' · 比最快慢 13 分钟':''}</div>
+      </div>
+      <div class="opt-metrics">
+        <div><b>${p.minutes}</b><span>全程/分钟</span></div>
+        <div><b class="crowd-${esc(p.crowdLevel)}">${esc(p.crowdLevel)}</b><span>拥挤度 ${p.crowdIndex}</span></div>
+        <div><b>${esc(p.depart)}</b><span>最晚出发</span></div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.opt-row').forEach(el=>{
+    el.addEventListener('click',()=>{
+      document.querySelectorAll('.opt-row').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      drawPlan(PLANS[+el.dataset.idx]);
+    });
+  });
+}
+
+/* ================== 地图与线路绘制 ================== */
+let map, curLayers=[], searchSvc;
+function svgURI(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function dotSrc(color){
+  return svgURI(`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="7" fill="${color}" stroke="#fff" stroke-width="2.5"/></svg>`);
+}
+const transferSrc = svgURI(`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><circle cx="18" cy="18" r="16" fill="#fff" stroke="#F59E0B" stroke-width="3"/><circle cx="18" cy="18" r="12" fill="#F59E0B"/><text x="18" y="23" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">换</text></svg>`);
+function endSrc(text,bg){
+  return svgURI(`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="15" cy="15" r="13" fill="${bg}" stroke="#fff" stroke-width="2.5"/><text x="15" y="19.5" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">${text}</text></svg>`);
+}
+const startSrc = endSrc('起','#1f9d55');
+const terminalSrc = endSrc('终','#d64545');
+
+function clearLayers(){ curLayers.forEach(l=>l.setMap(null)); curLayers=[]; }
+
+/* BUG-03 修复：drawPlan 分发器——地图 SDK 可用时走真实地图，否则降级为 SVG 示意图 */
+function drawPlan(p){
+  if (typeof TMap !== 'undefined' && map) {
+    try { drawPlanMap(p); return; }
+    catch (e) { console.warn('地图绘制失败，降级为 SVG 示意图', e); }
+  }
+  drawPlanSvg(p);
+}
+
+function drawPlanMap(p){
+  if(!map) return;
+  clearLayers();
+  const bounds = new TMap.LatLngBounds();
+
+  // 1) 分段线：按线路官方颜色
+  const lineStyles={}, lineGeos=[];
+  p.segments.forEach((seg,si)=>{
+    const color=LINE[seg.line].color, sid='L'+seg.line;
+    lineStyles[sid]=new TMap.PolylineStyle({color,width:6,borderWidth:2,borderColor:'#FFFFFF',lineCap:'round'});
+    lineGeos.push({id:'seg'+si,styleId:sid,
+      paths:seg.stops.map(n=>new TMap.LatLng(S[n][0],S[n][1]))});
+    seg.stops.forEach(n=>bounds.extend(new TMap.LatLng(S[n][0],S[n][1])));
+  });
+  const lines=new TMap.MultiPolyline({map,styles:lineStyles,geometries:lineGeos});
+  curLayers.push(lines);
+
+  // 2) 站点标记：普通站按线路色 / 换乘站 / 起终点
+  const mStyles={};
+  Object.keys(LINE).forEach(k=>mStyles['dot'+k]=new TMap.MarkerStyle({width:18,height:18,anchor:{x:9,y:9},src:dotSrc(LINE[k].color)}));
+  mStyles['transfer']=new TMap.MarkerStyle({width:36,height:36,anchor:{x:18,y:18},src:transferSrc});
+  mStyles['start']=new TMap.MarkerStyle({width:30,height:30,anchor:{x:15,y:15},src:startSrc});
+  mStyles['terminal']=new TMap.MarkerStyle({width:30,height:30,anchor:{x:15,y:15},src:terminalSrc});
+
+  const transferSet=new Set(p.transferNotes.map(t=>t.station));
+  const startName=p.segments[0].stops[0];
+  const endName=p.segments[p.segments.length-1].stops.slice(-1)[0];
+  const mGeos=[];
+  p.segments.forEach(seg=>seg.stops.forEach(n=>{
+    let styleId='dot'+seg.line;
+    if(n===startName) styleId='start';
+    else if(n===endName) styleId='terminal';
+    else if(transferSet.has(n)) styleId='transfer';
+    if(!mGeos.some(g=>g.id===n)) mGeos.push({id:n,styleId,position:new TMap.LatLng(S[n][0],S[n][1])});
+  }));
+  const markers=new TMap.MultiMarker({map,styles:mStyles,geometries:mGeos});
+  curLayers.push(markers);
+
+  // 3) 站名标签；换乘站额外写明换乘线路
+  const labelStyles={
+    st:new TMap.LabelStyle({color:'#3a3f5c',size:12,offset:{x:0,y:-16},angle:0,alignment:'center',verticalAlignment:'center'}),
+    tr:new TMap.LabelStyle({color:'#b26b00',size:12,offset:{x:0,y:-24},angle:0,alignment:'center',verticalAlignment:'center'})
+  };
+  const labels=[];
+  p.segments.forEach(seg=>seg.stops.forEach(n=>{
+    if(labels.some(g=>g.id===n)) return;
+    const isTr=transferSet.has(n);
+    let content=n;
+    if(isTr){const t=p.transferNotes.find(x=>x.station===n);content=`${n}（${t.from}↔${t.to} 换乘）`;}
+    labels.push({id:'lb'+n,styleId:isTr?'tr':'st',position:new TMap.LatLng(S[n][0],S[n][1]),content,zIndex:isTr?2:1});
+  }));
+  const labelLayer=new TMap.MultiLabel({map,styles:labelStyles,geometries:labels});
+  curLayers.push(labelLayer);
+
+  // 4) 视角自适应
+  map.fitBounds(bounds,{padding:70});
+
+  // 5) 文案
+  const segText=p.segments.map(seg=>{
+    const t=p.transferNotes.find(x=>x.from===LINE[seg.line].name);
+    return `${LINE[seg.line].name} ${seg.stops[0]}→${seg.stops[seg.stops.length-1]}`;
+  }).join('　·　');
+  $('#odLine').innerHTML = `起点 <b>${startName}</b> → 终点 <b>${endName}</b>　|　${p.minutes} 分钟 · ${p.transfers} 次换乘 · 换乘站 <b>${esc(p.via)}</b>`;
+  $('#foot').innerHTML = `<b>该方案线路：</b>${esc(segText)}。橙色「换」标记为换乘站；线路颜色对应成都地铁 1 / 3 / 4 号线。站点坐标为原型示意，非测绘成果。`;
+}
+
+/* BUG-03 修复：无外部地图依赖的 SVG 线路示意图降级渲染 */
+function drawPlanSvg(p){
+  const host = $('#map');
+  const W = 1080, H = 460, pad = 56;
+  // 收集方案涉及的所有站点坐标
+  const pts = [];
+  p.segments.forEach(seg=>seg.stops.forEach(n=>{ if(S[n]) pts.push({n, la:S[n][0], ln:S[n][1]}); }));
+  if(!pts.length){ host.innerHTML='<div style="padding:40px;color:#8b90a8">暂无站点坐标数据</div>'; return; }
+  const las=pts.map(p=>p.la), lns=pts.map(p=>p.ln);
+  let minLa=Math.min(...las), maxLa=Math.max(...las), minLn=Math.min(...lns), maxLn=Math.max(...lns);
+  if(maxLa-minLa<1e-6) maxLa=minLa+0.01;
+  if(maxLn-minLn<1e-6) maxLn=minLn+0.01;
+  const X = ln => pad + (ln-minLn)/(maxLn-minLn)*(W-2*pad);
+  const Y = la => H - pad - (la-minLa)/(maxLa-minLa)*(H-2*pad);
+  const transferSet = new Set(p.transferNotes.map(t=>t.station));
+  const startName = p.segments[0].stops[0];
+  const endName = p.segments[p.segments.length-1].stops.slice(-1)[0];
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<rect width="${W}" height="${H}" fill="#eef1f7"/>`;
+  // 线路段：白色底描边 + 线路色主线
+  p.segments.forEach(seg=>{
+    const c = LINE[seg.line].color;
+    const d = seg.stops.filter(n=>S[n]).map((n,i)=>(i?'L':'M')+X(S[n][1]).toFixed(1)+' '+Y(S[n][0]).toFixed(1)).join(' ');
+    svg += `<path d="${d}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+    svg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
+  // 站点节点
+  const drawn = new Set();
+  p.segments.forEach(seg=>seg.stops.forEach(n=>{
+    if(!S[n] || drawn.has(n)) return;
+    drawn.add(n);
+    const x=X(S[n][1]).toFixed(1), y=Y(S[n][0]).toFixed(1);
+    let c=LINE[seg.line].color, r=6;
+    if(n===startName){ c='#1f9d55'; r=10; }
+    else if(n===endName){ c='#d64545'; r=10; }
+    else if(transferSet.has(n)){ c='#F59E0B'; r=11; }
+    svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`;
+    if(n===startName||n===endName||transferSet.has(n)){
+      const dy = y-18 < 14 ? +26 : -18;
+      svg += `<text x="${x}" y="${(+y+dy).toFixed(1)}" font-size="15" font-weight="700" fill="#3a3f5c" text-anchor="middle">${esc(n)}</text>`;
+    }
+  }));
+  svg += `</svg>`;
+  host.innerHTML = svg + `<div style="position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);color:#8b90a8;font-size:11px;padding:6px 10px;text-align:center;border-radius:0 0 12px 12px">地图服务不可用，已降级为内置线路示意图（坐标为示意，非测绘成果）</div>`;
+  // 文案与真实地图保持一致
+  const startName2=startName, endName2=endName;
+  $('#odLine').innerHTML = `起点 <b>${esc(startName2)}</b> → 终点 <b>${esc(endName2)}</b>　|　${p.minutes} 分钟 · ${p.transfers} 次换乘 · 换乘站 <b>${esc(p.via)}</b>`;
+  const segText=p.segments.map(seg=>`${LINE[seg.line].name} ${seg.stops[0]}→${seg.stops[seg.stops.length-1]}`).join('　·　');
+  $('#foot').innerHTML = `<b>该方案线路：</b>${esc(segText)}。橙色「换」标记为换乘站；线路颜色对应成都地铁 1 / 3 / 4 号线。站点坐标为原型示意，非测绘成果。`;
+}
+
+function initMap(){
+  // 先渲染 SVG 示意，保证首屏始终有内容（无网络也能看方案）
+  drawPlanSvg(PLANS[0]);
+  if (typeof TMap !== 'undefined') {
+    try {
+      map = new TMap.Map('map',{zoom:12,center:new TMap.LatLng(30.6570,104.0700)});
+      drawPlanMap(PLANS[0]);
+      return;
+    } catch (e) { console.warn('TMap 初始化失败，保持 SVG 降级', e); }
+  }
+  // 动态加载 SDK；超时 4s 或失败则继续使用 SVG 示意图，不影响方案展示
+  let settled = false;
+  const timer = setTimeout(()=>{ settled = true; }, 4000);
+  const s = document.createElement('script');
+  s.src = 'https://map.qq.com/api/gljs?v=1.exp';
+  s.onload = ()=>{
+    clearTimeout(timer);
+    if (settled || typeof TMap === 'undefined') return;
+    try {
+      map = new TMap.Map('map',{zoom:12,center:new TMap.LatLng(30.6570,104.0700)});
+      drawPlanMap(PLANS[0]);
+    } catch (e) { console.warn('TMap 加载后初始化失败，保持 SVG 降级', e); }
+  };
+  s.onerror = ()=>{ clearTimeout(timer); /* 保持 SVG 降级 */ };
+  document.head.appendChild(s);
+}
+
+renderList();
+$('#optHelp').addEventListener('click',()=>alert(
+  '避开拥挤：按全程平均拥挤度升序排序，并给出最挤的一段在哪个站。\n深夜时段各方案差异常只有 1–2 分，会明确提示并按用时兜底。\n拥挤度为客流规律推演值（SIMULATED）。'));
+initMap();
+</script>
+</body>
+</html>

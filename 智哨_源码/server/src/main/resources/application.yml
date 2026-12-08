@@ -1,0 +1,73 @@
+server:
+  port: 3000
+
+spring:
+  application:
+    name: metro-safe-path
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 120MB
+  datasource:
+    url: jdbc:mysql://localhost:3306/metrosafepath?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/metrosafepath
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.metrosafepath.model.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ---------------------------------------------------------------- 智哨项目配置
+metro:
+  model:
+    # 随机森林模型（JSON 树结构，由 ml/run_ml.py 导出并同步到本资源目录）
+    # Java 侧零推理依赖，逐树遍历可审计
+    path: classpath:model/model.json
+  # 载客判定与换乘路径策略（v1.1 起可配置，见 TripService 类注释）
+  decision:
+    # label  = 生产模式：三源合议（运营类型 / 运营标签 / 模型概率，任一否决即排除）
+    # model  = 评测复现模式：纯模型判定，用于复现评测指标或做消融对比
+    source: label
+    # 模型否决线覆盖值。0 = 沿用模型自带 operating point（推荐，与评测指标同口径）；
+    # 仅在需要"更保守"时才显式提高，例如 0.45
+    model-threshold: 0
+  journey:
+    # 2 次换乘搜索预算：1 次换乘无解时才启用，超时返回已找到的最优解
+    two-transfer-budget-ms: 2000
+    # 同一 OD + 同一日历的结果缓存时长（秒）
+    cache-ttl-seconds: 300
+  ai:
+    llm:
+      # 默认关闭：意图解析使用规则实现（离线可用、可审计）
+      # 置为 true 并配置 endpoint/api-key/model 后，由外部大模型做意图解析；
+      # 任一次调用失败都会自动降级回规则解析，并在响应中标注 engineDegraded
+      enabled: false
+      endpoint: ${METRO_LLM_ENDPOINT:}
+      api-key: ${METRO_LLM_API_KEY:}
+      model: ${METRO_LLM_MODEL:}
+  # 管理接口鉴权（BUG-04 修复）：/api/cache/** 写操作接口。
+  # 生产环境务必配置，配置后必须带 X-Admin-Token 头；留空则仅允许本机直连（无代理转发头）。
+  admin:
+    token: ${METRO_ADMIN_TOKEN:}
+  # 高德 Web 服务 Key：用于 /api/fare 返回真实票价/里程。
+  # 未配置（空）时自动降级为站序估算（basis=ESTIMATED），不影响任何功能。
+  # 安全修复(BUG-02)：密钥禁止硬编码在源码中，仅通过环境变量注入。
+  #   启动时加 --metro.amap.key=<key> 或 set AMAP_KEY=xxx
+  # 若需真实票价，请在运行环境的环境变量中配置 AMAP_KEY，切勿写入代码/配置库。
+  amap:
+    key: ${AMAP_KEY:}
+
+# LF forum upload dir
+lf:
+  upload-dir: "D:/zhishao-link/uploads/lf"
+
+logging:
+  level:
+    com.metrosafepath: debug

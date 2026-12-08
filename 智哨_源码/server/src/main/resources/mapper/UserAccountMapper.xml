@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.UserAccountMapper">
+
+    <select id="findUser" resultType="java.util.LinkedHashMap">
+        SELECT id, provider, identifier, password_hash AS passwordHash, nickname, avatar,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM app_users WHERE provider = #{provider} AND identifier = #{identifier}
+    </select>
+
+    <select id="findUserById" resultType="java.util.LinkedHashMap">
+        SELECT id, provider, identifier, nickname, avatar,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM app_users WHERE id = #{id}
+    </select>
+
+    <insert id="insertUser">
+        INSERT INTO app_users (provider, identifier, password_hash, nickname, avatar)
+        VALUES (#{provider}, #{identifier}, #{passwordHash}, #{nickname}, #{avatar})
+    </insert>
+
+    <select id="lastInsertId" resultType="long">
+        SELECT LAST_INSERT_ID()
+    </select>
+
+    <update id="updateLastLogin">
+        UPDATE app_users SET last_login_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateAvatar">
+        UPDATE app_users SET avatar = #{avatar} WHERE id = #{id}
+    </update>
+
+    <insert id="insertSession">
+        INSERT INTO app_sessions (token, user_id, expires_at) VALUES (#{token}, #{userId}, #{expiresAt})
+    </insert>
+
+    <select id="findSession" resultType="java.util.LinkedHashMap">
+        SELECT token, user_id AS userId, expires_at AS expiresAt
+        FROM app_sessions WHERE token = #{token} AND expires_at &gt; NOW()
+    </select>
+
+    <delete id="deleteSession">
+        DELETE FROM app_sessions WHERE token = #{token}
+    </delete>
+
+    <delete id="deleteExpiredSessions">
+        DELETE FROM app_sessions WHERE expires_at &lt;= #{now}
+    </delete>
+
+    <update id="adoptFavorites">
+        UPDATE user_favorites SET user_id = #{userId}
+        WHERE device_id = #{deviceId} AND user_id IS NULL
+    </update>
+
+    <update id="adoptReminders">
+        UPDATE user_reminders SET user_id = #{userId}
+        WHERE device_id = #{deviceId} AND user_id IS NULL
+    </update>
+
+</mapper>

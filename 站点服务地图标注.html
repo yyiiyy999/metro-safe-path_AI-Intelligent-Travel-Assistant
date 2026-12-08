@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智哨 · 站点服务地图标注</title>
+<script type="text/javascript">
+    window._TMapSecurityConfig = {
+        serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+    };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp&libraries=service"></script>
+<style>
+    :root {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --ink: #1e293b;
+        --muted: #64748b;
+        --line: #e6eaf2;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); }
+    #app { display: flex; height: 100vh; }
+    #side {
+        width: 350px; flex: 0 0 350px; height: 100vh; overflow-y: auto;
+        background: var(--card); border-right: 1px solid var(--line); padding: 20px 18px 26px;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0 0 16px; }
+    .search { display: flex; gap: 6px; margin-bottom: 14px; }
+    .search input {
+        flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+        padding: 9px 10px; font-size: 13px; outline: none; background: #fbfcff; color: var(--ink);
+    }
+    .search input:focus { border-color: var(--blue); }
+    .search button {
+        border: 0; border-radius: 8px; background: var(--blue); color: #fff;
+        padding: 0 14px; font-size: 13px; cursor: pointer;
+    }
+    .search button:hover { background: #1d4ed8; }
+    .station-bar {
+        background: #f0f5ff; border: 1px solid #dbe7ff; border-radius: 10px;
+        padding: 10px 12px; font-size: 13px; margin-bottom: 14px; line-height: 1.5;
+    }
+    .station-bar b { color: var(--blue); }
+    .group-title {
+        font-size: 12px; font-weight: 700; color: var(--muted);
+        letter-spacing: .06em; margin: 18px 0 8px;
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li.item {
+        display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px;
+        border: 1px solid transparent; border-radius: 9px; cursor: pointer;
+    }
+    li.item:hover { background: #f7f9ff; border-color: var(--line); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: 0 0 10px; }
+    .item-name { font-size: 13px; font-weight: 600; }
+    .item-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+    .note {
+        margin-top: 20px; padding: 10px 12px; border-radius: 8px;
+        background: #fff8e8; border: 1px solid #ffe7b3; color: #8a6215;
+        font-size: 12px; line-height: 1.6;
+    }
+    #map-wrap { flex: 1; min-width: 0; height: 100vh; position: relative; }
+    #map { width: 100%; height: 100vh; }
+    #hint {
+        position: absolute; right: 14px; bottom: 18px; z-index: 10;
+        background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 8px;
+        padding: 8px 12px; font-size: 12px; color: var(--muted); box-shadow: 0 2px 10px rgba(15,23,42,.08);
+    }
+    @media (max-width: 860px) {
+        #app { flex-direction: column; }
+        #side { width: 100%; flex: 0 0 auto; height: 42vh; border-right: 0; border-bottom: 1px solid var(--line); }
+        #map-wrap { height: 58vh; }
+        #map { height: 58vh; }
+    }
+</style>
+</head>
+<body>
+<div id="app">
+    <aside id="side">
+        <h1>站点服务地图标注</h1>
+        <p class="sub">把车站详情页里的站内设施与夜间接驳服务落到地图上。搜索站名或在地图上点击选择站点。</p>
+        <div class="search">
+            <input id="kw" placeholder="输入站名，例如：火车北站" value="火车北站">
+            <button id="go">定位本站</button>
+        </div>
+        <div class="station-bar" id="station-bar">当前站点：<b>正在定位…</b></div>
+
+        <div class="group-title">站内设施 · 位置示意</div>
+        <ul>
+            <li class="item" data-key="toilet"><span class="dot" style="background:#2563eb"></span><div><div class="item-name">卫生间</div><div class="item-desc">站内设施</div></div></li>
+            <li class="item" data-key="shop"><span class="dot" style="background:#7c3aed"></span><div><div class="item-name">便利店</div><div class="item-desc">站内设施</div></div></li>
+            <li class="item" data-key="lift"><span class="dot" style="background:#0891b2"></span><div><div class="item-name">无障碍电梯</div><div class="item-desc">站内设施</div></div></li>
+            <li class="item" data-key="aed"><span class="dot" style="background:#dc2626"></span><div><div class="item-name">AED 急救设备</div><div class="item-desc">站内设施</div></div></li>
+            <li class="item" data-key="charge"><span class="dot" style="background:#059669"></span><div><div class="item-name">自助充电桩</div><div class="item-desc">站内设施</div></div></li>
+            <li class="item" data-key="hours"><span class="dot" style="background:#64748b"></span><div><div class="item-name">服务时间</div><div class="item-desc">与首末班车同步（非位置点）</div></div></li>
+        </ul>
+
+        <div class="group-title">夜间接驳 · 服务范围</div>
+        <ul>
+            <li class="item" data-key="bus"><span class="dot" style="background:#ea580c"></span><div><div class="item-name">夜班公交 N6 路</div><div class="item-desc">经停本站，覆盖周边主干道方向，约 25 分钟一班</div></div></li>
+            <li class="item" data-key="bike"><span class="dot" style="background:#ca8a04"></span><div><div class="item-name">共享单车</div><div class="item-desc">各出口骑行 5–10 分钟，覆盖周边约 2 公里</div></div></li>
+            <li class="item" data-key="taxi"><span class="dot" style="background:#be185d"></span><div><div class="item-name">出租车候客点</div><div class="item-desc">A 口外侧，末班车后仍有车辆候客</div></div></li>
+        </ul>
+
+        <div class="note">站内设施没有精确坐标，以本站为中心做了近距离示意摆放；共享单车 2 公里范围为真实半径圈。实际位置请以车站现场标识为准。</div>
+    </aside>
+    <div id="map-wrap">
+        <div id="map"></div>
+        <div id="hint">点击地图可直接改用任意位置作为本站</div>
+    </div>
+</div>
+
+<script>
+const map = new TMap.Map('map', {
+    zoom: 14,
+    center: new TMap.LatLng(30.659462, 104.065735),
+});
+
+function pin(color, glyph) {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50">' +
+        '<path d="M20 2C10 2 2 10 2 20c0 13 18 28 18 28s18-15 18-28C38 10 30 2 20 2z" fill="' + color + '" stroke="#ffffff" stroke-width="2.5"/>' +
+        '<circle cx="20" cy="19" r="12" fill="#ffffff" opacity="0.95"/>' +
+        '<text x="20" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="' + color + '">' + glyph + '</text>' +
+        '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function style(color, glyph) {
+    return new TMap.MarkerStyle({ width: 36, height: 45, anchor: { x: 18, y: 45 }, src: pin(color, glyph) });
+}
+const styles = {
+    station: style('#1e3a8a', '站'),
+    toilet: style('#2563eb', '厕'),
+    shop: style('#7c3aed', '商'),
+    lift: style('#0891b2', '梯'),
+    aed: style('#dc2626', 'AED'),
+    charge: style('#059669', '充'),
+    bus: style('#ea580c', '巴'),
+    taxi: style('#be185d', '租'),
+};
+
+const markers = new TMap.MultiMarker({ map: map, styles: styles, geometries: [] });
+const labels = new TMap.MultiLabel({
+    map: map,
+    styles: {
+        label: new TMap.LabelStyle({ color: '#1e293b', size: 13, offset: { x: 0, y: -10 }, alignment: 'center', verticalAlignment: 'bottom' }),
+    },
+    geometries: [],
+});
+const circles = new TMap.MultiCircle({
+    map: map,
+    styles: {
+        bike: new TMap.CircleStyle({ color: 'rgba(234,179,8,0.16)', showBorder: true, borderColor: '#eab308', borderWidth: 2 }),
+    },
+    geometries: [],
+});
+
+let stationName = '火车北站';
+const positions = {};
+function shifted(latlng, dLat, dLng) {
+    return new TMap.LatLng(latlng.lat + dLat, latlng.lng + dLng);
+}
+function render(center, name) {
+    stationName = name || '自选位置';
+    document.getElementById('station-bar').innerHTML = '当前站点：<b>' + stationName + '</b>　<span style="color:#64748b">' + center.lat.toFixed(5) + ', ' + center.lng.toFixed(5) + '</span>';
+
+    const points = [
+        ['station', center, stationName],
+        ['toilet', shifted(center, 0.00028, -0.00045), '卫生间'],
+        ['shop', shifted(center, -0.00020, 0.00050), '便利店'],
+        ['lift', shifted(center, 0.00062, 0.00030), '无障碍电梯'],
+        ['aed', shifted(center, -0.00058, -0.00025), 'AED 急救设备'],
+        ['charge', shifted(center, 0.00012, 0.00078), '自助充电桩'],
+        ['bus', shifted(center, 0.00155, 0.00185), '夜班公交 N6 路'],
+        ['taxi', shifted(center, -0.00055, 0.00095), '出租车候客点（A 口外侧）'],
+    ];
+    positions.bike = center;
+    const g = [];
+    const l = [];
+    points.forEach(function (p) {
+        positions[p[0]] = p[1];
+        g.push({ id: p[0], styleId: p[0], position: p[1], properties: { title: p[2] } });
+        l.push({ id: 'l-' + p[0], styleId: 'label', position: p[1], content: p[2] });
+    });
+    markers.setGeometries(g);
+    labels.setGeometries(l);
+    circles.setGeometries([{ id: 'bike-range', styleId: 'bike', center: center, radius: 2000 }]);
+    map.setCenter(center);
+    map.setZoom(15);
+}
+
+function searchStation() {
+    const kw = document.getElementById('kw').value.trim();
+    if (!kw) return;
+    document.getElementById('station-bar').innerHTML = '当前站点：<b>正在搜索 ' + kw + ' …</b>';
+    const svc = new TMap.service.Search({ pageSize: 5 });
+    const keyword = /站|地铁/.test(kw) ? kw : kw + '地铁站';
+    svc.searchRegion({ keyword: keyword, region: '成都' }).then(function (res) {
+        const list = (res && res.data) || [];
+        if (!list.length) { document.getElementById('station-bar').innerHTML = '未找到「' + kw + '」，请直接在地图上点击选择位置'; return; }
+        const p = list[0].location;
+        render(new TMap.LatLng(p.lat, p.lng), list[0].title || kw);
+    }).catch(function () {
+        document.getElementById('station-bar').innerHTML = '搜索失败，请直接在地图上点击选择位置';
+    });
+}
+document.getElementById('go').addEventListener('click', searchStation);
+document.getElementById('kw').addEventListener('keydown', function (e) { if (e.key === 'Enter') searchStation(); });
+map.on('click', function (e) { render(e.latLng, '地图自选位置'); });
+document.querySelectorAll('li.item').forEach(function (li) {
+    li.addEventListener('click', function () {
+        const key = li.dataset.key;
+        if (key === 'hours') { document.getElementById('station-bar').innerHTML = '服务时间：<b>与首末班车同步</b>（非位置点）'; return; }
+        if (positions[key]) { map.setCenter(positions[key]); map.setZoom(16); }
+    });
+});
+
+searchStation();
+</script>
+</body>
+</html>

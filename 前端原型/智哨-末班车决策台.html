@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智哨 · 末班车决策台</title>
+<meta name="description" content="智哨 MetroSafePath：把末班车时刻、空驶车次识别与最晚出门时间放在同一块板上。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050C11'/%3E%3Cpath d='M8 25V15a6 6 0 0 1 12 0v10' stroke='%2300C8A8' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='8' cy='25' r='3' fill='%23F0A63C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap">
+<style>
+/* ================= 设计令牌 ================= */
+:root{
+  --bg:#050C11; --panel:#0A141B; --panel2:#0D1B24;
+  --rule:rgba(226,240,247,.11); --rule2:rgba(226,240,247,.055);
+  --fg:#E9F2F7; --fg2:#8EA3B2; --fg3:#73899A;
+  --teal:#00C8A8; --amber:#F0A63C; --red:#E45B4E;
+  --num:"Barlow Condensed","DIN Alternate","Segoe UI",sans-serif;
+  --text:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --w:1220px;
+}
+body.light{
+  --bg:#EFF2F1; --panel:#FFFFFF; --panel2:#E6EBE9;
+  --rule:rgba(9,32,42,.14); --rule2:rgba(9,32,42,.07);
+  --fg:#08171F; --fg2:#4A606C; --fg3:#5E717B;
+  --teal:#007C69; --amber:#9C5F0C; --red:#AF3327;
+}
+*{box-sizing:border-box}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--text);
+  font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+button,input,select{font-family:inherit}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 32px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.dim{color:var(--fg2)}
+
+/* ================= 顶栏 ================= */
+.top{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--rule);
+  background:rgba(5,12,17,.9);backdrop-filter:blur(8px)}
+body.light .top{background:rgba(239,242,241,.92)}
+.top-in{display:flex;align-items:center;gap:20px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.brand svg{width:21px;height:21px;display:block}
+.brand b{font-size:16px;font-weight:700;letter-spacing:.1em}
+.brand i{font-style:normal;font-size:12px;color:var(--fg3);letter-spacing:.06em;
+  padding-left:10px;border-left:1px solid var(--rule)}
+.nav{display:flex;align-items:stretch;margin-left:auto;height:62px}
+.nav button{appearance:none;border:0;border-bottom:2px solid transparent;background:none;
+  font-size:14px;color:var(--fg2);padding:0 14px;cursor:pointer;letter-spacing:.02em;
+  transition:color .18s,border-color .18s}
+.nav button:hover{color:var(--fg)}
+.nav button[aria-current="true"]{color:var(--fg);border-bottom-color:var(--teal)}
+.theme{appearance:none;border:1px solid var(--rule);background:none;color:var(--fg2);
+  width:34px;height:34px;border-radius:3px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.theme:hover{color:var(--fg);border-color:var(--fg3)}
+.theme svg{width:16px;height:16px;display:block}
+
+/* ================= 主看板 ================= */
+.board{border-bottom:1px solid var(--rule);position:relative;overflow:hidden;
+  background:radial-gradient(1000px 380px at 12% -14%,rgba(0,200,168,.075),transparent 66%),
+    linear-gradient(180deg,#081219 0%,#050C11 100%)}
+body.light .board{background:radial-gradient(1000px 380px at 12% -14%,rgba(0,124,105,.07),transparent 66%),
+    linear-gradient(180deg,#FFFFFF 0%,#F3F5F4 100%)}
+.ledger{display:flex;flex-wrap:wrap;gap:8px 22px;padding:16px 0 0;font-size:12px;color:var(--fg3);letter-spacing:.04em}
+.ledger span{display:inline-flex;align-items:center;gap:7px}
+.ledger .dot{width:5px;height:5px;border-radius:50%;background:var(--teal);display:inline-block}
+.ledger em{font-style:normal;color:var(--fg2)}
+.route{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:18px;margin:26px 0 4px}
+.route .st{font-size:23px;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.route .st small{display:block;font-size:11px;color:var(--fg3);font-weight:400;letter-spacing:.08em;margin-top:2px}
+.track{height:2px;position:relative;background:linear-gradient(90deg,var(--track,#D98B1F),rgba(217,139,31,.3))}
+.track:before,.track:after{content:"";position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;
+  background:var(--track,#D98B1F)}
+.track:before{left:0}
+.track:after{right:0}
+.route .st.r{text-align:right}
+.times{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border-top:1px solid var(--rule)}
+.tcell{padding:16px 22px 24px;border-left:1px solid var(--rule2)}
+.tcell:first-child{border-left:0;padding-left:0}
+.tcell .k{font-size:12px;color:var(--fg3);letter-spacing:.1em;display:flex;align-items:center;gap:8px}
+.tcell .k b{font-weight:400;color:var(--fg3);border:1px solid var(--rule);border-radius:2px;
+  padding:0 4px;font-size:10px;letter-spacing:.08em}
+.tcell .v{font-family:var(--num);font-size:62px;font-weight:600;line-height:1.02;margin:6px 0 2px;
+  font-variant-numeric:tabular-nums}
+.tcell .v.amber{color:var(--amber)}
+.tcell .v.teal{color:var(--teal)}
+.tcell .s{font-size:13px;color:var(--fg2);line-height:1.5;min-height:20px}
+.tcell .s strong{font-weight:500;color:var(--amber)}
+.trap{border-top:1px solid var(--rule);margin-top:6px;padding:13px 0 15px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.trap .tag{font-size:11px;letter-spacing:.08em;color:var(--amber);border:1px solid rgba(240,166,60,.42);
+  border-radius:2px;padding:1px 6px;flex:0 0 auto}
+.trap .old{font-family:var(--num);font-size:22px;font-weight:600;color:var(--fg3);
+  text-decoration:line-through;text-decoration-thickness:1px;flex:0 0 auto}
+.trap p{margin:0;font-size:13px;color:var(--fg2);flex:1 1 320px;min-width:220px}
+.trap p b{color:var(--fg);font-weight:500}
+.trap .lnk{flex:0 0 auto;background:none;border:1px solid var(--rule);color:var(--fg2);border-radius:2px;
+  font-size:12px;padding:5px 10px;cursor:pointer}
+.trap .lnk:hover{color:var(--fg);border-color:var(--fg3)}
+
+/* ================= 查询坞 ================= */
+.dock{border-top:1px solid var(--rule);padding:18px 0 26px;margin-top:2px}
+.dock-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.seg button{appearance:none;border:0;border-right:1px solid var(--rule);background:none;color:var(--fg2);
+  font-size:13px;padding:6px 14px;cursor:pointer;letter-spacing:.02em}
+.seg button:last-child{border-right:0}
+.seg button[aria-selected="true"]{background:rgba(0,200,168,.13);color:var(--teal)}
+.dock-top .hint{font-size:12px;color:var(--fg3);margin-left:auto}
+form.q{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{position:relative;flex:1 1 200px;min-width:140px}
+input.f{width:100%;background:var(--panel2);border:1px solid var(--rule);color:var(--fg);
+  font-size:15px;padding:11px 13px;border-radius:3px;outline:none}
+input.f::placeholder{color:var(--fg3)}
+input.f:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(0,200,168,.16)}
+input.f.small{flex:0 0 96px;text-align:center;font-family:var(--num);font-size:17px;letter-spacing:.04em}
+input.f[type="date"]{color-scheme:dark}
+body.light input.f[type="date"]{color-scheme:light}
+.submit{appearance:none;border:1px solid transparent;background:var(--teal);color:#04140F;
+  font-size:15px;font-weight:500;padding:11px 26px;border-radius:3px;cursor:pointer;letter-spacing:.04em;
+  transition:filter .16s}
+.submit:hover{filter:brightness(1.08)}
+body.light .submit{color:#fff}
+.chips{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--fg3)}
+.chips button{appearance:none;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--fg2);
+  font-size:12px;padding:0 0 2px;cursor:pointer;letter-spacing:.02em}
+.chips button:hover{color:var(--teal);border-bottom-color:var(--teal)}
+.note{font-size:12px;color:var(--fg3);margin-top:12px;line-height:1.6}
+.note.warn{color:var(--amber)}
+.status{display:none;border-top:1px solid var(--rule);padding:12px 0;font-size:13.5px;align-items:center;gap:10px}
+.status.on{display:flex}
+.status .code{font-family:var(--num);font-size:12px;letter-spacing:.1em;color:var(--amber);
+  border:1px solid rgba(240,166,60,.45);padding:1px 6px;border-radius:2px;flex:0 0 auto}
+
+/* ================= 通用区块 ================= */
+.sec{padding:54px 0;border-bottom:1px solid var(--rule)}
+.sec-h{display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:start;margin-bottom:30px}
+.sec-h h2{margin:0;font-size:14px;font-weight:500;letter-spacing:.14em;line-height:1.5}
+.sec-h h2 span{display:block;font-size:11px;color:var(--fg3);letter-spacing:.06em;font-weight:400;margin-top:3px}
+.sec-h p{margin:0;font-size:14.5px;color:var(--fg2);max-width:66ch}
+.sec-h p b{color:var(--fg);font-weight:500}
+
+/* 行程四步 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.step{padding:16px 20px 20px 0;border-right:1px solid var(--rule2)}
+.step:last-child{border-right:0}
+.step .n{font-family:var(--num);font-size:11px;letter-spacing:.14em;color:var(--fg3)}
+.step .t{font-family:var(--num);font-size:26px;font-weight:600;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.step .l{font-size:13px;color:var(--fg2)}
+.step .x{font-size:12px;color:var(--fg3);margin-top:4px}
+.step.first .t{color:var(--amber)}
+
+/* 停靠序列 */
+.stops{margin-top:34px;border-top:1px solid var(--rule)}
+.stops-h{display:flex;align-items:baseline;gap:14px;padding:14px 0 6px;flex-wrap:wrap}
+.stops-h h3{margin:0;font-size:14px;font-weight:500;letter-spacing:.06em}
+.stops-h .meta{font-size:12px;color:var(--fg3);font-family:var(--num);letter-spacing:.06em}
+.stops-h .more{margin-left:auto;background:none;border:1px solid var(--rule);border-radius:2px;
+  color:var(--fg2);font-size:12px;padding:4px 10px;cursor:pointer}
+.stops-h .more:hover{color:var(--fg);border-color:var(--fg3)}
+ul.line{list-style:none;margin:0;padding:0}
+ul.line li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:14px;
+  padding:9px 0;border-top:1px solid var(--rule2)}
+ul.line li .node{width:22px;height:22px;position:relative;display:grid;place-items:center}
+ul.line li .node:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--fg3);z-index:2}
+ul.line li .node:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--rule);left:50%;z-index:1}
+ul.line li:first-child .node:after{top:50%}
+ul.line li:last-child .node:after{bottom:50%}
+ul.line li:first-child .node:before{width:11px;height:11px;background:var(--teal);box-shadow:0 0 0 3px rgba(0,200,168,.16)}
+ul.line li:last-child .node:before{width:11px;height:11px;background:var(--track,#D98B1F)}
+ul.line li .nm{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.line li .tm{font-family:var(--num);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
+ul.line li .k{font-size:11px;color:var(--fg3);letter-spacing:.06em;min-width:56px;text-align:right}
+ul.line li.hi .nm{font-weight:500}
+ul.line.clip li.mid{display:none}
+ul.line .cut{display:none;border-top:1px solid var(--rule2);padding:8px 0 8px 36px;font-size:12px;color:var(--fg3)}
+ul.line.clip .cut{display:block}
+
+/* 判定依据 */
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
+.ev{padding:18px 24px 22px 0;border-right:1px solid var(--rule2)}
+.ev:last-child{border-right:0;padding-right:0}
+.ev .h{font-size:12px;color:var(--fg3);letter-spacing:.1em;margin-bottom:10px}
+.ev .big{font-family:var(--num);font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.ev .big small{font-size:12px;color:var(--fg3);font-weight:400;margin-left:6px;letter-spacing:.04em}
+.ev p{margin:8px 0 0;font-size:13px;color:var(--fg2);line-height:1.62}
+.ev code{font-family:var(--num);font-size:13px;color:var(--fg);background:var(--panel2);
+  padding:1px 5px;border-radius:2px;letter-spacing:.03em}
+.meter{margin-top:18px;height:6px;background:var(--panel2);position:relative;border-radius:1px}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:1px}
+.meter em{position:absolute;top:0;bottom:0;width:1px;background:var(--teal)}
+.meter em:after{content:"0.50";position:absolute;bottom:9px;left:2px;font-size:10px;color:var(--teal);
+  white-space:nowrap;font-style:normal}
+
+/* 兜底 */
+.plans{border-top:1px solid var(--rule)}
+.plan{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;align-items:baseline;
+  padding:16px 0;border-bottom:1px solid var(--rule2)}
+.plan .when{font-size:12px;color:var(--fg3);letter-spacing:.08em}
+.plan .what{font-size:14.5px;line-height:1.6}
+.plan .what span{display:block;font-size:13px;color:var(--fg2);margin-top:3px}
+.plan .val{font-family:var(--num);font-size:20px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.plan .val.amber{color:var(--amber)}
+
+/* 数据边界 */
+.limits{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.lim{padding-left:18px;border-left:1px solid var(--rule)}
+.lim b{display:block;font-family:var(--num);font-size:26px;font-weight:600;line-height:1.2}
+.lim b small{font-size:12px;color:var(--fg3);font-weight:400;margin-left:4px}
+.lim p{margin:6px 0 0;font-size:13px;color:var(--fg2)}
+
+/* 运营视角 */
+.ops{display:none}
+.ops.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule)}
+.kpi{padding:18px 18px 20px 0;border-right:1px solid var(--rule2)}
+.kpi:last-child{border-right:0}
+.kpi .v{font-family:var(--num);font-size:38px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px;color:var(--fg3);font-weight:400;margin-left:3px}
+.kpi .k{font-size:12px;color:var(--fg3);letter-spacing:.06em;margin-top:4px}
+.srcbar{margin-top:30px;border-top:1px solid var(--rule);padding-top:18px}
+.srcbar-h{display:flex;justify-content:space-between;font-size:12px;color:var(--fg3);letter-spacing:.05em;margin-bottom:10px}
+.stack{display:flex;height:10px;background:var(--panel2);border-radius:1px;overflow:hidden}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap;font-size:12.5px;color:var(--fg2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;display:inline-block;border-radius:1px}
+.rows{margin-top:26px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:16px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--rule2)}
+.row .n{font-size:13px;letter-spacing:.02em}
+.row .bar{display:flex;height:9px;background:var(--panel2);border-radius:1px;overflow:hidden}
+.row .bar i{display:block;height:100%}
+.row .tot{font-family:var(--num);font-size:16px;text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums}
+.model{margin-top:38px;border-top:1px solid var(--rule);padding-top:18px;
+  display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.model .mh{font-size:12px;color:var(--fg3);letter-spacing:.1em;margin-bottom:12px}
+.model .kv{display:grid;grid-template-columns:1fr auto;gap:7px 16px;font-size:13px;color:var(--fg2)}
+.model .kv b{font-family:var(--num);font-size:17px;color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+.imp{margin-top:10px}
+.imp-row{display:grid;grid-template-columns:118px minmax(0,1fr) 46px;gap:12px;align-items:center;padding:5px 0;font-size:12.5px}
+.imp-row .nm{font-family:var(--num);font-size:13px;color:var(--fg2);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis}
+.imp-row .b{height:5px;background:var(--panel2);position:relative}
+.imp-row .b i{position:absolute;left:0;top:0;bottom:0;background:rgba(0,200,168,.55)}
+.imp-row .p{text-align:right;font-family:var(--num);font-size:13px;color:var(--fg2)}
+.cm{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;max-width:340px}
+.cm div{border:1px solid var(--rule);padding:8px 10px}
+.cm .v{font-family:var(--num);font-size:20px;font-weight:600;line-height:1.1}
+.cm .k{font-size:11px;color:var(--fg3);letter-spacing:.05em;margin-top:2px}
+
+/* 页脚 */
+.foot{padding:30px 0 46px;display:flex;gap:22px;flex-wrap:wrap;align-items:baseline;
+  font-size:12px;color:var(--fg3);letter-spacing:.03em}
+.foot .mark{display:flex;align-items:center;gap:8px;color:var(--fg2)}
+.foot .mark svg{width:15px;height:15px}
+.foot p{margin:0}
+.foot .sp{margin-left:auto}
+.grp{display:flex;gap:10px;flex-wrap:wrap;flex:1 1 auto}
+.grp.sent{align-items:center;gap:8px}
+.grp.sent .w{white-space:nowrap;font-size:13px;color:var(--fg3);letter-spacing:.02em}
+.grp.sent .field{flex:0 0 auto;min-width:0}
+.grp.sent .field input.f{width:150px}
+.grp.sent .field input.f.small{width:104px}
+.grp.sent .field input.f[type="date"]{width:136px;font-size:14px;padding:10px 8px}
+.grp[hidden]{display:none!important}
+ul.line li.cut{display:none;grid-template-columns:1fr;border-top:0;padding:8px 0 8px 36px;
+  font-size:12px;color:var(--fg3)}
+ul.line.clip li.cut{display:block}
+.stops-h .more:disabled{opacity:.45;cursor:default}
+
+/* ================= 响应式 ================= */
+@media (max-width:1080px){
+  .sec-h{grid-template-columns:150px 1fr}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .kpi:nth-child(3){border-right:0}
+  .model{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .top-in{height:56px;gap:10px}
+  .brand i{display:none}
+  .nav{height:56px}
+  .nav button{padding:0 9px;font-size:13px}
+  .sec{padding:40px 0}
+  .sec-h{grid-template-columns:1fr;gap:10px;margin-bottom:22px}
+  .route .st{font-size:19px}
+  .route{gap:12px;margin-top:20px}
+  .times{margin-top:16px}
+  .tcell{padding:14px 10px 18px}
+  .tcell .v{font-size:40px}
+  .tcell .s{font-size:12px}
+  .tcell .k{font-size:10.5px;letter-spacing:.04em}
+  .tcell .k b{display:none}
+  .steps{grid-template-columns:1fr 1fr}
+  .step{padding:14px 14px 18px 0}
+  .step:nth-child(2n){border-right:0}
+  .step:nth-child(n+3){border-top:1px solid var(--rule2)}
+  .evidence{grid-template-columns:1fr}
+  .ev{border-right:0;border-bottom:1px solid var(--rule2);padding:16px 0 18px}
+  .ev:last-child{border-bottom:0}
+  .limits{grid-template-columns:1fr;gap:18px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{border-right:0;border-bottom:1px solid var(--rule2);padding:14px 0}
+  .kpi .v{font-size:30px}
+  .plan{grid-template-columns:1fr auto;gap:6px}
+  .plan .when{grid-column:1/-1}
+  .row{grid-template-columns:52px minmax(0,1fr) 52px;gap:10px}
+  .dock{padding:14px 0 20px}
+  .dock-top .hint{display:none}
+  .submit{width:100%}
+  .field{flex:1 1 100%}
+  input.f.small{flex:1 1 40%}
+  ul.line li{grid-template-columns:20px minmax(0,1fr) auto auto;gap:10px}
+  ul.line li .k{font-size:10px;min-width:44px;letter-spacing:.02em}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<h1 class="sr-only">智哨 · 末班车决策台——城市轨道交通末班车安全智能预警</h1>
+
+<div class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10" fill="none" stroke="#00C8A8" stroke-width="1.9"/><circle cx="5" cy="21" r="2.2" fill="#F0A63C"/><circle cx="19" cy="21" r="2.2" fill="#E9F2F7" opacity=".55"/></svg>
+      <b>智哨</b><i>末班车决策台</i>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <button type="button" data-view="board" aria-current="true">查询台</button>
+      <button type="button" data-view="ops">运营视角</button>
+      <button type="button" data-view="limits">数据说明</button>
+    </nav>
+    <button class="theme" type="button" id="themeBtn" aria-label="切换日间/夜间显示" title="切换日间/夜间显示">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ================= 主看板 ================= -->
+<section class="board" id="top">
+  <div class="wrap">
+    <div class="ledger" id="ledger"></div>
+
+    <div class="route">
+      <div class="st"><span id="fromName">天府广场</span><small>起点 · 上车</small></div>
+      <div class="track" id="track"></div>
+      <div class="st r"><span id="toName">犀浦</span><small id="toSub">终点 · 到达</small></div>
+    </div>
+
+    <div class="times">
+      <div class="tcell">
+        <div class="k">最晚出门 <b id="walkTag">步行 8 分</b></div>
+        <div class="v amber" id="vLeave">23:24</div>
+        <div class="s" id="sLeave">还有 14 分钟</div>
+      </div>
+      <div class="tcell">
+        <div class="k">末班车发车</div>
+        <div class="v" id="vDep">23:34</div>
+        <div class="s" id="sDep">站台候车 2 分钟</div>
+      </div>
+      <div class="tcell">
+        <div class="k">到达 <b id="lineTag">2号线</b></div>
+        <div class="v teal" id="vArr">24:10</div>
+        <div class="s" id="sArr">全程 36 分钟 · 15 站</div>
+      </div>
+    </div>
+
+    <div class="status" id="status"><span class="code">错过</span><span id="statusText"></span></div>
+
+    <div class="trap" id="trap">
+      <span class="tag">不要等</span>
+      <span class="old" id="trapTime">23:52</span>
+      <p id="trapText">时刻表上还有一班，模型判定为空驶不载客。</p>
+      <button class="lnk" type="button" id="toWhy">看判定依据</button>
+    </div>
+
+    <div class="dock">
+      <div class="dock-top">
+        <div class="seg" id="modeSeg" role="tablist" aria-label="查询方式">
+          <button type="button" data-mode="ask" role="tab" aria-selected="true">问一句</button>
+          <button type="button" data-mode="od" role="tab" aria-selected="false">按站查</button>
+          <button type="button" data-mode="back" role="tab" aria-selected="false">反推最晚出门</button>
+        </div>
+        <span class="hint" id="modeHint">用一句话提问，自动认出起点和终点</span>
+      </div>
+
+      <form class="q" id="qForm" autocomplete="off">
+        <div class="grp" id="grpAsk">
+          <div class="field"><input class="f" id="askInput" type="text" placeholder="从天府广场到犀浦还赶得上吗？" aria-label="用一句话提问"></div>
+        </div>
+        <div class="grp sent" id="grpOd" hidden>
+          <span class="w">从</span>
+          <div class="field"><input class="f" id="fromInput" type="text" list="stationList" value="天府广场" aria-label="起点站"></div>
+          <span class="w">到</span>
+          <div class="field"><input class="f" id="toInput" type="text" list="stationList" value="犀浦" aria-label="终点站"></div>
+          <span class="w">日期</span>
+          <div class="field"><input class="f small" id="dateInput" type="date" aria-label="乘车日期"></div>
+        </div>
+        <div class="grp sent" id="grpBack" hidden>
+          <span class="w">我</span>
+          <div class="field"><input class="f small" id="backTime" type="text" placeholder="23:10" inputmode="numeric" aria-label="能出门的时刻"></div>
+          <span class="w">出门，步行</span>
+          <div class="field"><input class="f small" id="walkInput" type="number" min="1" max="40" value="8" aria-label="步行到站分钟数"></div>
+          <span class="w">分钟到站</span>
+        </div>
+        <button class="submit" type="submit" id="submitBtn">查询</button>
+      </form>
+
+      <div class="chips" id="chips"><span>常用区间</span></div>
+      <p class="note" id="dockNote"></p>
+      <datalist id="stationList"></datalist>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 行程安排 ================= -->
+<section class="sec" id="plan">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>行程安排<span>出门到到达</span></h2>
+      <p id="planLead"></p>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="stops">
+      <div class="stops-h">
+        <h3>停靠序列</h3>
+        <span class="meta" id="stopsMeta">L20239 · 15 站</span>
+        <button class="more" type="button" id="stopToggle">展开全部</button>
+      </div>
+      <ul class="line clip" id="stopList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 判定依据 ================= -->
+<section class="sec" id="why">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>为什么不是下一班<span>三个证据</span></h2>
+      <p id="whyLead"></p>
+    </div>
+    <div class="evidence" id="evidence"></div>
+    <p class="note" id="whyFoot"></p>
+  </div>
+</section>
+
+<!-- ================= 赶不上之后 ================= -->
+<section class="sec" id="after">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>赶不上之后<span>本日没有更晚的车</span></h2>
+      <p id="afterLead"></p>
+    </div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<!-- ================= 数据边界 ================= -->
+<section class="sec" id="limits">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>数据边界<span>能说与不能说</span></h2>
+      <p>页面上的每个时刻、每条车次都来自项目库 <b>metrosafepath</b> 的快照，按 <b>stop_times</b> 逐站实算，不是示意数据。但它是快照，不是实时运营。</p>
+    </div>
+    <div class="limits">
+      <div class="lim">
+        <b id="limReal">48<small>条实测 · 占 1.0%</small></b>
+        <p id="limRealP">官方实测逐站时刻只占车次的 1.0%，其余由锚点推演或整线推演，结论保留“估算”标记。</p>
+      </div>
+      <div class="lim">
+        <b id="limTraps">1161<small>车次</small></b>
+        <p id="limTrapsP">区间车、支线车与空驶车共 1161 个车次不对乘客开放，正是它们让“时刻表上的下一班”不可信。</p>
+      </div>
+      <div class="lim">
+        <b id="limCover">13<small>区间</small></b>
+        <p id="limCoverP">原型内置 13 个真实区间；跨线换乘由后端 /api/journey 处理，本页未接。</p>
+      </div>
+    </div>
+    <p class="note" id="limitsNote"></p>
+  </div>
+</section>
+
+<!-- ================= 运营视角 ================= -->
+<section class="sec ops" id="ops">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2>运营视角<span>给调度与线路规划</span></h2>
+      <p>同一份数据换个读法：哪些线路的车次几乎都不是全程车，模型靠什么把空驶车挑出来。</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="srcbar">
+      <div class="srcbar-h"><span>时刻表来源构成</span><span id="srcTotal"></span></div>
+      <div class="stack" id="srcStack"></div>
+      <div class="legend" id="srcLegend"></div>
+    </div>
+
+    <div class="rows" id="lineRows"></div>
+
+    <div class="model">
+      <div>
+        <div class="mh">非载客车次识别模型 · 随机森林</div>
+        <div class="kv" id="modelKv"></div>
+        <div class="cm" id="cm"></div>
+      </div>
+      <div>
+        <div class="mh">特征重要性 · 前 6</div>
+        <div class="imp" id="imp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap" style="display:flex;gap:22px;flex-wrap:wrap;align-items:baseline;width:100%">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10" fill="none" stroke="#00C8A8" stroke-width="1.9"/><circle cx="5" cy="21" r="2.2" fill="#F0A63C"/></svg>
+      <span>智哨 MetroSafePath</span>
+    </div>
+    <p>城市轨道交通末班车安全智能预警 · 设计原型</p>
+    <p class="sp">数据快照 metrosafepath_full.sql · 模型 <span class="num" id="footModel">rf-v1-2026.09</span></p>
+  </div>
+</footer>
+
+<script>window.__DATA__={"stat":{"routes":17,"stations":366,"trips":4701,"nonService":322,"trap":767,"real":48,"derived":3273,"estimated":1380},"lines":[{"num":"1号线","color":"#1E6FC4","source":"real","total":528,"full":248,"short":244,"ns":36},{"num":"2号线","color":"#D98B1F","source":"estimated","total":248,"full":230,"short":0,"ns":18},{"num":"3号线","color":"#E0432F","source":"real","total":266,"full":244,"short":4,"ns":18},{"num":"S3线","color":"#8B5CF6","source":"estimated","total":246,"full":230,"short":0,"ns":16},{"num":"4号线","color":"#3B8C3B","source":"real","total":266,"full":244,"short":4,"ns":18},{"num":"5号线","color":"#8E44AD","source":"real","total":264,"full":242,"short":4,"ns":18},{"num":"6号线","color":"#A6791A","source":"real","total":266,"full":6,"short":242,"ns":18},{"num":"7号线","color":"#00A2E8","source":"estimated","total":248,"full":230,"short":0,"ns":18},{"num":"8号线","color":"#1ABC9C","source":"real","total":278,"full":256,"short":4,"ns":18},{"num":"9号线","color":"#7D3C98","source":"real","total":266,"full":244,"short":4,"ns":18},{"num":"10号线","color":"#0096D7","source":"real","total":273,"full":6,"short":249,"ns":18},{"num":"13号线","color":"#0055A4","source":"real","total":265,"full":243,"short":4,"ns":18},{"num":"17号线","color":"#00A651","source":"estimated","total":248,"full":230,"short":0,"ns":18},{"num":"18号线","color":"#0D47A1","source":"estimated","total":248,"full":230,"short":0,"ns":18},{"num":"19号线","color":"#F5A623","source":"estimated","total":248,"full":230,"short":0,"ns":18},{"num":"27号线","color":"#F5A623","source":"real","total":265,"full":243,"short":4,"ns":18},{"num":"30号线","color":"#E4002B","source":"real","total":278,"full":256,"short":4,"ns":18}],"examples":[{"f":"天府广场","t":"犀浦","line":"2号线","color":"#D98B1F","tripId":"L20239","dep":"23:34","arr":"24:10","depMin":1414,"arrMin":1450,"end":"犀浦","ttype":"full","source":"ESTIMATED","stops":15,"totalStops":32,"travel":36,"leave":"23:24","leaveMin":1404,"walk":8,"buf":2,"prev":{"dep":"23:22","tripId":"L20238"},"scenario":1390,"steps":[{"s":"天府广场","a":"23:34","d":"23:34"},{"s":"人民公园","a":"23:37","d":"23:37"},{"s":"通惠门","a":"23:40","d":"23:40"},{"s":"中医大省医院","a":"23:42","d":"23:42"},{"s":"白果林","a":"23:44","d":"23:44"},{"s":"蜀汉路东","a":"23:47","d":"23:47"},{"s":"一品天下","a":"23:50","d":"23:50"},{"s":"羊犀立交","a":"23:52","d":"23:52"},{"s":"茶店子客运站","a":"23:54","d":"23:54"},{"s":"迎宾大道","a":"23:57","d":"23:57"},{"s":"金科北路","a":"24:00","d":"24:00"},{"s":"金周路","a":"24:02","d":"24:02"},{"s":"百草路","a":"24:04","d":"24:04"},{"s":"天河路","a":"24:07","d":"24:07"},{"s":"犀浦","a":"24:10","d":"24:10"}],"traps":[{"tripId":"L20248","dep":"23:52","type":"non_service","end":"空驶","prob":0.0928,"risk":"HIGH"}],"trapTotal":1,"serviceCount":115},{"f":"春熙路","t":"犀浦","line":"2号线","color":"#D98B1F","tripId":"L20239","dep":"23:32","arr":"24:10","depMin":1412,"arrMin":1450,"end":"犀浦","ttype":"full","source":"ESTIMATED","stops":16,"totalStops":32,"travel":38,"leave":"23:22","leaveMin":1402,"walk":8,"buf":2,"prev":{"dep":"23:20","tripId":"L20238"},"scenario":1388,"steps":[{"s":"春熙路","a":"23:32","d":"23:32"},{"s":"天府广场","a":"23:34","d":"23:34"},{"s":"人民公园","a":"23:37","d":"23:37"},{"s":"通惠门","a":"23:40","d":"23:40"},{"s":"中医大省医院","a":"23:42","d":"23:42"},{"s":"白果林","a":"23:44","d":"23:44"},{"s":"蜀汉路东","a":"23:47","d":"23:47"},{"s":"一品天下","a":"23:50","d":"23:50"},{"s":"羊犀立交","a":"23:52","d":"23:52"},{"s":"茶店子客运站","a":"23:54","d":"23:54"},{"s":"迎宾大道","a":"23:57","d":"23:57"},{"s":"金科北路","a":"24:00","d":"24:00"},{"s":"金周路","a":"24:02","d":"24:02"},{"s":"百草路","a":"24:04","d":"24:04"},{"s":"天河路","a":"24:07","d":"24:07"},{"s":"犀浦","a":"24:10","d":"24:10"}],"traps":[{"tripId":"L20248","dep":"23:49","type":"non_service","end":"空驶","prob":0.0928,"risk":"HIGH"}],"trapTotal":1,"serviceCount":115},{"f":"犀浦","t":"天府广场","line":"2号线","color":"#D98B1F","tripId":"L20115","dep":"22:52","arr":"23:27","depMin":1372,"arrMin":1407,"end":"龙泉驿","ttype":"full","source":"ESTIMATED","stops":15,"totalStops":32,"travel":35,"leave":"22:42","leaveMin":1362,"walk":8,"buf":2,"prev":{"dep":"22:40","tripId":"L20114"},"scenario":1348,"steps":[{"s":"犀浦","a":"22:52","d":"22:52"},{"s":"天河路","a":"22:54","d":"22:54"},{"s":"百草路","a":"22:57","d":"22:57"},{"s":"金周路","a":"23:00","d":"23:00"},{"s":"金科北路","a":"23:02","d":"23:02"},{"s":"迎宾大道","a":"23:04","d":"23:04"},{"s":"茶店子客运站","a":"23:07","d":"23:07"},{"s":"羊犀立交","a":"23:10","d":"23:10"},{"s":"一品天下","a":"23:12","d":"23:12"},{"s":"蜀汉路东","a":"23:14","d":"23:14"},{"s":"白果林","a":"23:17","d":"23:17"},{"s":"中医大省医院","a":"23:20","d":"23:20"},{"s":"通惠门","a":"23:22","d":"23:22"},{"s":"人民公园","a":"23:24","d":"23:24"},{"s":"天府广场","a":"23:27","d":"23:27"}],"traps":[{"tripId":"L20116","dep":"23:05","type":"non_service","end":"回库","prob":0.0026,"risk":"HIGH"},{"tripId":"L20124","dep":"23:09","type":"non_service","end":"空驶","prob":0.0932,"risk":"HIGH"}],"trapTotal":2,"serviceCount":115},{"f":"天府广场","t":"龙泉驿","line":"2号线","color":"#D98B1F","tripId":"L20115","dep":"23:27","arr":"24:10","depMin":1407,"arrMin":1450,"end":"龙泉驿","ttype":"full","source":"ESTIMATED","stops":18,"totalStops":32,"travel":43,"leave":"23:17","leaveMin":1397,"walk":8,"buf":2,"prev":{"dep":"23:15","tripId":"L20114"},"scenario":1383,"steps":[{"s":"天府广场","a":"23:27","d":"23:27"},{"s":"春熙路","a":"23:30","d":"23:30"},{"s":"东门大桥","a":"23:32","d":"23:32"},{"s":"牛王庙","a":"23:34","d":"23:34"},{"s":"牛市口","a":"23:37","d":"23:37"},{"s":"东大路","a":"23:40","d":"23:40"},{"s":"塔子山公园","a":"23:42","d":"23:42"},{"s":"成都东客站","a":"23:44","d":"23:44"},{"s":"成渝立交","a":"23:47","d":"23:47"},{"s":"惠王陵","a":"23:50","d":"23:50"},{"s":"洪河","a":"23:52","d":"23:52"},{"s":"成都行政学院","a":"23:54","d":"23:54"},{"s":"大面铺","a":"23:57","d":"23:57"},{"s":"连山坡","a":"24:00","d":"24:00"},{"s":"界牌","a":"24:02","d":"24:02"},{"s":"书房","a":"24:04","d":"24:04"},{"s":"龙平路","a":"24:07","d":"24:07"},{"s":"龙泉驿","a":"24:10","d":"24:10"}],"traps":[{"tripId":"L20124","dep":"23:44","type":"non_service","end":"空驶","prob":0.0932,"risk":"HIGH"}],"trapTotal":1,"serviceCount":115},{"f":"龙泉驿","t":"天府广场","line":"2号线","color":"#D98B1F","tripId":"L20239","dep":"22:52","arr":"23:34","depMin":1372,"arrMin":1414,"end":"犀浦","ttype":"full","source":"ESTIMATED","stops":18,"totalStops":32,"travel":42,"leave":"22:42","leaveMin":1362,"walk":8,"buf":2,"prev":{"dep":"22:40","tripId":"L20238"},"scenario":1348,"steps":[{"s":"龙泉驿","a":"22:52","d":"22:52"},{"s":"龙平路","a":"22:54","d":"22:54"},{"s":"书房","a":"22:57","d":"22:57"},{"s":"界牌","a":"23:00","d":"23:00"},{"s":"连山坡","a":"23:02","d":"23:02"},{"s":"大面铺","a":"23:04","d":"23:04"},{"s":"成都行政学院","a":"23:07","d":"23:07"},{"s":"洪河","a":"23:10","d":"23:10"},{"s":"惠王陵","a":"23:12","d":"23:12"},{"s":"成渝立交","a":"23:14","d":"23:14"},{"s":"成都东客站","a":"23:17","d":"23:17"},{"s":"塔子山公园","a":"23:20","d":"23:20"},{"s":"东大路","a":"23:22","d":"23:22"},{"s":"牛市口","a":"23:24","d":"23:24"},{"s":"牛王庙","a":"23:27","d":"23:27"},{"s":"东门大桥","a":"23:30","d":"23:30"},{"s":"春熙路","a":"23:32","d":"23:32"},{"s":"天府广场","a":"23:34","d":"23:34"}],"traps":[{"tripId":"L20240","dep":"23:05","type":"non_service","end":"回库","prob":0.0034,"risk":"HIGH"},{"tripId":"L20248","dep":"23:09","type":"non_service","end":"空驶","prob":0.0928,"risk":"HIGH"}],"trapTotal":2,"serviceCount":115},{"f":"天府广场","t":"科学城","line":"1号线","color":"#1E6FC4","tripId":"L10001","dep":"23:04","arr":"24:00","depMin":1384,"arrMin":1440,"end":"科学城","ttype":"full","source":"REAL","stops":27,"totalStops":33,"travel":56,"leave":"22:54","leaveMin":1374,"walk":8,"buf":2,"prev":{"dep":"22:52","tripId":"L10115"},"scenario":1360,"steps":[{"s":"天府广场","a":"23:04","d":"23:04"},{"s":"锦江宾馆","a":"23:06","d":"23:06"},{"s":"华西坝","a":"23:08","d":"23:08"},{"s":"省体育馆","a":"23:10","d":"23:10"},{"s":"倪家桥","a":"23:12","d":"23:12"},{"s":"桐梓林","a":"23:13","d":"23:13"},{"s":"火车南站","a":"23:16","d":"23:16"},{"s":"高新","a":"23:18","d":"23:18"},{"s":"金融城","a":"23:20","d":"23:20"},{"s":"孵化园","a":"23:22","d":"23:22"},{"s":"锦城广场","a":"23:23","d":"23:23"},{"s":"世纪城","a":"23:26","d":"23:26"},{"s":"天府三街","a":"23:28","d":"23:28"},{"s":"天府五街","a":"23:30","d":"23:30"},{"s":"华府大道","a":"23:32","d":"23:32"},{"s":"四河","a":"23:35","d":"23:35"},{"s":"华阳","a":"23:37","d":"23:37"},{"s":"海昌路","a":"23:39","d":"23:39"},{"s":"广福","a":"23:42","d":"23:42"},{"s":"红石公园","a":"23:45","d":"23:45"},{"s":"麓湖","a":"23:47","d":"23:47"},{"s":"武汉路","a":"23:49","d":"23:49"},{"s":"天府公园","a":"23:51","d":"23:51"},{"s":"西博城","a":"23:53","d":"23:53"},{"s":"广州路","a":"23:55","d":"23:55"},{"s":"兴隆湖","a":"23:58","d":"23:58"},{"s":"科学城","a":"24:00","d":"24:00"}],"traps":[{"tripId":"L10132","dep":"23:13","type":"non_service","end":"空驶","prob":0.3634,"risk":"LOW"}],"trapTotal":1,"serviceCount":121},{"f":"科学城","t":"天府广场","line":"1号线","color":"#1E6FC4","tripId":"L10133","dep":"22:50","arr":"23:47","depMin":1370,"arrMin":1427,"end":"韦家碾","ttype":"full","source":"REAL","stops":27,"totalStops":33,"travel":57,"leave":"22:40","leaveMin":1360,"walk":8,"buf":2,"prev":{"dep":"22:38","tripId":"L10247"},"scenario":1346,"steps":[{"s":"科学城","a":"22:50","d":"22:50"},{"s":"兴隆湖","a":"22:53","d":"22:53"},{"s":"广州路","a":"22:55","d":"22:55"},{"s":"西博城","a":"22:57","d":"22:57"},{"s":"天府公园","a":"22:59","d":"22:59"},{"s":"武汉路","a":"23:02","d":"23:02"},{"s":"麓湖","a":"23:04","d":"23:04"},{"s":"红石公园","a":"23:06","d":"23:06"},{"s":"广福","a":"23:09","d":"23:09"},{"s":"海昌路","a":"23:11","d":"23:11"},{"s":"华阳","a":"23:13","d":"23:13"},{"s":"四河","a":"23:16","d":"23:16"},{"s":"华府大道","a":"23:19","d":"23:19"},{"s":"天府五街","a":"23:21","d":"23:21"},{"s":"天府三街","a":"23:23","d":"23:23"},{"s":"世纪城","a":"23:25","d":"23:25"},{"s":"锦城广场","a":"23:27","d":"23:27"},{"s":"孵化园","a":"23:29","d":"23:29"},{"s":"金融城","a":"23:31","d":"23:31"},{"s":"高新","a":"23:33","d":"23:33"},{"s":"火车南站","a":"23:35","d":"23:35"},{"s":"桐梓林","a":"23:37","d":"23:37"},{"s":"倪家桥","a":"23:39","d":"23:39"},{"s":"省体育馆","a":"23:41","d":"23:41"},{"s":"华西坝","a":"23:43","d":"23:43"},{"s":"锦江宾馆","a":"23:45","d":"23:45"},{"s":"天府广场","a":"23:47","d":"23:47"}],"traps":[{"tripId":"L10264","dep":"22:59","type":"non_service","end":"空驶","prob":0.1279,"risk":"MEDIUM"}],"trapTotal":1,"serviceCount":121},{"f":"春熙路","t":"天府广场","line":"2号线","color":"#D98B1F","tripId":"L20239","dep":"23:32","arr":"23:34","depMin":1412,"arrMin":1414,"end":"犀浦","ttype":"full","source":"ESTIMATED","stops":2,"totalStops":32,"travel":2,"leave":"23:22","leaveMin":1402,"walk":8,"buf":2,"prev":{"dep":"23:20","tripId":"L20238"},"scenario":1388,"steps":[{"s":"春熙路","a":"23:32","d":"23:32"},{"s":"天府广场","a":"23:34","d":"23:34"}],"traps":[{"tripId":"L20243","dep":"23:34","type":"non_service","end":"回库","prob":0.0013,"risk":"HIGH"},{"tripId":"L20240","dep":"23:45","type":"non_service","end":"回库","prob":0.0034,"risk":"HIGH"},{"tripId":"L20248","dep":"23:49","type":"non_service","end":"空驶","prob":0.0928,"risk":"HIGH"}],"trapTotal":3,"serviceCount":115},{"f":"天府广场","t":"世纪城","line":"1号线","color":"#1E6FC4","tripId":"L10384","dep":"23:16","arr":"23:38","depMin":1396,"arrMin":1418,"end":"世纪城","ttype":"short","source":"DERIVED","stops":12,"totalStops":18,"travel":22,"leave":"23:06","leaveMin":1386,"walk":8,"buf":2,"prev":{"dep":"23:14","tripId":"L10265"},"scenario":1372,"steps":[{"s":"天府广场","a":"23:16","d":"23:16"},{"s":"锦江宾馆","a":"23:18","d":"23:18"},{"s":"华西坝","a":"23:20","d":"23:20"},{"s":"省体育馆","a":"23:22","d":"23:22"},{"s":"倪家桥","a":"23:24","d":"23:24"},{"s":"桐梓林","a":"23:26","d":"23:26"},{"s":"火车南站","a":"23:28","d":"23:28"},{"s":"高新","a":"23:30","d":"23:30"},{"s":"金融城","a":"23:32","d":"23:32"},{"s":"孵化园","a":"23:34","d":"23:34"},{"s":"锦城广场","a":"23:36","d":"23:36"},{"s":"世纪城","a":"23:38","d":"23:38"}],"traps":[{"tripId":"L10388","dep":"23:19","type":"non_service","end":"回库","prob":0.0555,"risk":"HIGH"},{"tripId":"L10396","dep":"23:23","type":"non_service","end":"空驶","prob":0.1449,"risk":"MEDIUM"}],"trapTotal":2,"serviceCount":246},{"f":"中医大省医院","t":"犀浦","line":"2号线","color":"#D98B1F","tripId":"L20239","dep":"23:42","arr":"24:10","depMin":1422,"arrMin":1450,"end":"犀浦","ttype":"full","source":"ESTIMATED","stops":12,"totalStops":32,"travel":28,"leave":"23:32","leaveMin":1412,"walk":8,"buf":2,"prev":{"dep":"23:30","tripId":"L20238"},"scenario":1398,"steps":[{"s":"中医大省医院","a":"23:42","d":"23:42"},{"s":"白果林","a":"23:44","d":"23:44"},{"s":"蜀汉路东","a":"23:47","d":"23:47"},{"s":"一品天下","a":"23:50","d":"23:50"},{"s":"羊犀立交","a":"23:52","d":"23:52"},{"s":"茶店子客运站","a":"23:54","d":"23:54"},{"s":"迎宾大道","a":"23:57","d":"23:57"},{"s":"金科北路","a":"24:00","d":"24:00"},{"s":"金周路","a":"24:02","d":"24:02"},{"s":"百草路","a":"24:04","d":"24:04"},{"s":"天河路","a":"24:07","d":"24:07"},{"s":"犀浦","a":"24:10","d":"24:10"}],"traps":[{"tripId":"L20248","dep":"23:59","type":"non_service","end":"空驶","prob":0.0928,"risk":"HIGH"}],"trapTotal":1,"serviceCount":115},{"f":"人民公园","t":"犀浦","line":"2号线","color":"#D98B1F","tripId":"L20239","dep":"23:37","arr":"24:10","depMin":1417,"arrMin":1450,"end":"犀浦","ttype":"full","source":"ESTIMATED","stops":14,"totalStops":32,"travel":33,"leave":"23:27","leaveMin":1407,"walk":8,"buf":2,"prev":{"dep":"23:25","tripId":"L20238"},"scenario":1393,"steps":[{"s":"人民公园","a":"23:37","d":"23:37"},{"s":"通惠门","a":"23:40","d":"23:40"},{"s":"中医大省医院","a":"23:42","d":"23:42"},{"s":"白果林","a":"23:44","d":"23:44"},{"s":"蜀汉路东","a":"23:47","d":"23:47"},{"s":"一品天下","a":"23:50","d":"23:50"},{"s":"羊犀立交","a":"23:52","d":"23:52"},{"s":"茶店子客运站","a":"23:54","d":"23:54"},{"s":"迎宾大道","a":"23:57","d":"23:57"},{"s":"金科北路","a":"24:00","d":"24:00"},{"s":"金周路","a":"24:02","d":"24:02"},{"s":"百草路","a":"24:04","d":"24:04"},{"s":"天河路","a":"24:07","d":"24:07"},{"s":"犀浦","a":"24:10","d":"24:10"}],"traps":[{"tripId":"L20248","dep":"23:54","type":"non_service","end":"空驶","prob":0.0928,"risk":"HIGH"}],"trapTotal":1,"serviceCount":115},{"f":"天府广场","t":"华阳","line":"1号线","color":"#1E6FC4","tripId":"L10265","dep":"23:14","arr":"23:47","depMin":1394,"arrMin":1427,"end":"五根松","ttype":"branch","source":"REAL","stops":17,"totalStops":25,"travel":33,"leave":"23:04","leaveMin":1384,"walk":8,"buf":2,"prev":{"dep":"23:06","tripId":"L10120"},"scenario":1370,"steps":[{"s":"天府广场","a":"23:14","d":"23:14"},{"s":"锦江宾馆","a":"23:16","d":"23:16"},{"s":"华西坝","a":"23:18","d":"23:18"},{"s":"省体育馆","a":"23:20","d":"23:20"},{"s":"倪家桥","a":"23:22","d":"23:22"},{"s":"桐梓林","a":"23:24","d":"23:24"},{"s":"火车南站","a":"23:26","d":"23:26"},{"s":"高新","a":"23:28","d":"23:28"},{"s":"金融城","a":"23:30","d":"23:30"},{"s":"孵化园","a":"23:32","d":"23:32"},{"s":"锦城广场","a":"23:34","d":"23:34"},{"s":"世纪城","a":"23:36","d":"23:36"},{"s":"天府三街","a":"23:38","d":"23:38"},{"s":"天府五街","a":"23:40","d":"23:40"},{"s":"华府大道","a":"23:42","d":"23:42"},{"s":"四河","a":"23:45","d":"23:45"},{"s":"华阳","a":"23:47","d":"23:47"}],"traps":[{"tripId":"L10396","dep":"23:23","type":"non_service","end":"空驶","prob":0.1449,"risk":"MEDIUM"}],"trapTotal":1,"serviceCount":238},{"f":"犀浦","t":"春熙路","line":"2号线","color":"#D98B1F","tripId":"L20115","dep":"22:52","arr":"23:30","depMin":1372,"arrMin":1410,"end":"龙泉驿","ttype":"full","source":"ESTIMATED","stops":16,"totalStops":32,"travel":38,"leave":"22:42","leaveMin":1362,"walk":8,"buf":2,"prev":{"dep":"22:40","tripId":"L20114"},"scenario":1348,"steps":[{"s":"犀浦","a":"22:52","d":"22:52"},{"s":"天河路","a":"22:54","d":"22:54"},{"s":"百草路","a":"22:57","d":"22:57"},{"s":"金周路","a":"23:00","d":"23:00"},{"s":"金科北路","a":"23:02","d":"23:02"},{"s":"迎宾大道","a":"23:04","d":"23:04"},{"s":"茶店子客运站","a":"23:07","d":"23:07"},{"s":"羊犀立交","a":"23:10","d":"23:10"},{"s":"一品天下","a":"23:12","d":"23:12"},{"s":"蜀汉路东","a":"23:14","d":"23:14"},{"s":"白果林","a":"23:17","d":"23:17"},{"s":"中医大省医院","a":"23:20","d":"23:20"},{"s":"通惠门","a":"23:22","d":"23:22"},{"s":"人民公园","a":"23:24","d":"23:24"},{"s":"天府广场","a":"23:27","d":"23:27"},{"s":"春熙路","a":"23:30","d":"23:30"}],"traps":[{"tripId":"L20116","dep":"23:05","type":"non_service","end":"回库","prob":0.0026,"risk":"HIGH"},{"tripId":"L20124","dep":"23:09","type":"non_service","end":"空驶","prob":0.0932,"risk":"HIGH"}],"trapTotal":2,"serviceCount":115}],"stations":["一品天下","万安","万家湾","万寿桥","万年场","万年路","万盛","三元","三圣寺","三圣花乡","三官堂","三岔","三河场","三瓦窑","三里坝","世纪城","东光","东升","东坡路","东大路","东湖公园","东郊记忆","东门大桥","中医大省医院","中和","中坝","九兴大道","九江北","九眼桥","九道堰","九里堤","书房","二仙桥","二江寺","五块石","五根松","五津","交子大道","人民公园","人民北路","人民塘","侯家桥","倪家桥","儒林路","光华公园","光华村","光明","八里庄","兰家沟","兴业北街","兴城大道","兴盛","兴隆","兴隆湖","军区总医院","净居寺","凤凰大街","凤溪河","分水","刘家碾","前锋路","动物园","北站西二路","北部商贸城","十里店","十陵","升仙湖","华兴","华府大道","华桂路","华西坝","华阳","南湖立交","南熏大道","双凤桥","双店路","双桥路","双水碾","双流广场","双流机场1航站楼","双流机场2航站楼","双流机场2航站楼东","双流西站","同乐","和平街","四川师大","四河","回龙","团结新区","圣灯公园","城隍庙","培风","塔子山公园","大丰","大同","大源","大观","大面铺","天宇路","天府三街","天府五街","天府公园","天府商务区","天府广场","天府机场1号2号航站楼","天府机场北","天府站","天河路","太升南路","太平园","太平寺","威灵","娇子立交","孵化园","宝台","宽窄巷子","寺圣","小南街","尚锦路","崔家店","川大望江校区","川大江安校区","川藏立交","市一医院","市二医院","市五医院","幸福大道","幸福桥","幸福梅林","广州路","广福","广都","庆安","应天寺","府城桥","府青路","廖家湾","建设北路","张家寺","心岛","怡心湖","惠王陵","慈义","成渝立交","成都东客站","成都医学院","成都大学","成都行政学院","成都西站","抚琴","文化宫","文星","文殊院","文翁石室","新南门","新园大道","新川路","新平","新桥","新津站","新通大道","新鸿路","旃檀寺","昌公堰","明光","明蜀王陵","星月","星河","春熙路","昭觉寺南路","望丛祠","机投桥","机车厂","杉板桥","李家沱","杜家碾","杜甫草堂","来龙","杨柳河","杭州路","松林","柏水场","桂林","桂龙路","桐梓林","梁家巷","梓潼宫","棬子树","植物园","槐树店","檬梓","正兴湾","武侯大道","武侯祠","武侯立交","武汉路","武青南路","殷家林","民乐","永丰","沈阳路","沙河源","沙湾","泉水路","洞子口","洪河","浣花里","海昌路","海桐街","涌泉","清水河大桥","清江西路","温家山","温泉大道","火车北站","火车南站","熊猫大道","牛市口","牛王庙","牧华路","犀浦","狮子山","玉双路","玉石","玉虹路","王贾桥","珠江路","理工大学","琉三路","琉璃场","瓦窑滩","电子科大建设北路","界牌","白佛桥","白果林","百草路","皇花园","益州大道","省体育馆","省骨科医院","石佛","石油大学","石犀公园","石羊","石羊东","石羊立交","石门坎","磨子桥","神仙树","福宁路","福田","科园","科学城","秦皇寺","簇桥","簇锦","红星桥","红牌楼","红石公园","红莲","红高路","羊犀立交","航天立交","航天路","航都大街","芦角","花桥","花源","花照壁","花照壁北","花牌坊","芳草街","苌弘广场","范家巷","茶店子","茶店子客运站","草堂北路","莲花","蒲草塘","蓝家店","蔡桥","蜀新大道","蜀汉路东","蜀鑫路","衣冠庙","西北桥","西华大道","西南交大","西南财大","西博城","西大街","西河","观东","警官学院","谢家渡","资阳临空","资阳北站","赖家店","赛云台","踏水桥","迎宾大道","迎春桥","迎晖路","连山坡","通惠门","郫筒","金华寺东路","金周路","金府","金星","金沙博物馆","金沙滨河公园","金牛公园","金石路","金科北路","金花","金融城","金融城东","金融城北","钓鱼嘴","钟楼","锦城大道","锦城广场","锦城广场东","锦城湖","锦水河","锦江宾馆","锦逸","阳公桥","陆家桥","陆肖","青岛路","青杠","青羊宫","非遗博览园","韦家碾","顺江路","顺风","马厂坝","马超西路","驷马桥","骑龙","骡马市","高升桥","高新","高朋大道","高洪","鲤鱼湾","麓山大道","麓湖","黄忠","黄水","黄田坝","黄石","龙华寺","龙安","龙平路","龙桥路","龙泉驿","龙泉驿火车站南","龙港","龙潭寺","龙潭立交","龙灯山","龙爪堰","龙马路"],"model":{"version":"rf-v1-2026.09","algo":"RandomForestClassifier","trees":200,"depth":8,"threshold":0.5,"samples":3290,"feats":13,"metrics":{"accuracy":0.9837,"precision":0.9992,"recall":0.9833,"f1":0.9912,"roc_auc":0.9988,"pr_auc":0.9999,"cv_f1_mean":0.9939},"cm":{"tn":96,"fp":1,"fn":22,"tp":1292},"imp":[{"feature":"reaches_terminus","importance":0.252},{"feature":"path_coverage","importance":0.2367},{"feature":"dep_min","importance":0.1877},{"feature":"avg_interval","importance":0.1069},{"feature":"terminus_pos_ratio","importance":0.0519},{"feature":"stop_count","importance":0.0414},{"feature":"is_overnight","importance":0.0368},{"feature":"max_interval","importance":0.0293},{"feature":"span_min","importance":0.0282},{"feature":"interval_std","importance":0.0258},{"feature":"direction_id","importance":0.0019},{"feature":"is_branch","importance":0.0014},{"feature":"irregular_count","importance":0.0}]}};</script>
+<script>
+(function(){
+  "use strict";
+  var D = window.__DATA__;
+  if (!D) { return; }
+
+  var S = { mode:"ask", ex:null, walk:8, buf:2, userTime:null, view:"board" };
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function clock(m){ m = Math.round(m); return pad(Math.floor(m/60)) + ":" + pad(m % 60); }
+  function toMin(t){
+    if (!t) { return null; }
+    var p = String(t).trim().split(":");
+    if (p.length < 2 || isNaN(+p[0]) || isNaN(+p[1])) { return null; }
+    return (+p[0]) * 60 + (+p[1]);
+  }
+  function pct(x){ return (x * 100).toFixed(1) + "%"; }
+  function norm(s){ return String(s || "").replace(/[\s\u3000]/g, "").replace(/地铁/g, ""); }
+  function typeName(t){
+    if (t === "non_service") { return "空驶不载客"; }
+    if (t === "short") { return "区间车"; }
+    if (t === "branch") { return "支线车"; }
+    return "全程车";
+  }
+
+  var EX = D.examples || [];
+  function findEx(f, t){
+    f = norm(f); t = norm(t);
+    for (var i = 0; i < EX.length; i++) {
+      if (norm(EX[i].f) === f && norm(EX[i].t) === t) { return EX[i]; }
+    }
+    return null;
+  }
+  function matchText(text){
+    var s = norm(text), best = null, at = 1e9;
+    for (var i = 0; i < EX.length; i++) {
+      var a = s.indexOf(EX[i].f), b = s.indexOf(EX[i].t);
+      if (a >= 0 && b > a && a < at) { best = EX[i]; at = a; }
+    }
+    return best;
+  }
+
+  /* ---------- 主看板 ---------- */
+  function render(){
+    var e = S.ex;
+    if (!e) { return; }
+    var leave = e.depMin - S.walk - S.buf;
+    var ref = (S.userTime !== null) ? S.userTime : e.scenario;
+    var diff = leave - ref;
+
+    $("fromName").textContent = e.f;
+    $("toName").textContent = e.t;
+    $("toSub").textContent = e.end ? ("终点 · " + e.end) : "到达";
+    $("lineTag").textContent = e.line;
+    $("walkTag").textContent = "步行 " + S.walk + " 分";
+    $("track").style.setProperty("--track", e.color || "#D98B1F");
+
+    $("ledger").innerHTML =
+      '<span><i class="dot"></i>演示场景 <em class="num">' + clock(ref) + "</em></span>"
+      + "<span>" + e.line + " · " + e.tripId + " · " + typeName(e.ttype) + "</span>"
+      + "<span>时刻来源 <em class=\"num\">" + e.source + "</em></span>"
+      + "<span>" + (e.trapTotal > 1 ? "其后 " + e.trapTotal + " 个车次均不可乘"
+        : (e.trapTotal === 1 ? "其后 1 个车次不可乘" : "其后无车次")) + "</span>";
+
+    $("vLeave").textContent = clock(leave);
+    $("vDep").textContent = e.dep;
+    $("vArr").textContent = e.arr;
+
+    $("sLeave").innerHTML = diff > 0
+      ? "还有 <strong>" + diff + " 分钟</strong> 可以出门"
+      : (diff === 0 ? "就是现在，马上出门" : "已晚 <strong>" + (-diff) + " 分钟</strong>，赶不上了");
+    $("sDep").textContent = "需在 " + clock(e.depMin - S.buf) + " 前进站";
+    $("sArr").textContent = "全程 " + e.travel + " 分钟 · " + e.stops + " 站";
+
+    var st = $("status");
+    if (diff < 0) {
+      st.classList.add("on");
+      $("statusText").textContent = e.dep + " 的末班车已关门，本方向之后没有载客车次（"
+        + (e.prev ? "前一班 " + e.prev.dep : "上一班已开出") + "）。";
+    } else {
+      st.classList.remove("on");
+    }
+
+    var trap = $("trap"), t0 = e.traps && e.traps[0];
+    if (t0) {
+      trap.style.display = "flex";
+      $("trapTime").textContent = t0.dep;
+      $("trapText").innerHTML = "最近一班 " + t0.tripId + "，headsign 写作「" + t0.end
+        + "」，模型判定 <b>不载客</b>（可上车概率 " + pct(t0.prob) + "）。"
+        + (e.trapTotal > 1 ? "其后还有 " + (e.trapTotal - 1) + " 个车次同样不可乘，" : "")
+        + "别在闸机口等它。";
+    } else {
+      trap.style.display = "none";
+    }
+
+    renderPlan(e, leave);
+    renderWhy(e);
+    renderAfter(e, leave);
+  }
+
+  function renderPlan(e, leave){
+    $("planLead").innerHTML = "<b>" + clock(leave) + "</b> 是这趟行程的硬截止：步行 "
+      + S.walk + " 分钟、进站 " + S.buf + " 分钟，中间没有再挤的余地。";
+
+    var steps = [
+      { n:"01", t:clock(leave), l:"出门", x:"步行 " + S.walk + " 分钟到 " + e.f },
+      { n:"02", t:clock(leave + S.walk), l:"进站", x:"安检 + 刷卡 " + S.buf + " 分钟" },
+      { n:"03", t:e.dep, l:"上车", x:e.tripId + " · 往 " + e.end },
+      { n:"04", t:e.arr, l:"到达", x:"全程 " + e.travel + " 分钟 · " + e.stops + " 站" }
+    ];
+    var html = "";
+    steps.forEach(function(s, i){
+      html += '<div class="step' + (i === 0 ? " first" : "") + '">'
+        + '<div class="n">' + s.n + "</div>"
+        + '<div class="t">' + s.t + "</div>"
+        + '<div class="l">' + s.l + "</div>"
+        + '<div class="x">' + s.x + "</div></div>";
+    });
+    $("steps").innerHTML = html;
+
+    $("stopsMeta").textContent = e.tripId + " · 本段 " + e.stops + " 站 / 全程 " + e.totalStops + " 站";
+
+    var list = e.steps || [], mid = Math.max(0, list.length - 5), rows = "", cutAt = 3;
+    list.forEach(function(s, i){
+      var isFirst = i === 0, isLast = i === list.length - 1;
+      var hideMid = list.length > 6 && i >= 3 && i < list.length - 2;
+      rows += '<li' + (hideMid ? ' class="mid"' : (isFirst || isLast ? ' class="hi"' : "")) + ">"
+        + '<span class="node"></span>'
+        + '<span class="nm">' + s.s + "</span>"
+        + '<span class="tm">' + s.d + "</span>"
+        + '<span class="k">' + (isFirst ? "你在这" : (isLast ? "终点" : "")) + "</span></li>";
+      if (list.length > 6 && i === 2) {
+        rows += '<li class="cut">中间 ' + (list.length - 5) + " 站按同一时刻表逐站运行</li>";
+      }
+    });
+    $("stopList").innerHTML = rows;
+    $("stopList").classList.add("clip");
+    $("stopToggle").textContent = list.length > 6 ? "展开全部 " + list.length + " 站" : "已是全部";
+    $("stopToggle").disabled = list.length <= 6;
+  }
+
+  function renderWhy(e){
+    var t0 = e.traps && e.traps[0];
+    $("whyLead").innerHTML = t0
+      ? ("在 " + e.dep + " 之后，这条线上还有 <b>" + e.trapTotal + "</b> 个车次出现在时刻表里，"
+        + (e.trapTotal > 1 ? "但没有一个是选项。" : "但它不是选项。"))
+      : (e.dep + " 之后本方向不再有车次，末班车是唯一答案。");
+
+    var imp = D.model.imp || [], top = imp[0], second = imp[1];
+    var cols = "";
+    if (t0) {
+      cols += '<div class="ev"><div class="h">轨迹特征</div>'
+        + '<div class="big">' + (top.importance.toFixed(3)) + '<small>' + top.feature + "</small></div>"
+        + '<p>不抵达正线终点、路径覆盖率低的班次在这两个特征上得分最高；二者权重合计 '
+        + ((top.importance + second.importance) * 100).toFixed(1) + "%，是判定的主力。</p></div>";
+      cols += '<div class="ev"><div class="h">模型输出</div>'
+        + '<div class="big">' + pct(t0.prob) + '<small>判为载客的概率</small></div>'
+        + '<div class="meter"><i style="width:' + (t0.prob * 100).toFixed(2) + '%"></i>'
+        + '<em style="left:' + (D.model.threshold * 100).toFixed(0) + '%"></em></div>'
+        + "<p>判定阈值 " + D.model.threshold.toFixed(2) + "，低于它即判非载客；风险等级 " + (t0.risk || "—") + "。</p></div>";
+      cols += '<div class="ev"><div class="h">时刻表原文</div>'
+        + '<div class="big" style="font-size:22px;letter-spacing:.02em">' + t0.type + '<small>trip_type</small></div>'
+        + "<p>headsign 写作「" + t0.end + "」，车次 " + t0.tripId + "，时刻来源 " + e.source + "。标签与模型结论一致，不是猜的。</p></div>";
+    } else {
+      cols += '<div class="ev"><div class="h">后续车次</div><div class="big">0<small>班</small></div>'
+        + "<p>该方向末班车之后没有车次，不存在“再等一班”的选项。</p></div>";
+      cols += '<div class="ev"><div class="h">模型输出</div><div class="big">—<small>无待判车次</small></div>'
+        + "<p>没有后续车次可判，模型不参与本次结论。</p></div>";
+      cols += '<div class="ev"><div class="h">时刻来源</div><div class="big" style="font-size:22px">' + e.source
+        + '<small>data_source</small></div><p>该车次逐站时刻的实际来源，决定结论的可信度。</p></div>';
+    }
+    $("evidence").innerHTML = cols;
+    $("whyFoot").textContent = t0
+      ? ("全网 " + D.stat.trips + " 个车次里有 " + D.stat.nonService + " 个非载客车次；模型测试集 F1 "
+        + (D.model.metrics.f1 * 100).toFixed(2) + "%，漏判 " + D.model.cm.fn + " 个、误判 " + D.model.cm.fp + " 个。")
+      : "";
+  }
+
+  function renderAfter(e, leave){
+    $("afterLead").innerHTML = "如果你已经过了 <b>" + clock(leave) + "</b>，这趟就结束了。下面三行是还能做的事，没有第四行。";
+    var t0 = e.traps && e.traps[0];
+    var rows = "";
+    rows += '<div class="plan"><div class="when">还有余量</div>'
+      + '<div class="what">立刻出门，' + e.dep + ' 前完成进站'
+      + "<span>余量来自进站 " + S.buf + " 分钟，不要在站厅停留。</span></div>"
+      + '<div class="val amber">' + clock(leave) + "</div></div>";
+    rows += '<div class="plan"><div class="when">刚好错过</div>'
+      + '<div class="what">没有下一班可等'
+      + "<span>" + (t0 ? (t0.dep + " 的 " + t0.tripId + " headsign 写作「" + t0.end
+        + "」，可上车概率 " + pct(t0.prob) + "。") : "本方向之后无车次。") + "</span></div>"
+      + '<div class="val">无</div></div>';
+    rows += '<div class="plan"><div class="when">改走地面</div>'
+      + '<div class="what">出了站再决定，不要在闸机口等'
+      + "<span>末班车关门后不补发；地面交通的时间不再由本系统承担。</span></div>"
+      + '<div class="val">—</div></div>';
+    $("plans").innerHTML = rows;
+  }
+
+  /* ---------- 数据说明 ---------- */
+  function renderLimits(){
+    var st = D.stat, total = st.trips;
+    $("limReal").innerHTML = st.real + "<small>条实测 · 占 " + (st.real / total * 100).toFixed(1) + "%</small>";
+    $("limRealP").textContent = "官方实测逐站时刻占 " + (st.real / total * 100).toFixed(1)
+      + "%，另有 " + st.derived + " 条锚点推演、" + st.estimated + " 条整线推演，结论保留“估算”标记。";
+    var traps = st.trap + st.nonService;
+    $("limTraps").innerHTML = traps + "<small>车次</small>";
+    $("limTrapsP").textContent = "区间车与支线车 " + st.trap + " 个、非载客 " + st.nonService
+      + " 个，占全网 " + (traps / total * 100).toFixed(1) + "%。它们让“时刻表上的下一班”不可信。";
+    $("limCover").innerHTML = EX.length + "<small>区间</small>";
+    $("limCoverP").textContent = "原型内置的区间全部由 stop_times 逐站实算；其它区间与跨线换乘由后端接口处理，本页未接。";
+    $("limitsNote").textContent = "结论口径：以 " + (S.ex ? S.ex.dep + " 的 " + S.ex.tripId + " 为例，时刻来源为 " + S.ex.source : "内置样例") 
+      + "。数据快照不随运营实时更新，出行前请以站内公告为准。";
+  }
+
+  /* ---------- 运营视角 ---------- */
+  var COL = { full:"rgba(0,200,168,.46)", short:"rgba(240,166,60,.72)", ns:"rgba(228,91,78,.78)" };
+
+  function renderOps(){
+    var st = D.stat;
+    $("kpis").innerHTML =
+      kpi(st.routes, "条线路") + kpi(st.stations, "座物理站") + kpi(st.trips, "个车次")
+      + kpi(st.nonService, "非载客 · 车次") + kpi(st.trap, "区间 / 支线 · 车次");
+
+    var src = [
+      { k:"REAL 实测", v:st.real, c:"rgba(0,200,168,.72)" },
+      { k:"DERIVED 锚点推演", v:st.derived, c:"rgba(0,200,168,.34)" },
+      { k:"ESTIMATED 整线推演", v:st.estimated, c:"rgba(240,166,60,.55)" }
+    ];
+    $("srcTotal").textContent = st.trips + " 个车次";
+    $("srcStack").innerHTML = src.map(function(s){
+      return '<i style="width:' + (s.v / st.trips * 100).toFixed(2) + "%;background:" + s.c + '"></i>';
+    }).join("");
+    $("srcLegend").innerHTML = src.map(function(s){
+      return '<span><i style="background:' + s.c + '"></i>' + s.k + " " + s.v
+        + "（" + (s.v / st.trips * 100).toFixed(1) + "%）</span>";
+    }).join("");
+
+    var maxTotal = D.lines.reduce(function(m, l){ return Math.max(m, l.total); }, 1);
+    $("lineRows").innerHTML = D.lines.map(function(l){
+      var w = l.total / maxTotal * 100;
+      var f = l.full / l.total * w, s = l.short / l.total * w, n = l.ns / l.total * w;
+      return '<div class="row"><span class="n">' + l.num + "</span>"
+        + '<span class="bar" title="' + l.num + "：全程 " + l.full + " / 区间 " + l.short + " / 非载客 " + l.ns + '">'
+        + '<i style="width:' + f.toFixed(2) + "%;background:" + COL.full + '"></i>'
+        + '<i style="width:' + s.toFixed(2) + "%;background:" + COL.short + '"></i>'
+        + '<i style="width:' + n.toFixed(2) + "%;background:" + COL.ns + '"></i></span>'
+        + '<span class="tot">' + l.total + "</span></div>";
+    }).join("");
+
+    var legend = document.createElement("div");
+    legend.className = "legend";
+    legend.innerHTML = '<span><i style="background:' + COL.full + '"></i>全程车</span>'
+      + '<span><i style="background:' + COL.short + '"></i>区间 / 支线车</span>'
+      + '<span><i style="background:' + COL.ns + '"></i>非载客车次</span>';
+    var rows = $("lineRows");
+    rows.parentNode.insertBefore(legend, rows);
+
+    var m = D.model;
+    $("modelKv").innerHTML = [
+      ["版本", m.version], ["算法", m.algo], ["决策树", m.trees + " 棵 / 深度 " + m.depth],
+      ["判定阈值", m.threshold.toFixed(2)], ["训练样本", m.samples], ["特征数", m.feats],
+      ["准确率", (m.metrics.accuracy * 100).toFixed(2) + "%"],
+      ["F1", (m.metrics.f1 * 100).toFixed(2) + "%"],
+      ["ROC-AUC", (m.metrics.roc_auc * 100).toFixed(2) + "%"],
+      ["PR-AUC", (m.metrics.pr_auc * 100).toFixed(2) + "%"]
+    ].map(function(r){ return "<span>" + r[0] + "</span><b>" + r[1] + "</b>"; }).join("");
+
+    $("cm").innerHTML = [["tn", "真负 · 空驶"], ["fp", "假正 · 误杀"], ["fn", "假负 · 漏判"], ["tp", "真正 · 载客"]]
+      .map(function(r){ return '<div><div class="v">' + m.cm[r[0]] + '</div><div class="k">' + r[1] + "</div></div>"; }).join("");
+
+    var imp = m.imp.slice(0, 6), maxImp = imp[0].importance;
+    $("imp").innerHTML = imp.map(function(f){
+      return '<div class="imp-row"><span class="nm">' + f.feature + "</span>"
+        + '<span class="b"><i style="width:' + (f.importance / maxImp * 100).toFixed(1) + '%"></i></span>'
+        + '<span class="p">' + f.importance.toFixed(3) + "</span></div>";
+    }).join("");
+  }
+  function kpi(v, k){ return '<div class="kpi"><div class="v">' + v + "</div><div class=\"k\">" + k + "</div></div>"; }
+
+  /* ---------- 视图切换 ---------- */
+  var VIEWS = { board:["top","plan","why","after"], limits:["limits"], ops:["ops"] };
+  function setView(v){
+    S.view = v;
+    Object.keys(VIEWS).forEach(function(key){
+      VIEWS[key].forEach(function(id){
+        var el = $(id);
+        if (!el) { return; }
+        if (key === "ops") { el.classList.toggle("on", key === v); }
+        else { el.style.display = (key === v ? "" : "none"); }
+      });
+    });
+    var btns = document.querySelectorAll(".nav button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-current", btns[i].getAttribute("data-view") === v ? "true" : "false");
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  /* ---------- 交互 ---------- */
+  function setMode(m){
+    S.mode = m;
+    $("grpAsk").hidden = m !== "ask";
+    $("grpOd").hidden = m !== "od";
+    $("grpBack").hidden = m !== "back";
+    $("submitBtn").textContent = m === "back" ? "反推" : "查询";
+    $("modeHint").textContent = m === "ask" ? "用一句话提问，自动认出起点和终点"
+      : (m === "od" ? "按站逐个确认，适合站名记不清的时候"
+      : "给一个你能出门的时刻，反推是否还赶得上");
+    var segs = document.querySelectorAll("#modeSeg button");
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].setAttribute("aria-selected", segs[i].getAttribute("data-mode") === m ? "true" : "false");
+    }
+    if (m !== "back") { S.userTime = null; render(); }
+  }
+
+  function fail(msg){
+    var n = $("dockNote");
+    n.className = "note warn";
+    n.textContent = msg;
+  }
+  function okNote(){
+    var n = $("dockNote");
+    n.className = "note";
+    n.textContent = "内置 " + EX.length + " 个真实区间（同一份数据库快照逐站实算）；跨线换乘由 /api/journey 处理，本页未接。";
+  }
+
+  function showEx(e){
+    if (!e) { return; }
+    S.userTime = null;
+    S.ex = e;
+    okNote();
+    render();
+    renderLimits();
+    if (S.view !== "board") { setView("board"); }
+  }
+
+  $("qForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (S.mode === "ask") {
+      var txt = $("askInput").value;
+      if (!txt.trim()) { S.ex && showEx(S.ex); return; }
+      var hit = matchText(txt);
+      if (hit) { showEx(hit); }
+      else { fail("没在这个句子里认出内置区间。试试「从天府广场到犀浦还赶得上吗」。"); }
+    } else if (S.mode === "od") {
+      var a = $("fromInput").value, b = $("toInput").value;
+      if (norm(a) === norm(b)) { fail("起点和终点是同一个站。"); return; }
+      var hit2 = findEx(a, b);
+      if (hit2) { showEx(hit2); }
+      else { fail("「" + a + " → " + b + "」不在内置区间里。原型覆盖：" + EX.slice(0, 4).map(function(e){ return e.f + "→" + e.t; }).join("、") + " 等 " + EX.length + " 个。"); }
+    } else {
+      // BUG-09 修复：不再用 `||` 静默回退（空值/非法值被当成场景时间，校验永不触发）。
+      var rawT = String($("backTime").value || "").trim();
+      var t;
+      if (rawT === "") {
+        t = toMin(clock(S.ex.scenario));            // 仅真正留空才用场景时间
+      } else {
+        t = toMin(rawT);
+        // 显式校验格式与范围，非法输入给出明确提示而非静默回退
+        if (isNaN(t) || !/^\d{1,2}:\d{2}$/.test(rawT) || t < 0 || t > 1439) {
+          fail("时间请按 23:10 这样的格式填写（00:00–23:59）。"); return;
+        }
+      }
+      var w = parseInt($("walkInput").value, 10);
+      S.userTime = t;
+      S.walk = (isNaN(w) || w < 1 || w > 40) ? 8 : w;
+      okNote();
+      render();
+    }
+  });
+
+  /* 中文输入法：选词回车不提交 */
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && (ev.isComposing || ev.keyCode === 229)) { ev.preventDefault(); }
+  }, true);
+
+  document.querySelectorAll("#modeSeg button").forEach(function(b){
+    b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+  });
+  document.querySelectorAll(".nav button").forEach(function(b){
+    b.addEventListener("click", function(){ setView(b.getAttribute("data-view")); });
+  });
+  $("themeBtn").addEventListener("click", function(){
+    document.body.classList.toggle("light");
+    try { localStorage.setItem("zs-theme", document.body.classList.contains("light") ? "light" : "dark"); } catch (e2) {}
+  });
+  $("toWhy").addEventListener("click", function(){
+    if (S.view !== "board") { setView("board"); }
+    var y = $("why").getBoundingClientRect().top + window.pageYOffset - 64;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  });
+  $("stopToggle").addEventListener("click", function(){
+    var l = $("stopList"), open = l.classList.toggle("clip");
+    this.textContent = open ? ("展开全部 " + (S.ex ? S.ex.steps.length : 0) + " 站") : "收起";
+  });
+
+  /* ---------- 初始化 ---------- */
+  function init(){
+    try {
+      var dl = $("stationList"), html = "";
+      (D.stations || []).forEach(function(s){ html += '<option value="' + s + '"></option>'; });
+      dl.innerHTML = html;
+
+      var chips = $("chips");
+      EX.slice(0, 4).forEach(function(e){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = e.f + " → " + e.t;
+        b.addEventListener("click", function(){ showEx(e); });
+        chips.appendChild(b);
+      });
+
+      var d = new Date();
+      $("dateInput").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      try {
+        if (localStorage.getItem("zs-theme") === "light") { document.body.classList.add("light"); }
+      } catch (e2) {}
+
+      var first = findEx("天府广场", "犀浦") || EX[0];
+      S.ex = first;
+      S.walk = first.walk; S.buf = first.buf;
+      $("walkInput").value = S.walk;
+      $("backTime").value = clock(first.scenario);
+      render();
+      renderLimits();
+      renderOps();
+      okNote();
+      setMode("ask");
+    } catch (err) {
+      var n = $("dockNote");
+      if (n) { n.className = "note warn"; n.textContent = "页面数据加载异常：" + (err && err.message ? err.message : "未知错误"); }
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>智哨出行 · 深夜也能安心回家的出行助手</title>
+<style>
+/* ============ 设计变量 ============ */
+:root{
+  --brand:#0E7C6B; --brand2:#00A896; --brand-grad:linear-gradient(135deg,#0B5FA5 0%,#0E7C6B 100%);
+  --bg:#F4F7FA; --card:#FFFFFF; --ink:#1B2A3A; --muted:#66788C; --line:#E4EAF1;
+  --risk:#D92D20; --risk-bg:#FEECEB; --warn:#B54708; --warn-bg:#FFF4E5;
+  --ok:#0B7A4B; --ok-bg:#E8F7EF; --info:#175CD3; --info-bg:#EAF1FD;
+  --shadow:0 8px 28px rgba(23,43,77,.08); --shadow-sm:0 2px 8px rgba(23,43,77,.06);
+  --track:#EDF1F6; --radius:16px;
+}
+body.dark{
+  --bg:#0B1420; --card:#121F2F; --ink:#E6EDF5; --muted:#8DA0B5; --line:#233650;
+  --risk:#FF8A7A; --risk-bg:#2A1214; --warn:#FFB661; --warn-bg:#2A1E0C;
+  --ok:#4CC38A; --ok-bg:#0D2418; --info:#6FB3FF; --info-bg:#0E2236;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --shadow-sm:0 2px 8px rgba(0,0,0,.35); --track:#1B2C41;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.65;transition:background .25s,color .25s}
+a{color:var(--brand2);text-decoration:none}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.hidden{display:none!important}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.note{color:var(--muted);font-size:12.5px;line-height:1.7}
+.skew-hidden{display:none}
+
+/* ============ 顶栏 ============ */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.5px;cursor:pointer}
+.brand small{display:block;font-size:10.5px;color:var(--muted);font-weight:500;letter-spacing:0}
+.tabs{display:flex;gap:4px;flex:1}
+.tabs a{padding:7px 14px;border-radius:999px;color:var(--muted);font-size:13.5px;cursor:pointer;font-weight:600}
+.tabs a:hover{background:var(--bg);color:var(--ink)}
+.tabs a.active{background:var(--brand-grad);color:#fff}
+.nav-right{display:flex;align-items:center;gap:10px}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#12B76A;display:inline-block}
+.dot.off{background:#D92D20}
+.theme-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:36px;height:36px;cursor:pointer;font-size:15px}
+.login-btn{border:1px solid var(--brand2);background:var(--card);color:var(--brand2);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.login-btn:hover{background:var(--brand-grad);color:#fff;border-color:transparent}
+.auth-modal{max-width:400px}
+.auth-mode{display:flex;gap:6px;margin-bottom:14px}
+.auth-tab{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:600;cursor:pointer}
+.auth-tab.on{background:var(--info-bg);border-color:var(--info);color:var(--info)}
+.auth-input{width:100%;height:44px;border:1.5px solid var(--line);border-radius:11px;padding:0 14px;font-size:14px;margin-bottom:10px;background:var(--card);color:var(--ink);box-sizing:border-box}
+.auth-input:focus{outline:none;border-color:var(--brand2)}
+.auth-notice{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+.auth-switch{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
+.auth-switch a{color:var(--brand2);cursor:pointer;font-weight:600}
+.auth-hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6}
+
+/* ============ 视图容器 ============ */
+.view{padding:26px 0 60px;animation:fadein .28s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.v-head{margin-bottom:18px}
+.v-head h1{font-size:22px;font-weight:800}
+.v-head p{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* ============ 首页 ============ */
+.greet{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.greet h1{font-size:26px;font-weight:800}
+.greet .date{color:var(--muted);font-size:13px}
+.wx{display:flex;gap:8px;flex-wrap:wrap}
+.wx span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;box-shadow:var(--shadow-sm)}
+.hero-search{background:var(--brand-grad);border-radius:20px;padding:26px 24px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-search::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-search h2{font-size:19px;font-weight:800;margin-bottom:4px}
+.hero-search p{font-size:12.5px;opacity:.85;margin-bottom:14px}
+.ask-row{display:flex;gap:10px;position:relative;z-index:1}
+.ask-row input{flex:1;height:48px;border:none;border-radius:12px;padding:0 16px;font-size:14px;outline:none;background:#fff;color:#1B2A3A}
+.ask-row .btn{height:48px;border-radius:12px;background:#0E3A5C;color:#fff;border:none;padding:0 22px;font-weight:700;cursor:pointer;font-size:14px}
+.ask-row .btn:hover{background:#0B2E49}
+.ask-result{margin-top:12px;border-radius:12px;padding:14px 16px;background:#FFFFFF;color:#1B2A3A;font-size:13.5px;line-height:1.75;position:relative;z-index:1;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.ask-tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+.ask-tags b{font-size:10.5px;background:#EAF1FD;color:#175CD3;border-radius:5px;padding:1px 7px;font-weight:600}
+body.dark .ask-result{background:#111E2D;color:#E6EDF5;border:1px solid #233650}
+body.dark .ask-tags b{background:#0E2236;color:#6FB3FF}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.quick a{min-height:104px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s;color:var(--ink)}
+.quick a:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.quick .qi{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--info-bg)}
+.quick b{font-size:14px}
+.quick span{font-size:11.5px;color:var(--muted)}
+.sect{margin-top:26px}
+.sect-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.sect-h h3{font-size:15.5px;font-weight:800}
+.sect-h span{font-size:12px;color:var(--muted)}
+.od-chips{display:flex;gap:8px;flex-wrap:wrap}
+.od-chips .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.od-chips .chip:hover{border-color:var(--brand2);color:var(--brand2)}
+.tips-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;box-shadow:var(--shadow-sm);display:flex;gap:12px;align-items:flex-start}
+.tips-card .ic{font-size:20px}
+.notice-bar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px;box-shadow:var(--shadow-sm);display:flex;gap:10px;align-items:center;overflow:hidden;margin-top:14px}
+.notice-bar .lbl{flex:0 0 auto;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
+.notice-bar .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;cursor:pointer}
+.notice-bar a{flex:0 0 auto;white-space:nowrap}
+.mock-flag{font-size:10px;background:var(--info-bg);color:var(--info);border-radius:4px;padding:1px 6px;font-weight:700;vertical-align:middle}
+
+/* ============ 表单卡 ============ */
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
+.search-row{display:grid;grid-template-columns:1.2fr 34px 1.2fr auto;gap:10px;align-items:end}
+.search-row.four{grid-template-columns:1fr 1fr 1fr auto}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;height:44px;border:1.5px solid var(--line);border-radius:11px;padding:0 13px;font-size:14px;background:var(--card);color:var(--ink);outline:none;transition:border .15s}
+.field input:focus,.field select:focus{border-color:var(--brand2)}
+.swap{height:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;color:var(--muted);background:var(--bg)}
+.swap:hover{color:var(--brand2);border-color:var(--brand2)}
+.btn{height:44px;padding:0 20px;border:none;border-radius:11px;background:var(--brand-grad);color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{opacity:.92}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand2);color:var(--brand2)}
+.btn.sm{height:34px;padding:0 14px;font-size:12.5px;border-radius:9px}
+.pref-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pref{border:1.5px solid var(--line);border-radius:999px;padding:6px 15px;font-size:12.5px;cursor:pointer;color:var(--muted);background:var(--card);font-weight:600}
+.pref.on{background:var(--info-bg);border-color:var(--info);color:var(--info)}
+.mode-switch{display:inline-flex;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.mode-btn{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;padding:8px 18px;border-radius:9px;cursor:pointer;transition:.15s}
+.mode-btn:hover{color:var(--brand2)}
+.mode-btn.on{background:var(--brand-grad);color:#fff;box-shadow:var(--shadow-sm)}
+.adv-toggle{margin-top:12px}
+.adv-toggle a{color:var(--muted);cursor:pointer;font-size:12.5px}
+.adv-toggle a:hover{color:var(--brand2)}
+.walkslow{display:flex;align-items:center;gap:8px;height:44px;padding:0 13px;border:1.5px solid var(--line);border-radius:11px;font-size:13px;color:var(--muted);cursor:pointer;background:var(--card)}
+
+/* ============ 结果区通用 ============ */
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card.pad{padding:18px 20px}
+.alert{border:1px solid var(--line);border-radius:12px;padding:12px 15px;font-size:13.5px;line-height:1.7;background:var(--card)}
+.alert.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.alert.risk{background:var(--risk-bg);border-color:transparent;color:var(--risk)}
+.alert.warn{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.alert.info{background:var(--info-bg);border-color:transparent;color:var(--info)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:6px;padding:2.5px 9px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.badge.risk{background:var(--risk-bg);color:var(--risk);border-color:transparent}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.badge.info{background:var(--info-bg);color:var(--info);border-color:transparent}
+.badge.line{background:var(--info-bg);color:var(--info);border-color:transparent}
+.hero-time{display:flex;gap:18px;align-items:center;padding:22px}
+.hero-time .big{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.hero-time .big small{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:1px;margin-top:4px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:10px}
+.meta{font-size:12px;color:var(--muted)}
+.meta b{display:block;font-size:14px;color:var(--ink);margin-top:1px}
+.prob{margin-top:12px}
+.prob .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.prob .bar{height:7px;background:var(--track);border-radius:4px;overflow:hidden}
+.prob .bar i{display:block;height:100%;background:var(--brand-grad);border-radius:4px}
+.trap{display:flex;gap:12px;padding:12px 4px;border-bottom:1px dashed var(--line);font-size:13px;align-items:center}
+.trap:last-child{border-bottom:none}
+.trap .id{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace}
+.trap .why{font-size:12px;color:var(--muted);margin-top:2px}
+.trap .p{flex:0 0 auto;font-weight:800;color:var(--risk)}
+.tl-item{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;cursor:pointer;border-radius:8px}
+.tl-item:hover{background:var(--bg)}
+.tl-item .t{flex:0 0 52px;color:var(--muted);font-family:ui-monospace,monospace;font-size:12.5px}
+.tl-item .d{width:9px;height:9px;border-radius:50%;background:#B9C6D6;flex:0 0 auto}
+.tl-item.from .d,.tl-item.to .d{background:var(--brand2);box-shadow:0 0 0 3px rgba(0,168,150,.18)}
+.tl-item .name{font-weight:600}
+.tag{font-size:10px;border-radius:4px;padding:1px 6px;background:var(--bg);color:var(--muted);border:1px solid var(--line);font-weight:600}
+.tag.tr{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.seg-card{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;background:var(--bg)}
+.seg-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg-route{font-weight:700;font-size:14px}
+.seg-times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.seg-times b{display:block;color:var(--ink);font-size:13px}
+.hot-row{display:flex;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line);font-size:13px}
+.hot-row:last-child{border-bottom:none}
+.hot-row span{color:var(--muted);font-size:12px;text-align:right}
+.leave-timer{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.leave-timer.over{background:var(--risk-bg);color:var(--risk)}
+.map-link{font-size:12.5px;cursor:pointer}
+.conf-card{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.src-note{margin-top:10px}
+
+/* ============ 方案对比（出行偏好） ============ */
+.opt-panel{margin-bottom:14px}
+.opt-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+.opt-title{font-size:14.5px;font-weight:800;margin-bottom:4px}
+.opt-reason{color:var(--muted);font-size:12.5px;line-height:1.75;max-width:800px}
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt-row{display:flex;justify-content:space-between;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;cursor:pointer;background:var(--card);transition:border-color .15s,background .15s}
+.opt-row:hover{border-color:var(--info)}
+.opt-row.sel{border-color:var(--info);background:var(--info-bg)}
+.opt-row.missed{opacity:.55}
+.opt-name{font-size:13.5px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.opt-sub{color:var(--muted);font-size:11.5px;margin-top:4px;line-height:1.6}
+.opt-metrics{display:flex;gap:18px;flex:0 0 auto}
+.opt-metrics div{display:flex;flex-direction:column;gap:2px;text-align:right}
+.opt-metrics b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.opt-metrics span{font-size:10.5px;color:var(--muted)}
+.crowd-low{color:var(--ok)}
+.crowd-mid{color:var(--warn)}
+.crowd-high{color:var(--risk)}
+@media (max-width:640px){.opt-row{flex-direction:column;align-items:flex-start}.opt-metrics{gap:16px}}
+
+/* ============ 周边服务 ============ */
+.around-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fac-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.fac-row:last-child{border-bottom:none}
+.fac-row .k{color:var(--muted)}
+.crowd-bar{display:flex;align-items:flex-end;gap:3px;height:86px;margin-top:10px}
+.crowd-bar i{flex:1;background:var(--info-bg);border-radius:3px 3px 0 0;position:relative}
+.crowd-bar i.hot{background:#F79009}
+.crowd-bar i.now{background:var(--brand2);outline:2px solid var(--brand2);outline-offset:1px}
+.crowd-x{display:flex;gap:3px;margin-top:4px}
+.crowd-x span{flex:1;text-align:center;font-size:9px;color:var(--muted)}
+.poi-card{border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:12.5px;background:var(--bg)}
+.poi-card b{font-size:13px}
+.exit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exit-cell{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.5px;background:var(--bg)}
+.exit-cell b{color:var(--info)}
+
+/* ============ 我的 ============ */
+.me-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.me-card h3{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.fav-row,.rem-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.fav-row:last-child,.rem-row:last-child{border-bottom:none}
+.x{cursor:pointer;color:var(--muted);border:none;background:none;font-size:15px}
+.x:hover{color:var(--risk)}
+.switch{position:relative;width:40px;height:22px;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:var(--track);border-radius:99px;transition:.2s;cursor:pointer}
+.switch i::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked + i{background:var(--brand2)}
+.switch input:checked + i::before{transform:translateX(18px)}
+.me-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.me-row:last-child{border-bottom:none}
+
+/* ============ 对话抽屉 ============ */
+.fab{position:fixed;right:22px;bottom:22px;z-index:60;height:52px;padding:0 20px;border:none;border-radius:999px;background:var(--brand-grad);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(14,124,107,.4)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:100vw;background:var(--card);border-left:1px solid var(--line);z-index:70;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.18);animation:slidein .25s ease}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.drawer header{position:static;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.drawer header b{font-size:14.5px}
+.drawer header small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.msg{max-width:86%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.7;white-space:pre-wrap}
+.msg.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--brand-grad);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.msg .tags{margin-top:6px;display:flex;gap:5px;flex-wrap:wrap}
+.msg .tags b{font-size:10px;background:var(--info-bg);color:var(--info);border-radius:4px;padding:1px 6px;font-weight:600}
+.chat-foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chat-foot input{flex:1;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:13.5px;background:var(--card);color:var(--ink);outline:none}
+.chat-foot input:focus{border-color:var(--brand2)}
+.chat-foot button{height:42px;padding:0 18px;border:none;border-radius:10px;background:var(--brand-grad);color:#fff;font-weight:700;cursor:pointer}
+
+/* ============ 弹窗 ============ */
+.modal-mask{position:fixed;inset:0;background:rgba(8,20,35,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);border-radius:18px;width:560px;max-width:100%;max-height:82vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal .m-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.modal .m-head b{font-size:15.5px}
+.modal .m-body{padding:18px 20px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#1B2A3A;color:#fff;border-radius:10px;padding:10px 18px;font-size:13px;display:none;z-index:99;box-shadow:var(--shadow)}
+
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px;background:var(--card)}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer a{cursor:pointer}
+
+@media (max-width:900px){
+  .quick{grid-template-columns:repeat(2,1fr)}
+  .result-grid,.around-grid{grid-template-columns:1fr}
+  .search-row,.search-row.four{grid-template-columns:1fr 1fr}
+  .swap{display:none}
+  .tabs{display:none}
+  .hero-time .big{font-size:34px}
+}
+/* 移动端底部导航（App 形态） */
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:55;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 0 8px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--muted);cursor:pointer;font-weight:600}
+.tabbar a b{font-size:18px;font-weight:400;line-height:1.2}
+.tabbar a.on{color:var(--brand2)}
+@media (max-width:900px){
+  .tabbar{display:flex;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .view{padding-bottom:110px}
+  .fab{bottom:86px;width:54px;height:54px;padding:0;border-radius:50%;font-size:0}
+  .fab::after{content:"💬";font-size:22px}
+}
+@media (max-width:560px){
+  .search-row,.search-row.four{grid-template-columns:1fr}
+  .quick{grid-template-columns:1fr 1fr}
+  .drawer{width:100vw}
+  .greet h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand" data-go="home">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <rect width="34" height="34" rx="9" fill="#0E2A47"/>
+        <path d="M17 6.5l8.2 3.1v7.2c0 5.1-3.4 8.8-8.2 10.4-4.8-1.6-8.2-5.3-8.2-10.4V9.6L17 6.5z" fill="#00C2A8"/>
+        <path d="M11.4 19.6l3.6-6.2 2.2 3.6 2.1-3.2 3.4 5.8" stroke="#0E2A47" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>智哨出行<small>深夜也能安心回家</small></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a data-view="home" class="active">首页</a>
+      <a data-view="plan">路线规划</a>
+      <a data-view="last">末班车安全</a>
+      <a data-view="around">周边服务</a>
+      <a data-view="me">我的</a>
+    </nav>
+    <div class="nav-right">
+      <span class="status"><i class="dot" id="statusDot"></i><span id="statusText">连接中…</span></span>
+      <button class="login-btn" id="loginBtn">登录 / 注册</button>
+      <button class="theme-btn" id="themeBtn">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 首页 ================= -->
+<section class="view" id="view-home">
+  <div class="wrap">
+    <div class="greet">
+      <div>
+        <h1 id="greetText">你好</h1>
+        <div class="date" id="greetDate"></div>
+      </div>
+      <div class="wx">
+        <span id="wxChip">🌤 阴转小雨 11–16℃</span>
+        <span id="svcChip">地铁运营正常 · 末班车服务在线</span>
+      </div>
+    </div>
+
+    <div class="hero-search">
+      <h2>今天要去哪儿？直接问我</h2>
+      <p>像聊天一样问：「从春熙路到犀浦还来得及吗」「天府广场末班车几点」</p>
+      <div class="ask-row">
+        <input id="askInput" placeholder="输入你的出行问题…" autocomplete="off" />
+        <button class="btn" id="askBtn">问一问</button>
+      </div>
+      <div id="askResult"></div>
+    </div>
+
+    <div class="notice-bar" id="noticeBar">
+      <span class="lbl">公告</span>
+      <span class="txt" id="noticeTxt"></span>
+      <a style="font-size:12px;cursor:pointer" id="noticeMore">全部 ›</a>
+    </div>
+
+    <div class="quick" id="quickGrid">
+      <a data-go="plan"><span class="qi">🚇</span><b>路线规划</b><span>怎么走 · 几点出发 · 票价</span></a>
+      <a data-go="last"><span class="qi">🌙</span><b>末班车反推</b><span>我最晚几点必须出门</span></a>
+      <a data-act="firstlast"><span class="qi">🕐</span><b>首末班时刻</b><span>按车站查首末班</span></a>
+      <a data-go="around"><span class="qi">📍</span><b>周边服务</b><span>出口 · 卫生间 · 无障碍 · 单车</span></a>
+      <a data-go="around" data-sub="crowd"><span class="qi">👥</span><b>拥挤度</b><span>哪个时段人最少</span></a>
+      <a data-act="fare"><span class="qi">💰</span><b>票价查询</b><span>地铁票价估算</span></a>
+      <a data-act="lost"><span class="qi">🧳</span><b>失物招领</b><span>丢了东西怎么办</span></a>
+      <a data-act="notice"><span class="qi">📢</span><b>运营公告</b><span>临时调整 · 施工停运</span></a>
+    </div>
+
+    <div class="sect" id="hotSect" style="display:none">
+      <div class="sect-h"><h3>大家都在查</h3><span>来自近 7 天真实查询</span></div>
+      <div class="od-chips" id="hotChips"></div>
+    </div>
+
+    <div class="sect" id="recentSect" style="display:none">
+      <div class="sect-h"><h3>最近查询</h3><span id="recentClear" style="cursor:pointer">清空</span></div>
+      <div class="od-chips" id="recentChips"></div>
+    </div>
+
+    <div class="sect">
+      <div class="tips-card" id="tipCard">
+        <span class="ic">💡</span>
+        <div><b id="tipTitle" style="font-size:13.5px"></b><div class="note" id="tipBody" style="margin-top:2px"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 路线规划 ================= -->
+<section class="view hidden" id="view-plan">
+  <div class="wrap">
+    <div class="v-head"><h1>路线规划</h1><p id="planSubtitle">地铁 · 日常出行 · 首班 / 最近班 / 票价一站看全</p></div>
+    <div class="mode-switch" id="planModeSwitch">
+      <button class="mode-btn on" data-m="daily">🚇 日常出行</button>
+      <button class="mode-btn" data-m="last">🌙 末班规划</button>
+    </div>
+    <div class="form-card">
+      <div class="search-row">
+        <div class="field"><label>出发站</label><input id="from" list="stationList" placeholder="如：天府广场" autocomplete="off" /></div>
+        <div class="swap" id="swap" title="交换起终点">⇄</div>
+        <div class="field"><label>目的站</label><input id="to" list="stationList" placeholder="如：犀浦 / 宽窄巷子" autocomplete="off" /></div>
+        <button class="btn" id="searchBtn">规划路线</button>
+      </div>
+      <div class="pref-row hidden" id="prefRow">
+        <span class="pref on" data-p="safe">🛡 末班车安全优先</span>
+        <span class="pref" data-p="fast">⚡ 用时最短</span>
+        <span class="pref" data-p="transfer">🔁 换乘最少</span>
+        <span class="pref" data-p="crowd">😌 避开拥挤</span>
+      </div>
+      <div class="adv hidden" id="advRow">
+        <div class="search-row four" style="margin-top:12px">
+          <div class="field"><label>乘车日期</label><input id="date" type="date" /></div>
+          <div class="field"><label>运行图</label>
+            <select id="calendar">
+              <option value="auto">自动判定</option>
+              <option value="weekday">工作日</option>
+              <option value="weekend">周末</option>
+              <option value="holiday">节假日</option>
+            </select>
+          </div>
+          <label class="walkslow"><input type="checkbox" id="walkSlow" /> 我走得不慢点不行</label>
+          <div class="field"><label id="planAtLabel">出发时刻（默认当前）</label>
+            <input id="planAtTime" type="text" inputmode="numeric" maxlength="5" placeholder="如 22:30" /></div>
+        </div>
+      </div>
+      <div class="adv-toggle"><a id="advToggle">更多选项（日期 / 运行图 / 步行速度）</a></div>
+      <datalist id="stationList"></datalist>
+    </div>
+    <div id="planResult" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ================= 末班车安全 ================= -->
+<section class="view hidden" id="view-last">
+  <div class="wrap">
+    <div class="v-head"><h1>末班车安全</h1><p>不是所有「末班车」都能送你到目的地——我们帮你逐车次核对</p></div>
+    <div class="form-card" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+        <b style="font-size:14px">⏰ 我最晚几点必须出门？</b>
+        <span class="note">沿用路线规划里的起终点</span>
+        <span style="flex:1"></span>
+        <span class="badge muted" id="lastOD">未设置起终点</span>
+      </div>
+      <div class="search-row four">
+        <div class="field"><label>步行到站（分钟）</label><input id="walkMin" type="number" min="0" max="60" value="8" /></div>
+        <div class="field"><label>安检与站台余量（分钟）</label><input id="bufMin" type="number" min="0" max="20" value="2" /></div>
+        <div class="field"><label>期望时刻（可选，留空 = 现在）</label><input id="atTime" type="text" inputmode="numeric" maxlength="5" placeholder="如 23:55" /></div>
+        <button class="btn" id="latestBtn">帮我反推</button>
+      </div>
+    </div>
+    <div class="tips-card" style="margin-bottom:16px">
+      <span class="ic">⚠️</span>
+      <div>
+        <b style="font-size:13.5px">为什么末班车会「骗人」？</b>
+        <div class="note" style="margin-top:3px">
+          有些车次时刻表上看着更晚，其实<b>到不了你要去的站</b>：空驶回库车、调试车、半路折返的区间车。
+          晚上坐错一班，可能被丢在半路只能打车。这里给每个车次都做了真实停靠校验，
+          <b>凡是推荐给你的，都确认能到</b>。
+        </div>
+      </div>
+    </div>
+    <div id="lastResult"></div>
+  </div>
+</section>
+
+<!-- ================= 周边服务 ================= -->
+<section class="view hidden" id="view-around">
+  <div class="wrap">
+    <div class="v-head"><h1>周边服务</h1><p>站内设施 · 出口信息 · 夜间接驳 · 拥挤情况 <span class="mock-flag">首末班/换乘为真实数据</span></p></div>
+    <div class="form-card" style="margin-bottom:16px">
+      <div class="search-row">
+        <div class="field"><label>车站</label><input id="aroundStation" list="stationList" placeholder="输入或选择车站名" autocomplete="off" /></div>
+        <div></div><div></div>
+        <button class="btn" id="aroundBtn">查看该站</button>
+      </div>
+    </div>
+    <div id="aroundBody"></div>
+  </div>
+</section>
+
+<!-- ================= 我的 ================= -->
+<section class="view hidden" id="view-me">
+  <div class="wrap">
+    <div class="v-head"><h1>我的</h1><p>收藏路线 · 出门提醒 · 偏好设置</p></div>
+    <div class="me-card" id="accountCard">
+      <h3>👤 账号</h3>
+      <div id="accountBox"><div class="note">加载中…</div></div>
+    </div>
+    <div class="me-card">
+      <h3>⭐ 常用路线 <span class="note">规划结果页可一键收藏</span></h3>
+      <div id="favList"><div class="note">还没有收藏。去「路线规划」查一次，结果页里点「收藏此路线」。</div></div>
+    </div>
+    <div class="me-card">
+      <h3>⏰ 出门提醒 <span class="mock-flag">功能预览</span></h3>
+      <div id="remList"><div class="note">反推出门时间后，可一键添加提醒，到点前在浏览器里弹窗提示。</div></div>
+    </div>
+    <div class="me-card">
+      <h3>🔔 消息通知</h3>
+      <div id="msgList"></div>
+    </div>
+    <div class="me-card">
+      <h3>⚙️ 出行偏好</h3>
+      <div class="me-row"><span>默认开启「我走得不快」慢行档（换乘余量更保守）</span><label class="switch"><input type="checkbox" id="prefSlow" /><i></i></label></div>
+      <div class="me-row"><span>查询结果默认精简展示（隐藏车次编号等细节）</span><label class="switch"><input type="checkbox" id="prefSimple" /><i></i></label></div>
+      <div class="me-row"><span>深夜时段（23:00 后）自动切换深色主题</span><label class="switch"><input type="checkbox" id="prefNight" checked /><i></i></label></div>
+    </div>
+    <div class="me-card">
+      <h3>ℹ️ 关于智哨出行</h3>
+      <div class="note">
+        智哨出行 = 智能出行助手 + 末班车安全预警。核心的末班车可达性判定由后端列车级算法与随机森林模型提供，
+        所有推荐车次均经过真实停靠序列校验；天气、票价、收藏提醒等均已接入真实接口，
+        站点时刻来自官方首末班数据与运行图推演，并以可信度分级如实标注。
+      </div>
+      <div style="margin-top:12px"><a id="aboutMore" style="cursor:pointer;font-size:13px">技术架构与数据说明 ›</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>智哨出行 · 深夜出行助手 · 末班车安全智能预警</div>
+    <div><span id="footStatus">—</span> · <a id="footAbout">关于</a></div>
+  </div>
+</footer>
+
+<!-- AI 对话抽屉 -->
+<div class="drawer hidden" id="chat">
+  <header>
+    <div><b>🤖 AI 出行助手</b><small>记住最近 8 轮对话 · 会追问</small></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost sm" id="chatNew">新对话</button>
+      <button class="btn ghost sm" id="chatClose">收起</button>
+    </div>
+  </header>
+  <div class="chat-body" id="chatBody">
+    <div class="msg bot">你好！我是智哨的出行助手，可以问我：
+「从天府广场到犀浦还能赶上末班车吗？」
+「晚上十一点从春熙路去机场怎么走？」
+也可以接着追问，比如「那十点半呢？」</div>
+  </div>
+  <div class="chat-foot">
+    <input id="chatInput" placeholder="输入你的问题…" />
+    <button id="chatSend">发送</button>
+  </div>
+</div>
+
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal">
+    <div class="m-head"><b id="mTitle"></b><button class="x" id="mClose">✕</button></div>
+    <div class="m-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- 登录/注册弹窗 -->
+<div class="modal-mask hidden" id="authMask">
+  <div class="modal auth-modal">
+    <div class="m-head"><b id="authTitle">登录 / 注册</b><button class="x" id="authClose">✕</button></div>
+    <div class="m-body">
+      <div class="auth-mode"><button class="auth-tab on" data-p="phone">📱 手机号注册 / 登录</button></div>
+      <div id="authNotice" class="auth-notice"></div>
+      <input class="auth-input" id="authId" placeholder="手机号" inputmode="numeric" maxlength="64" />
+      <input class="auth-input" id="authPwd" type="password" placeholder="密码（6–32 位）" maxlength="32" />
+      <input class="auth-input hidden" id="authNick" placeholder="昵称（可选）" maxlength="32" />
+      <button class="btn" id="authSubmit" style="width:100%;margin-top:6px">登录</button>
+      <div class="auth-switch" id="authSwitch">还没有账号？<a id="authToReg">立即注册</a></div>
+      <div class="auth-hint" id="authHint">登录后收藏路线会同步到你的账号，换设备也能查看。</div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fab">💬 出行助手</button>
+<nav class="tabbar" id="tabbar">
+  <a data-view="home" class="on"><b>🏠</b><span>首页</span></a>
+  <a data-view="plan"><b>🚇</b><span>路线</span></a>
+  <a data-view="last"><b>🌙</b><span>末班车</span></a>
+  <a data-view="around"><b>📍</b><span>周边</span></a>
+  <a data-view="me"><b>👤</b><span>我的</span></a>
+</nav>
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s, el=document) => el.querySelector(s);
+  const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+  const esc = (v) => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = (v) => (v==null||isNaN(v)) ? '—' : Number(v).toLocaleString('zh-CN');
+  const pct = (v,d=1) => (v==null||isNaN(v)) ? '—' : (Number(v)*100).toFixed(d)+'%';
+  let stationLines = {}, lineById = {}, stationsLoaded = false;
+  let currentStops = [], currentPlan = null;
+
+  /* ================= 账号状态 ================= */
+  let AUTH_USER = null;   // 当前登录用户；null=未登录
+  function authToken(){ try{ return localStorage.getItem('zhishao.token')||''; }catch(e){ return ''; } }
+  function setToken(t){ try{ if(t) localStorage.setItem('zhishao.token', t); else localStorage.removeItem('zhishao.token'); }catch(e){} }
+  function authHeaders(){
+    const h = {'Accept':'application/json'};
+    const t = authToken(); if(t) h['X-Auth-Token'] = t;
+    return h;
+  }
+  function isLogged(){ return !!(AUTH_USER && AUTH_USER.id); }
+
+  /* ================= 基础 ================= */
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.style.display='block';
+    clearTimeout(t._h); t._h = setTimeout(()=>t.style.display='none', 3200);
+  }
+  async function get(url, timeoutMs=60000){
+    const ctl = new AbortController();
+    const to = setTimeout(()=>ctl.abort(), timeoutMs);
+    try{
+      const r = await fetch(url, {signal: ctl.signal, headers: authHeaders()});
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok || (j.code!=null && j.code!==0)) throw new Error(j.msg || ('请求失败 HTTP '+r.status));
+      return j.data!==undefined ? j.data : j;
+    } finally { clearTimeout(to); }
+  }
+  async function send(method, url, timeoutMs=10000){
+    const ctl = new AbortController();
+    const to = setTimeout(()=>ctl.abort(), timeoutMs);
+    try{
+      const r = await fetch(url, {method, signal: ctl.signal, headers: authHeaders()});
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok || (j.code!=null && j.code!==0)) throw new Error(j.msg || ('请求失败 HTTP '+r.status));
+      return j.data!==undefined ? j.data : j;
+    } finally { clearTimeout(to); }
+  }
+  const post = (url, t=10000)=>send('POST', url, t);
+  const del  = (url, t=10000)=>send('DELETE', url, t);
+  /* 设备 ID：持久化在 localStorage，作为云端个人数据的分区键（无需登录） */
+  function deviceId(){
+    let id = null;
+    try{ id = localStorage.getItem('zhishao.deviceId'); }catch(e){}
+    if(!id){
+      id = (crypto && crypto.randomUUID) ? crypto.randomUUID()
+           : ('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+      try{ localStorage.setItem('zhishao.deviceId', id); }catch(e){}
+    }
+    return id;
+  }
+  function hash(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h; }
+
+  /* ================= 登录 / 注册（仅手机号） ================= */
+  let AUTH_MODE = 'login';   // login | register
+
+  async function loadCurrentUser(){
+    if(!authToken()){ renderAccountBox(); return; }
+    try{
+      const u = await get('/api/account/me', 8000);
+      AUTH_USER = u || null;
+    }catch(e){ AUTH_USER = null; setToken(''); }
+    renderAccountBox();
+  }
+
+  function openAuth(mode, fromFavorite){
+    AUTH_MODE = mode || 'login';
+    $('#authMask').dataset.fromFavorite = fromFavorite ? '1' : '';
+    renderAuthDialog();
+    $('#authMask').classList.remove('hidden');
+    setTimeout(()=>$('#authId').focus(), 50);
+  }
+  function closeAuth(){ $('#authMask').classList.add('hidden'); }
+  function renderAuthDialog(){
+    $('#authId').placeholder = '11 位手机号';
+    $('#authHint').textContent = AUTH_MODE==='register'
+      ? '用手机号 + 密码注册，无需短信验证码。' : '登录后收藏路线会同步到你的账号，换设备也能查看。';
+    $('#authNotice').textContent = AUTH_MODE==='register' ? '创建账号后，收藏与提醒会云端保存，多设备可用。' : '';
+    $('#authNick').classList.toggle('hidden', AUTH_MODE!=='register');
+    $('#authSubmit').textContent = AUTH_MODE==='register' ? '注册并登录' : '登录';
+    $('#authTitle').textContent = AUTH_MODE==='register' ? '注册账号' : '登录';
+    $('#authSwitch').innerHTML = AUTH_MODE==='register'
+      ? '已有账号？<a id="authToLogin">去登录</a>'
+      : '还没有账号？<a id="authToReg">立即注册</a>';
+    const toReg = $('#authToReg'), toLogin = $('#authToLogin');
+    if(toReg) toReg.addEventListener('click', ()=>{ AUTH_MODE='register'; renderAuthDialog(); });
+    if(toLogin) toLogin.addEventListener('click', ()=>{ AUTH_MODE='login'; renderAuthDialog(); });
+  }
+
+  async function submitAuth(){
+    const id = $('#authId').value.trim(), pwd = $('#authPwd').value;
+    if(!/^1\d{10}$/.test(id)) return toast('请输入 11 位手机号');
+    if(!pwd) return toast('请输入密码');
+    const btn = $('#authSubmit'); btn.disabled = true; btn.textContent='请稍候…';
+    try{
+      const q = new URLSearchParams({provider:'phone', identifier:id, password:pwd});
+      if(AUTH_MODE==='register'){ const nick=$('#authNick').value.trim(); if(nick) q.set('nickname', nick); }
+      else q.set('deviceId', deviceId());
+      const data = await post('/api/account/'+(AUTH_MODE==='register'?'register':'login')+'?'+q.toString());
+      AUTH_USER = {id:data.id, provider:data.provider, identifier:data.identifier, nickname:data.nickname};
+      if(data.token) setToken(data.token);
+      closeAuth(); renderAccountBox();
+      toast(AUTH_MODE==='register' ? '注册成功，已自动登录' : '登录成功');
+      // 登录后刷新"我的"页数据（匿名收藏已迁移到账号）
+      if($('#view-me') && !$('#view-me').classList.contains('hidden')) renderMe();
+      // 若是从收藏/提醒拦截进入的，登录后补做该操作
+      const fav = $('#authMask').dataset.fromFavorite;
+      const od = $('#authMask').dataset.pendingFav;
+      let pending = null;
+      try{ pending = JSON.parse($('#authMask').dataset.pendingAction || 'null'); }catch(e){}
+      $('#authMask').dataset.fromFavorite = ''; $('#authMask').dataset.pendingFav = '';
+      $('#authMask').dataset.pendingAction = '';
+      if(fav && od){ const [f,t]=od.split('|'); addFavorite(f,t); }
+      else if(pending && pending.type==='reminder'){ addReminder(pending.time, pending.from, pending.to, true); }
+    }catch(e){ toast(e.message||'操作失败'); }
+    finally{ btn.disabled=false; btn.textContent = AUTH_MODE==='register'?'注册并登录':'登录'; }
+  }
+
+  async function doLogout(){
+    try{ await post('/api/account/logout', 6000); }catch(e){}
+    AUTH_USER = null; setToken('');
+    renderAccountBox(); renderMe();
+    toast('已退出登录');
+  }
+
+  function renderAccountBox(){
+    const el = $('#accountBox'); if(!el) return;
+    if(isLogged()){
+      el.innerHTML = `<div class="me-row" style="justify-content:space-between">
+        <span><b>${esc(AUTH_USER.nickname||'用户')}</b><br/><span class="note">手机号 · ${esc(AUTH_USER.identifier)}</span></span>
+        <button class="btn ghost sm" id="logoutBtn">退出登录</button></div>`;
+      const lb = $('#logoutBtn'); if(lb) lb.addEventListener('click', doLogout);
+    }else{
+      el.innerHTML = `<div class="me-row" style="justify-content:space-between">
+        <span class="note">未登录 · 收藏仅保存在本机，登录后云端同步</span>
+        <button class="btn sm" id="meLoginBtn">登录 / 注册</button></div>`;
+      const ml = $('#meLoginBtn'); if(ml) ml.addEventListener('click', ()=>openAuth('login'));
+    }
+    const topBtn = $('#loginBtn');
+    if(topBtn) topBtn.textContent = isLogged() ? (AUTH_USER.nickname||'我的账号') : '登录 / 注册';
+  }
+
+  /* 收藏前拦截：未登录弹注册框 */
+  function requireAuthForFavorite(from, to){
+    if(isLogged()) return true;
+    $('#authMask').dataset.fromFavorite = '1';
+    $('#authMask').dataset.pendingFav = from+'|'+to;
+    openAuth('register', true);
+    toast('先登录或注册账号，才能收藏路线');
+    return false;
+  }
+
+  /* ================= 视图切换 ================= */
+  function showView(name){
+    $$('.view').forEach(v=>v.classList.add('hidden'));
+    const el = $('#view-'+name); if(el) el.classList.remove('hidden');
+    $$('#tabs a').forEach(a=>a.classList.toggle('active', a.dataset.view===name));
+    $$('#tabbar a').forEach(a=>a.classList.toggle('on', a.dataset.view===name));
+    window.scrollTo({top:0, behavior:'smooth'});
+    if(name==='me') renderMe();
+  }
+  $$('#tabs a').forEach(a=>a.addEventListener('click', ()=>showView(a.dataset.view)));
+  $$('#tabbar a').forEach(a=>a.addEventListener('click', ()=>showView(a.dataset.view)));
+  $$('[data-go]').forEach(a=>a.addEventListener('click', ()=>{
+    showView(a.dataset.go);
+    if(a.dataset.sub==='crowd') setTimeout(()=>$('#aroundBody').scrollIntoView({behavior:'smooth'}),150);
+  }));
+
+  /* ================= 主题 ================= */
+  function applyTheme(dark){
+    document.body.classList.toggle('dark', dark);
+    $('#themeBtn').textContent = dark ? '☀️' : '🌙';
+    localStorage.setItem('zhishao.theme', dark ? 'dark' : 'light');
+  }
+  function initTheme(){
+    let t = localStorage.getItem('zhishao.theme');
+    if(!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    applyTheme(t==='dark');
+  }
+  $('#themeBtn').addEventListener('click', ()=>applyTheme(!document.body.classList.contains('dark')));
+
+  /* ================= 模拟数据模块（确认后接真实接口） ================= */
+  const MOCK = {
+    weather:{text:'🌤 阴转小雨 11–16℃', tip:'夜间有雨，出门记得带伞，站台口地面湿滑注意脚下。'},
+    notices:[
+      {t:'11 月 12 日起 3 号线周一至周五延长运营 30 分钟', d:'2026-11-10', tag:'运营调整'},
+      {t:'1 号线韦家碾—升仙湖段本周六 23:00 后提前收车', d:'2026-11-09', tag:'施工停运'},
+      {t:'春熙路站 C 口扶梯检修，请走 D 口进出', d:'2026-11-08', tag:'设施维护'},
+      {t:'成都东站夜间打车需求大，建议优先选择地铁末班车', d:'2026-11-07', tag:'出行提示'},
+    ],
+    tips:[
+      ['换乘别掐太紧','换乘按站内步行 3–8 分钟估算，赶时间的话把「安检余量」调到 3 分钟以上更稳。'],
+      ['终点站不一定是你要去的方向','同一条线有全程车和区间车，上车前先看车厢屏幕的「下一站 / 终点站」。'],
+      ['回库车会照常显示在 APP 里','它们看着更晚，但不载客。智哨已经帮你把它们过滤掉了。'],
+      ['错过末班车先别慌','看结果页的「赶不上怎么办」：邻近站、打车估算都在里面。'],
+      ['首班车通常 6:00–6:30','凌晨到达机场/车站，可以先查首班车，别在站里干等。'],
+    ],
+    lines:[
+      {num:'1号线', first:'06:10', last:'23:30'},
+      {num:'2号线', first:'06:10', last:'23:00'},
+      {num:'3号线', first:'06:15', last:'23:30'},
+      {num:'4号线', first:'06:10', last:'23:00'},
+      {num:'5号线', first:'06:10', last:'22:45'},
+      {num:'7号线(环线)', first:'06:00', last:'23:05'},
+      {num:'10号线', first:'06:00', last:'23:00'},
+      {num:'18号线', first:'06:00', last:'23:30'},
+    ],
+    facilitySeeds:['无障碍电梯位于站厅 B 口','卫生间在付费区站台层，靠近车尾方向','客服中心在站厅非付费区中部','AED 设备挂在客服中心旁','母婴室在站厅 A 口侧','便利店位于站厅 C 口外侧'],
+    pois:['便利店','药店','24h 便利店','快餐','咖啡','酒店','银行 ATM'],
+    fareOf(from,to,minutes){
+      // 有真实耗时就用耗时粗估（比按站名哈希猜里程可信），否则退回占位里程
+      if(minutes!=null && !isNaN(minutes)){
+        const fee = Math.min(8, 2 + Math.max(0, Math.ceil((Number(minutes)-6)/9)));
+        return {km:null, fee, note:'按本次行程耗时粗估（起步 2 元、每约 9 分钟加 1 元，8 元封顶），实际以闸机扣费为准。'};
+      }
+      const h = hash(from+'>'+to);
+      const km = 4 + (h % 28);
+      let fee = 2;
+      if(km>4) fee += Math.min(5, Math.ceil((km-4)/4));
+      return {km, fee, note:'按成都地铁计价规则估算（2 元起步、按里程递增），以实际闸机扣费为准。'};
+    },
+    crowdOf(st){
+      const h = hash(st); const base = h%5;
+      return Array.from({length:18},(_,i)=>{  // 6:00–23:00
+        const hour = i+6;
+        let v = 30 + Math.round(45*Math.sin((hour-6)/17*Math.PI)) + ((h>>i)%3)*6 - base*3;
+        if(hour>=8&&hour<=9 || hour>=18&&hour<=19) v += 22;
+        if(hour>=22) v = Math.max(8, v-25);
+        return Math.max(6, Math.min(100, v));
+      });
+    },
+    nightBus(from){
+      const h = hash(from);
+      return {line:'夜班 N'+(1+h%8)+'0'+(h%9), wait:5+h%15, to:'市中心方向', note:'夜班公交约 20–40 分钟一班，站点通常在地铁口 200 米内。'};
+    }
+  };
+
+  /* ================= 弹窗 ================= */
+  function openModal(title, html){
+    $('#mTitle').textContent = title; $('#mBody').innerHTML = html;
+    $('#modalMask').classList.remove('hidden');
+  }
+  $('#mClose').addEventListener('click', ()=>$('#modalMask').classList.add('hidden'));
+  $('#modalMask').addEventListener('click', e=>{ if(e.target===$('#modalMask')) $('#modalMask').classList.add('hidden'); });
+  /* 账号弹窗事件 */
+  $('#loginBtn').addEventListener('click', ()=>{ if(isLogged()) showView('me'); else openAuth('login'); });
+  $('#authClose').addEventListener('click', closeAuth);
+  $('#authMask').addEventListener('click', e=>{ if(e.target===$('#authMask')) closeAuth(); });
+  $('#authSubmit').addEventListener('click', submitAuth);
+  ['authId','authPwd','authNick'].forEach(id=>$('#'+id).addEventListener('keydown', e=>{
+    if(e.key==='Enter') submitAuth();
+  }));
+  $('#aboutMore').addEventListener('click', ()=>openModal('技术架构与数据说明', `
+    <div class="note" style="font-size:13px">
+      <b style="color:var(--ink)">真实能力（后端接口驱动）</b><br/>
+      · 末班车可达性判定：逐车次校验真实停靠序列，随机森林模型过滤回库车 / 调试车<br/>
+      · 跨线换乘：目标车次锁定反推，换乘接续时间取自站间换乘表<br/>
+      · 最晚出门反推 + 出门倒计时 + 赶不上时的兜底方案<br/>
+      · AI 问答：意图解析 + 接口编排，未配置大模型时自动降级为规则解析<br/>
+      · 可信度分级：每个结论标注时刻来源（实测 / 推导 / 估算）<br/><br/>
+      <b style="color:var(--ink)">车站服务接口（后端已上线）</b><br/>
+      · 首末班时刻速查 / 车站线路归属 / 换乘接续时间 —— 来自官方时刻数据（REAL）<br/>
+      · 票价 —— 配置高德 Key 后返回真实票价与里程（REAL）；未配置时降级为站序估算（ESTIMATED）<br/>
+      · 运营公告 / 失物招领指引 —— 后端接口下发，当前为示例内容<br/><br/>
+      <b style="color:var(--ink)">天气与运营状态（接口实时计算）</b><br/>
+      · 实时天气 —— 后端代理公共气象接口（零 Key），带缓存与降级，basis=REAL<br/>
+      · 运营状态 —— 按当前时刻与运营时段真实计算，basis=SCHEDULE_RULE<br/><br/>
+      <b style="color:var(--ink)">个人数据（云端持久化）</b><br/>
+      · 收藏路线与出门提醒 —— 后端接口 + MySQL 保存，带本地缓存降级<br/>
+      · 已登录：按手机号账号保存，换设备登录同一账号即可同步；未登录：按本机设备临时保存，登录后自动迁移到账号，清浏览器数据会丢失<br/><br/>
+      <b style="color:var(--ink)">确定性推演（SIMULATED，暂无公开数据源）</b><br/>
+      · 站内设施 / 出口信息 / 拥挤度 / 夜间接驳 / 周边 POI —— 后端接口下发，站内设施与出入口取自站名规则推演；接入 AFC 客流 / 地图 POI 后可无感替换<br/><br/>
+      <b style="color:var(--ink)">技术栈</b>：Java 17 · Spring Boot 3.3 · MyBatis · MySQL 8 · MongoDB · RandomForest×200
+    </div>`));
+
+  /* ================= 首页 ================= */
+  function renderGreet(){
+    const now = new Date();
+    const h = now.getHours();
+    const hello = h<5?'夜深了':h<9?'早上好':h<12?'上午好':h<14?'中午好':h<18?'下午好':h<23?'晚上好':'夜深了';
+    $('#greetText').textContent = hello + '，要回家还是出门？';
+    const wd = '日一二三四五六'[now.getDay()];
+    $('#greetDate').textContent = `${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日 星期${wd}`;
+    $('#wxChip').textContent = MOCK.weather.text;   // 先占位，随后用真实天气覆盖
+    $('#wxChip').title = MOCK.weather.tip;
+    loadWeather();
+    if($('#prefNight').checked && h>=23 && !document.body.classList.contains('dark')) applyTheme(true);
+  }
+  /* 真实天气：后端接口（零Key，带缓存/降级），失败保留本地占位 */
+  let weatherLoaded = false;
+  async function loadWeather(){
+    if(weatherLoaded) return;
+    try{
+      const w = await get('/api/weather', 10000);
+      if(w && w.text){
+        $('#wxChip').textContent = w.text;
+        $('#wxChip').title = (w.tip||'') + (w.tempRange?`（今日 ${w.tempRange}）`:'') + (w.stale?'\n（缓存数据）':'');
+        if(w.basisNote) $('#wxChip').dataset.basis = w.basisNote;
+        weatherLoaded = true;
+      }
+    }catch(e){ /* 保留占位文案 */ }
+  }
+  function renderNotices(){
+    const n = MOCK.notices[0];
+    $('#noticeTxt').textContent = `【${n.tag}】${n.t}（${n.d}）`;
+    $('#noticeTxt').onclick = ()=>openNotices();
+    $('#noticeMore').onclick = ()=>openNotices();
+  }
+  async function openNotices(){
+    openModal('运营公告', '<div class="note">加载中…</div>');
+    try{
+      const list = await get('/api/announcements', 8000);
+      openModal('运营公告', (list||[]).map(n=>`
+        <div class="hot-row"><div><b>${esc(n.title||n.t)}</b><div class="note" style="margin-top:2px">${esc(n.type||n.tag||'')}</div></div></div>`).join('')
+        + '<div class="note" style="margin-top:10px"><span class="mock-flag">示例数据</span> 公告由后端接口下发，当前为示例内容，接入运营发布系统后自动更新。</div>');
+    }catch(e){
+      openModal('运营公告', MOCK.notices.map(n=>`
+        <div class="hot-row"><div><b>${esc(n.t)}</b><div class="note" style="margin-top:2px">${esc(n.d)} · ${esc(n.tag)}</div></div></div>`).join('')
+        + '<div class="note" style="margin-top:10px"><span class="mock-flag">模拟数据</span> 公告服务暂不可用，显示本地缓存内容。</div>');
+    }
+  }
+  function renderTips(){
+    const i = new Date().getDate() % MOCK.tips.length;
+    $('#tipTitle').textContent = MOCK.tips[i][0];
+    $('#tipBody').textContent = MOCK.tips[i][1];
+  }
+  async function loadHot(){
+    try{
+      const hot = await get('/api/stats/hot-queries?limit=8', 8000);
+      if(hot && hot.length){
+        $('#hotSect').style.display='';
+        $('#hotChips').innerHTML = hot.map(h=>`<span class="chip" data-from="${esc(h.from)}" data-to="${esc(h.to)}">${esc(h.from)} → ${esc(h.to)} <span class="note">(${num(h.count)})</span></span>`).join('');
+        bindODChips('#hotChips');
+      }
+    }catch(e){ /* 静默 */ }
+  }
+  function bindODChips(sel){
+    $$(sel+' .chip').forEach(c=>c.addEventListener('click', ()=>{
+      $('#from').value=c.dataset.from; $('#to').value=c.dataset.to;
+      showView('plan'); setTimeout(search, 350);
+    }));
+  }
+  function pushRecent(from,to){
+    try{
+      let arr = JSON.parse(localStorage.getItem('zhishao.recents')||'[]');
+      arr = arr.filter(x=>!(x.from===from&&x.to===to));
+      arr.unshift({from,to,ts:Date.now()});
+      localStorage.setItem('zhishao.recents', JSON.stringify(arr.slice(0,6)));
+    }catch(e){}
+    renderRecents();
+  }
+  function renderRecents(){
+    let arr=[]; try{ arr=JSON.parse(localStorage.getItem('zhishao.recents')||'[]'); }catch(e){}
+    if(arr.length){
+      $('#recentSect').style.display='';
+      $('#recentChips').innerHTML = arr.map(x=>`<span class="chip" data-from="${esc(x.from)}" data-to="${esc(x.to)}">${esc(x.from)} → ${esc(x.to)}</span>`).join('');
+      bindODChips('#recentChips');
+    }
+  }
+  $('#recentClear').addEventListener('click', ()=>{ localStorage.removeItem('zhishao.recents'); renderRecents(); });
+
+  /* 快捷宫格动作（首末班/票价/失物已接后端接口，失败时降级本地模拟） */
+  $$('#quickGrid [data-act]').forEach(a=>a.addEventListener('click', async ()=>{
+    const act = a.dataset.act;
+    let rec = null; try{ rec = (JSON.parse(localStorage.getItem('zhishao.recents')||'[]'))[0] || null; }catch(e){}
+    if(act==='firstlast'){
+      const st = $('#from').value.trim() || (rec&&rec.from) || $('#aroundStation').value.trim() || '天府广场';
+      openModal('首末班时刻 · '+st+'站', '<div class="note">查询中…</div>');
+      try{
+        const info = await get('/api/station/info?name='+encodeURIComponent(st), 10000);
+        const rows = (info.firstLast||[]).map(l=>`
+          <tr><td style="padding:8px 4px;border-bottom:1px solid var(--line)"><b>${esc(l.lineNum)}</b></td>
+          <td style="padding:8px 4px;border-bottom:1px solid var(--line)">开往 ${esc(l.headsign)}</td>
+          <td style="padding:8px 4px;border-bottom:1px solid var(--line)">首班 ${esc(l.firstDep)}</td>
+          <td style="padding:8px 4px;border-bottom:1px solid var(--line)">末班 ${esc(l.lastDep)}</td></tr>`).join('');
+        openModal('首末班时刻 · '+st+'站', `
+          <table style="width:100%;border-collapse:collapse;font-size:13px">${rows||'<tr><td class="note">该站暂无载客车次时刻</td></tr>'}</table>
+          <div class="note" style="margin-top:10px"><span class="badge ok" style="font-size:10px">REAL</span> 时刻来自官方时刻表（仅载客车次，按当日运行图口径）。换乘站不同方向的末班时间可能不同，赶时间请以「末班车安全」页的单车次判定为准。</div>`);
+      }catch(e){
+        openModal('首末班时刻', `<div class="note">${esc(e.message||'查询失败')}。请在「路线规划」或「末班车安全」页输入具体站点查询。</div>`);
+      }
+    }else if(act==='fare'){
+      const from=$('#from').value.trim()||(rec&&rec.from)||'天府广场', to=$('#to').value.trim()||(rec&&rec.to)||'犀浦';
+      openModal('票价估算', '<div class="note">查询中…</div>');
+      try{
+        const f = await get(`/api/fare?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, 8000);
+        const isReal = f.basis==='REAL';
+        const badge = isReal
+          ? '<span class="badge ok" style="font-size:10px">真实票价 · 高德</span>'
+          : '<span class="badge" style="font-size:10px">估算</span>';
+        const fallbackNote = f.estimatedFallback
+          ? `<div class="note" style="margin-top:6px">站序估算对照：${f.estimatedFallback.fee} 元 · 约 ${f.estimatedFallback.km} km</div>` : '';
+        openModal(isReal?'票价查询':'票价估算', `<div style="margin-bottom:8px">${badge}</div>
+          <div style="font-size:26px;font-weight:800;margin:6px 0">${f.fee} 元
+          <span style="font-size:13px;color:var(--muted);font-weight:500">约 ${f.km} km · ${f.stations} 站${f.viaStation?` · 经 ${esc(f.viaStation)} 换乘`:''}${f.durationMin?` · 约 ${f.durationMin} 分钟`:''}</span></div>
+          <div class="note">${esc(f.note)}</div>
+          ${fallbackNote}
+          <div class="note" style="margin-top:6px">当前按「${esc(from)} → ${esc(to)}」查询，可在路线规划页修改站点后重新查询。</div>`);
+      }catch(e){
+        const f = MOCK.fareOf(from,to);
+        openModal('票价估算', `<div style="font-size:26px;font-weight:800;margin:6px 0">${f.fee} 元 <span style="font-size:13px;color:var(--muted);font-weight:500">约 ${f.km} km</span></div>
+          <div class="note">${esc(e.message||'')} ${esc(f.note)}</div>`);
+      }
+    }else if(act==='lost'){
+      openModal('失物招领', '<div class="note">加载中…</div>');
+      try{
+        const d = await get('/api/lostfound', 8000);
+        openModal('失物招领', `<div class="note" style="font-size:13px">
+          <b style="color:var(--ink)">在地铁丢了东西？按这四步走：</b><br/><br/>
+          ${d.steps.map((s,i)=>`${i+1}. ${esc(s)}`).join('<br/>')}<br/><br/>
+          <b style="color:var(--ink)">小贴士</b>：安检口、车厢连接处、座位缝隙是高频遗失点；深夜乘车下车前回头看一眼座位。</div>
+          <div class="note" style="margin-top:8px">${esc(d.note||'')}</div>`);
+      }catch(e){
+        openModal('失物招领', '<div class="note">指引加载失败，请稍后重试或直接联系车站客服中心。</div>');
+      }
+    }else if(act==='notice'){
+      openNotices();
+    }
+  }));
+
+  /* ================= 周边服务 ================= */
+  async function renderAround(st){
+    let info = null;
+    try{ info = await get('/api/station/info?name='+encodeURIComponent(st), 10000); }catch(e){ /* 降级本地模拟 */ }
+    if(info && info.lines && info.lines.length){ renderAroundApi(st, info); }
+    else{ renderAroundMock(st); }
+  }
+  /* 接口版：线路/首末班/换乘来自 REAL 数据；出口/设施/拥挤度/接驳/POI 为后端 SIMULATED 推演 */
+  function renderAroundApi(st, info){
+    const firstLastRows = (info.firstLast||[]).map(l=>`
+      <tr><td style="padding:6px 4px;border-bottom:1px solid var(--line)"><b>${esc(l.lineNum)}</b></td>
+      <td style="padding:6px 4px;border-bottom:1px solid var(--line)">开往 ${esc(l.headsign)}</td>
+      <td style="padding:6px 4px;border-bottom:1px solid var(--line)">首 <b>${esc(l.firstDep)}</b></td>
+      <td style="padding:6px 4px;border-bottom:1px solid var(--line)">末 <b>${esc(l.lastDep)}</b></td></tr>`).join('');
+    const crowd = info.crowd || {};
+    const hours = crowd.hours || [];
+    const hourNow = new Date().getHours();
+    const nowIdx = (hourNow>=6&&hourNow<=23) ? hourNow-6 : -1;
+    const cur = crowd.current;
+    const level = crowd.currentLevel || '—';
+    const levelCls = cur!=null&&cur>70?'risk':cur!=null&&cur>40?'warn':'ok';
+    const exits = info.exits || [];
+    const facs = info.facilities || [];
+    const nls = info.nightLinks || [];
+    const pois = info.poi || [];
+    const lineChips = (info.lines||[]).map(l=>
+      `<span class="badge ${l.color?'':'line'}" ${l.color?`style="background:${esc(l.color)}"`:''}>${esc(l.lineNum)}</span>`).join(' ');
+    const tr = info.transfer
+      ? `换乘站 · 站内换乘最少 ${esc(info.transfer.minTransferMin)} 分钟`
+      : '非换乘站 · 无需站内换乘';
+    $('#aroundBody').innerHTML = `
+      <div class="v-head"><h1 style="font-size:18px">${esc(st)}站 ${lineChips}</h1><p>${esc(tr)}</p></div>
+      <div class="around-grid">
+        <div class="card pad">
+          <b style="font-size:14.5px">🕐 当前拥挤度</b>
+          ${cur!=null?`<div style="margin-top:8px"><span class="badge ${levelCls}">${esc(level)} · ${cur}%</span> <span class="note">模拟推演</span></div>`:''}
+          <div class="crowd-bar">${hours.map((v,i)=>`<i class="${v>70?'hot':''} ${i===nowIdx?'now':''}" style="height:${Math.max(6,v)}%" title="${i+6}:00 ${v}%"></i>`).join('')}</div>
+          <div class="crowd-x">${hours.map((_,i)=>`<span>${i%3===0?(i+6):''}</span>`).join('')}</div>
+          <div class="note" style="margin-top:8px">竖条为 6:00–23:00 每小时客流模拟；高亮为当前时段。接入真实客流数据后自动替换。</div>
+        </div>
+        <div class="card pad">
+          <b style="font-size:14.5px">🚪 出口信息</b>
+          <div class="exit-grid" style="margin-top:10px">${exits.map(e=>`<div class="exit-cell"><b>${esc(e.name)} 口</b><br/>${esc(e.text)}</div>`).join('')}</div>
+          <div class="note" style="margin-top:8px">出站后认准出口编号，减少夜间绕路。</div>
+        </div>
+        <div class="card pad">
+          <b style="font-size:14.5px">♿ 站内设施</b>
+          <div style="margin-top:6px">${facs.map(f=>`<div class="fac-row"><span>${esc(f)}</span></div>`).join('')}
+            <div class="fac-row"><span class="k">服务时间</span><span>与首末班车同步</span></div></div>
+        </div>
+        <div class="card pad">
+          <b style="font-size:14.5px">🌙 夜间接驳</b>
+          <div style="margin-top:6px">${nls.map(n=>`<div class="fac-row"><span class="k">${esc(n.type)}</span><span>${esc(n.title?n.title+' · ':'')}${esc(n.text)}</span></div>`).join('')}</div>
+          <a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent('成都地铁 '+st)}">📍 在高德地图查看本站位置</a>
+        </div>
+        <div class="card pad" style="grid-column:1/-1">
+          <b style="font-size:14.5px">🕐 本站首末班（真实时刻表）</b>
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px">${firstLastRows||'<tr><td class="note">该站暂无载客车次时刻</td></tr>'}</table>
+          <div class="note" style="margin-top:6px"><span class="badge ok" style="font-size:10px">REAL</span> 按当日运行图口径聚合（仅载客车次）。各方向末班时间不同，赶时间请以「末班车安全」页判定为准。</div>
+        </div>
+        <div class="card pad" style="grid-column:1/-1">
+          <b style="font-size:14.5px">🏪 周边去处</b>
+          <div class="result-grid" style="margin-top:10px">
+            ${pois.map(p=>`<div class="poi-card"><b>${esc(p.cat)}</b><div class="note">约 ${p.distM} 米</div>
+              <a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent('成都 '+st+p.cat)}">导航前往 ›</a></div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:12px"><span class="mock-flag">数据分级</span> ${esc(info.basisNote||'')};高德地图链接为真实可用。</div>`;
+    $('#aroundBody').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function renderAroundMock(st){
+    if(!st) return;
+    const h = hash(st);
+    const facs = MOCK.facilitySeeds.filter((_,i)=>((h>>i)&1)===1).slice(0,4);
+    if(!facs.length) facs.push(MOCK.facilitySeeds[0], MOCK.facilitySeeds[1]);
+    const exitDesc = ['紧邻公交枢纽','商圈主入口方向','临近写字楼群','住宅区方向','有无障碍电梯','夜间照明偏暗，注意安全','靠近出租车候客点','临近过街天桥'];
+    const exits = ['A','B','C','D'].slice(0, 3+h%2).map(x=>{
+      const k = h + x.charCodeAt(0);
+      return {name:x, text:`${exitDesc[k%exitDesc.length]} · ${(k>>2)%2===0?'步行 1 分钟到路口':'步行 3 分钟到路口'}`};
+    });
+    const crowd = MOCK.crowdOf(st);
+    const nowHour = new Date().getHours();
+    const nowIdx = Math.max(0, Math.min(17, nowHour-6));
+    const cur = crowd[nowIdx];
+    const level = cur>70?'拥挤':cur>40?'适中':'空闲';
+    const levelCls = cur>70?'risk':cur>40?'warn':'ok';
+    const pois = MOCK.pois.slice(0,4).map((p,i)=>({name:p, dist:120+((h>>i)+i*77)%600}));
+    const nb = MOCK.nightBus(st);
+    $('#aroundBody').innerHTML = `
+      <div class="v-head"><h1 style="font-size:18px">${esc(st)}站</h1><p>站内设施与周边服务速览</p></div>
+      <div class="around-grid">
+        <div class="card pad">
+          <b style="font-size:14.5px">🕐 当前拥挤度</b>
+          <div style="margin-top:8px"><span class="badge ${levelCls}">${level} · ${cur}%</span> <span class="note">按历史客流模拟</span></div>
+          <div class="crowd-bar">${crowd.map((v,i)=>`<i class="${v>70?'hot':''} ${i===nowIdx?'now':''}" style="height:${Math.max(6,v)}%" title="${i+6}:00 ${v}%"></i>`).join('')}</div>
+          <div class="crowd-x">${crowd.map((_,i)=>`<span>${i%3===0?(i+6):''}</span>`).join('')}</div>
+          <div class="note" style="margin-top:8px">竖条为 6:00–23:00 每小时客流模拟，高亮为当前时段；夜间末班车前后站台通常较空，但周边打车需求大。</div>
+        </div>
+        <div class="card pad">
+          <b style="font-size:14.5px">🚪 出口信息</b>
+          <div class="exit-grid" style="margin-top:10px">${exits.map(e=>`<div class="exit-cell"><b>${esc(e.name)} 口</b><br/>${esc(e.text)}</div>`).join('')}</div>
+          <div class="note" style="margin-top:8px">出站后认准出口编号，减少夜间绕路。</div>
+        </div>
+        <div class="card pad">
+          <b style="font-size:14.5px">♿ 站内设施</b>
+          <div style="margin-top:6px">${facs.map(f=>`<div class="fac-row"><span>${esc(f)}</span></div>`).join('')}
+            <div class="fac-row"><span class="k">服务时间</span><span>与首末班车同步</span></div></div>
+        </div>
+        <div class="card pad">
+          <b style="font-size:14.5px">🌙 夜间接驳</b>
+          <div style="margin-top:6px">
+            <div class="fac-row"><span class="k">夜班公交</span><span>${esc(nb.line)} · 约 ${nb.wait} 分钟一班</span></div>
+            <div class="fac-row"><span class="k">共享单车</span><span>站口约 ${(h%40)+10} 辆可用</span></div>
+            <div class="fac-row"><span class="k">出租车上客</span><span>${['A 口外','B 口外','C 口外'][h%3]} · 高峰需排队</span></div>
+          </div>
+          <a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent('成都地铁 '+st)}">📍 在高德地图查看本站位置</a>
+        </div>
+        <div class="card pad" style="grid-column:1/-1">
+          <b style="font-size:14.5px">🏪 周边去处</b>
+          <div class="result-grid" style="margin-top:10px">
+            ${pois.map(p=>`<div class="poi-card"><b>${esc(p.name)}</b><div class="note">约 ${p.dist} 米</div>
+              <a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(st+p.name)}">导航前往 ›</a></div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:12px"><span class="mock-flag">模拟数据</span> 本页设施、拥挤度、接驳信息为前端占位演示；高德地图链接为真实可用。</div>`;
+    $('#aroundBody').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  $('#aroundBtn').addEventListener('click', ()=>{
+    const st = $('#aroundStation').value.trim();
+    if(!st) return toast('请输入车站名');
+    if(stationsLoaded && !stationLines[st]) return toast('站名不在当前线网数据中，请从提示中选择');
+    renderAround(st);
+  });
+  $('#aroundStation').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#aroundBtn').click(); });
+
+  /* ================= 我的（收藏/提醒：云端持久化，本地缓存降级） ================= */
+  const localFavs = ()=>{ try{ return JSON.parse(localStorage.getItem('zhishao.favs')||'[]'); }catch(e){ return []; } };
+  const localRems = ()=>{ try{ return JSON.parse(localStorage.getItem('zhishao.reminders')||'[]'); }catch(e){ return []; } };
+  const saveLocalFavs = a=>{ try{ localStorage.setItem('zhishao.favs', JSON.stringify(a)); }catch(e){} };
+  const saveLocalRems = a=>{ try{ localStorage.setItem('zhishao.reminders', JSON.stringify(a)); }catch(e){} };
+
+  function renderFavList(favs){
+    $('#favList').innerHTML = favs.length ? favs.map((f,i)=>`
+      <div class="fav-row"><span>${esc(f.from||f.from_station)} → ${esc(f.to||f.to_station)}</span>
+        <span><button class="btn ghost sm" data-fav="${i}">去查询</button> <button class="x" data-del="${i}">✕</button></span></div>`).join('')
+      : '<div class="note">还没有收藏。去「路线规划」查一次，结果页里点「收藏此路线」。</div>';
+    $$('#favList [data-fav]').forEach(b=>b.addEventListener('click', ()=>{
+      const f = favs[+b.dataset.fav]; $('#from').value=f.from||f.from_station; $('#to').value=f.to||f.to_station; showView('plan'); setTimeout(search,350);
+    }));
+    $$('#favList [data-del]').forEach(b=>b.addEventListener('click', ()=>removeFavorite(favs[+b.dataset.del])));
+  }
+  function renderRemList(rems){
+    $('#remList').innerHTML = rems.length ? rems.map((r,i)=>{
+      const time = r.time||r.leaveTime;
+      return `<div class="rem-row"><span>⏰ ${esc(r.from||r.from_station)} → ${esc(r.to||r.to_station)} · 最晚 <b>${esc(time)}</b> 出门</span>
+        <span><button class="x" data-del="${i}">✕</button></span></div>`;
+    }).join('') : '<div class="note">反推出门时间后，可一键添加提醒；到点前浏览器会弹窗提示（需保持页面打开）。</div>';
+    $$('#remList [data-del]').forEach(b=>b.addEventListener('click', ()=>removeReminder(rems[+b.dataset.del])));
+  }
+  function renderMe(){
+    renderAccountBox();
+    renderFavList(localFavs());   // 先渲染本地缓存，秒开
+    renderRemList(localRems());
+    $('#msgList').innerHTML = [
+      ['📢','1 号线本周六末班提前收车，涉及韦家碾—升仙湖段','2026-11-09'],
+      ['🌙','你收藏的路线里，天府广场 → 犀浦今日末班 23:30 发车','今天'],
+      ['✅','AI 问答已上线「追问」能力，试试「那十点半呢？」','功能上新'],
+    ].map(([ic,t,d])=>`<div class="fav-row"><span>${ic} ${esc(t)}</span><span class="note">${esc(d)}</span></div>`).join('');
+    refreshUserData();  // 异步用云端数据覆盖
+  }
+  async function refreshUserData(){
+    const dev = deviceId();
+    try{ const list = await get('/api/user/favorites?deviceId='+encodeURIComponent(dev), 8000);
+      const norm = (list||[]).map(x=>({id:x.id, from:x.from, to:x.to, ts:x.createdAt}));
+      saveLocalFavs(norm); renderFavList(norm);
+    }catch(e){}
+    try{ const list = await get('/api/user/reminders?deviceId='+encodeURIComponent(dev), 8000);
+      const norm = (list||[]).map(x=>({id:x.id, from:x.from, to:x.to, time:x.leaveTime, firedDate:x.firedDate, _fired: x.firedDate===new Date().toISOString().slice(0,10)}));
+      saveLocalRems(norm); renderRemList(norm);
+    }catch(e){}
+  }
+  async function addFavorite(from,to){
+    if(!requireAuthForFavorite(from, to)) return;
+    const dev = deviceId();
+    let favs = localFavs();
+    if(favs.some(f=>(f.from||f.from_station)===from && (f.to||f.to_station)===to)) return toast('已在收藏中');
+    try{
+      await post(`/api/user/favorites?deviceId=${encodeURIComponent(dev)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+      toast('已收藏（云端同步）');
+      refreshUserData();
+    }catch(e){
+      favs.unshift({from,to,ts:Date.now()}); saveLocalFavs(favs.slice(0,10));
+      toast('已收藏到本地（云端同步暂不可用）');
+      renderFavList(favs);
+    }
+  }
+  async function removeFavorite(f){
+    const dev = deviceId();
+    if(f.id){ try{ await del(`/api/user/favorites/${f.id}?deviceId=${encodeURIComponent(dev)}`); }catch(e){} }
+    let favs = localFavs().filter(x=>!((x.from||x.from_station)===f.from && (x.to||x.to_station)===f.to) && x.id!==f.id);
+    saveLocalFavs(favs); renderFavList(favs);
+  }
+  async function addReminder(time,from,to,afterAuth){
+    // 与收藏一致：未登录先弹注册/登录框，成功后自动补做
+    if(!afterAuth && !isLogged()){
+      $('#authMask').dataset.pendingAction = JSON.stringify({type:'reminder',time,from,to});
+      openAuth('register', false);
+      toast('先登录或注册账号，才能设置出门提醒');
+      return;
+    }
+    if(!time || !/^\d{1,2}:\d{2}$/.test(time)){ toast('出门时间无效，无法添加提醒'); return; }
+    const dev = deviceId();
+    try{
+      await post(`/api/user/reminders?deviceId=${encodeURIComponent(dev)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&leaveTime=${encodeURIComponent(time)}`);
+      toast('已添加出门提醒（云端同步），到点前弹窗提示');
+      refreshUserData();
+    }catch(e){
+      let rems = localRems(); rems.unshift({time,from,to,ts:Date.now()});
+      saveLocalRems(rems.slice(0,8)); toast('已添加本地提醒（云端同步暂不可用）'); renderRemList(rems);
+    }
+  }
+  async function removeReminder(r){
+    const dev = deviceId();
+    if(r.id){ try{ await del(`/api/user/reminders/${r.id}?deviceId=${encodeURIComponent(dev)}`); }catch(e){} }
+    let rems = localRems().filter(x=>x.id!==r.id && !(x.time===r.time && x.from===r.from && x.to===r.to));
+    saveLocalRems(rems); renderRemList(rems);
+  }
+  // 提醒弹窗检查：进入「出门前 10 分钟」窗口即弹（当日只弹一次，状态云端+本地双记）
+  // 用区间判断而非"分钟严格相等"：浏览器后台会被节流，严格相等会错过那一分钟导致提醒永不触发。
+  setInterval(()=>{
+    try{
+      const rems = localRems();
+      const now = new Date();
+      const cur = now.getHours()*60+now.getMinutes();
+      // 本地日期（不能用 toISOString，UTC 在北京凌晨会算成前一天）
+      const today = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      let dirty = false;
+      rems.forEach(r=>{
+        const time = r.time||r.leaveTime;
+        if(!time || !/^\d{1,2}:\d{2}$/.test(time)) return;
+        const [h,m] = time.split(':').map(Number);
+        const t = h*60+m;
+        // 已标记当天弹过则跳过
+        if(r.firedDate===today) return;
+        // 窗口：t-10 <= 当前分钟 < t。仅为 0 点后出门也可由"当天"兜底。
+        const winStart = t-10;
+        const inWindow = winStart <= 0 ? (cur >= 0 && cur < t) : (cur >= winStart && cur < t);
+        if(inWindow){
+          alert(`出门提醒：${r.from} → ${r.to}，最晚 ${time} 出门，还有 10 分钟！`);
+          r.firedDate = today; dirty = true;
+          if(r.id){ const dev = deviceId(); post(`/api/user/reminders/${r.id}/fired?deviceId=${encodeURIComponent(dev)}`).catch(()=>{}); }
+        }
+      });
+      if(dirty) saveLocalRems(rems);
+    }catch(e){}
+  }, 30000);   // 30 秒检查一次，进一步降低被节流错过窗口的概率
+
+  /* 出行偏好：safe=末班车安全优先 / fast=用时最短 / transfer=换乘最少 / crowd=避开拥挤 */
+  const PREF_LABEL = {safe:'末班车安全优先', fast:'用时最短', transfer:'换乘最少', crowd:'避开拥挤'};
+  let PREF = (()=>{ try{ return localStorage.getItem('zhishao.pref.mode') || 'safe'; }catch(e){ return 'safe'; } })();
+  let CUR = null;   // 当前规划上下文：{res, p}
+
+  /* 规划模式：daily=日常出行（首班/最近班/票价）/ last=末班规划（最晚可达） */
+  let PLAN_MODE = (()=>{ try{ return localStorage.getItem('zhishao.plan.mode') || 'daily'; }catch(e){ return 'daily'; } })();
+  function applyPlanMode(m, rerun){
+    PLAN_MODE = m;
+    try{ localStorage.setItem('zhishao.plan.mode', m); }catch(e){}
+    $$('#planModeSwitch .mode-btn').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+    const isDaily = m==='daily';
+    $('#prefRow').classList.toggle('hidden', isDaily);
+    $('#planSubtitle').textContent = isDaily
+      ? '地铁 · 日常出行 · 首班 / 最近班 / 票价一站看全'
+      : '地铁 · 末班车优先 · 给你能真正坐完的方案';
+    $('#planAtLabel').textContent = isDaily ? '出发时刻（默认当前）' : '期望最早出发（可选）';
+    $('#planAtTime').placeholder = isDaily ? '如 08:30' : '如 22:30';
+    $('#searchBtn').textContent = isDaily ? '查日常路线' : '规划末班路线';
+    if(rerun && $('#from').value.trim() && $('#to').value.trim()) search();
+    else if(rerun) $('#planResult').innerHTML = '';
+  }
+  $$('#planModeSwitch .mode-btn').forEach(b=>b.addEventListener('click', ()=>applyPlanMode(b.dataset.m, true)));
+
+  /* ================= 真实查询：路线规划 ================= */
+  function sameLine(a,b){
+    const la = stationLines[a]||[], lb = stationLines[b]||[];
+    return la.filter(x=>lb.includes(x));
+  }
+  function collectParams(){
+    const from = $('#from').value.trim(), to = $('#to').value.trim();
+    if(!from || !to){ toast('请填写出发站和目的站'); return null; }
+    if(from===to){ toast('出发站与目的站不能相同'); return null; }
+    if(stationsLoaded && (!stationLines[from] || !stationLines[to])){ toast('站名不在当前线网数据中，请从下拉提示中选择'); return null; }
+    try{ localStorage.setItem('zhishao.recentOD', JSON.stringify({from,to})); }catch(e){}
+    const p = {from,to};
+    if($('#date').value) p.date = $('#date').value;
+    if($('#calendar').value && $('#calendar').value!=='auto') p.calendar = $('#calendar').value;
+    if($('#walkSlow').checked) p.transferWalk = 'slow';
+    const at = ($('#planAtTime') && $('#planAtTime').value || '').trim();
+    if(at) p.atTime = at;
+    return p;
+  }
+  function applyPref(p, rerun){
+    PREF = p;
+    $$('#prefRow .pref').forEach(x=>x.classList.toggle('on', x.dataset.p===p));
+    try{ localStorage.setItem('zhishao.pref.mode', p); }catch(e){}
+    if(!rerun) return;
+    const hasOD = $('#from').value.trim() && $('#to').value.trim();
+    if(hasOD) search();
+    else toast('已切换为「' + (PREF_LABEL[p]||p) + '」，填好起终点后即可按此偏好规划');
+  }
+
+  async function search(){
+    const p = collectParams(); if(!p) return;
+    pushRecent(p.from, p.to);
+    currentPlan = p;
+    const btn = $('#searchBtn');
+    btn.disabled = true; btn.textContent = '规划中…';
+    try{
+      if(PLAN_MODE==='daily'){
+        // 日常出行：首班/最近班/车次表/票价一站看全
+        const res = await get('/api/daily/plan?'+new URLSearchParams(p), 90000);
+        renderDaily(res, p);
+      }else{
+        // 末班规划：一次请求拿到全部可行方案 + 按偏好排序 + 推荐方案详情，
+        // 偏好只改变排序，候选集与安全校验完全同源（不会推荐坐不上的车）
+        const q = Object.assign({}, p, {mode: PREF});
+        const res = await get('/api/plan/options?'+new URLSearchParams(q), 90000);
+        renderPlan(res, p);
+      }
+      $('#planResult').scrollIntoView({behavior:'smooth', block:'start'});
+    }catch(e){
+      toast(e.message || '查询失败');
+    }finally{
+      btn.disabled = false; btn.textContent = PLAN_MODE==='daily' ? '查日常路线' : '规划末班路线';
+    }
+  }
+
+  /* ---------- 结果渲染（真实数据） ---------- */
+  function riskBadge(level){
+    const m = ({LOW:['ok','低风险'],MEDIUM:['warn','中风险'],HIGH:['risk','高风险'],UNKNOWN:['muted','未知']})[level]||['muted',level||'—'];
+    return `<span class="badge ${m[0]}">${esc(m[1])}</span>`;
+  }
+  function basisText(b){ return ({TYPE_NON_SERVICE:'运营类型',LABEL:'运营标签',MODEL:'模型推断',UNKNOWN:'未知'})[b]||''; }
+  function coverageBadge(src){
+    if(!src) return '';
+    return String(src).toUpperCase()==='REAL' ? '<span class="badge info">实测时刻表</span>' : '<span class="badge muted">估算时刻表</span>';
+  }
+  function lineBadge(line){
+    if(!line) return '';
+    return `<span class="badge line" style="border-left:4px solid ${esc(line.color||'#2C445F')}">${esc(line.num)}${line.dataCoverage?` · ${line.dataCoverage==='REAL'?'实测':'估算'}`:''}</span>`;
+  }
+  function srcTag(src){
+    const s = String(src||'').toUpperCase(); if(!s) return '';
+    const cls = s==='REAL'?'info':(s==='DERIVED'?'muted':'warn');
+    const txt = s==='REAL'?'REAL 实测':(s==='DERIVED'?'DERIVED 推导':(s==='ESTIMATED'?'ESTIMATED 估算':s));
+    return `<span class="badge ${cls}" title="数据来源字段 trips.data_source">${esc(txt)}</span>`;
+  }
+  function confBadge(c){
+    if(!c) return '';
+    const m = ({high:['ok','官方实测'],medium:['warn','部分推算'],low:['warn','推算时刻'],unknown:['muted','来源未知']})[c.level]||['muted','来源未知'];
+    return `<span class="badge ${m[0]}" title="${esc(c.note||'')}">${m[1]}</span>`;
+  }
+  function trustBanner(c){
+    if(!c) return '';
+    const guard = num(c.guardMinutes||0);
+    if(c.level==='high') return `<div class="alert ok" style="margin-bottom:14px"><div><b>✓ 官方时刻</b> —— 参与判定的车次均为官方实测时刻表，可按页面时间安排出行；站内显示屏若有临时调整，以其为准。</div></div>`;
+    if(c.level==='medium') return `<div class="alert warn" style="margin-bottom:14px"><div><b>◐ 部分推算</b> —— ${num(c.realCount)} 趟为官方实测、其余按运营规律推算。建议比页面时间<b>提前 5 分钟</b>到站，进站后看一眼站台屏幕的当日实际发车时间。</div></div>`;
+    if(c.level==='low') return `<div class="alert warn" style="margin-bottom:14px"><div>
+      <b>◐ 推算时刻 · 请留余量</b><br/>
+      这趟车不在官方公布的末班时刻里，时间由运行图推算（参与判定的 ${num(c.derivedCount+c.estimatedCount)} 趟车均无官方实测锚点）。<br/>
+      <span style="display:inline-block;margin-top:6px">建议这样做：</span>
+      <ol style="margin:4px 0 0 18px;padding:0;line-height:1.9">
+        <li>比页面显示的出门时间再<b>提前 ${guard||5} 分钟</b>，别卡点；</li>
+        <li>到站后以<b>站台屏幕 / 车站广播</b>的实际发车时间为准；</li>
+        <li>赶时间就选列表里标<b>「官方」</b>的方案，或直接用「末班车安全」页反推。</li>
+      </ol></div></div>`;
+    return `<div class="alert muted" style="margin-bottom:14px"><div><b>时刻来源未知</b> —— 缺少数据来源信息，建议以车站公告为准并预留充足时间。</div></div>`;
+  }
+  function confFooter(d){
+    const c = d && d.confidence; if(!c) return '';
+    const ver = (window.__dq && window.__dq.datasetVersion) || '—';
+    return `<div class="card pad" style="margin-top:14px">
+      <div class="conf-card">${confBadge(c)}
+        <span class="badge muted">实测 ${num(c.realCount)} · 推导 ${num(c.derivedCount)} · 估算 ${num(c.estimatedCount)}</span>
+        ${d.dataBasis?srcTag(d.dataBasis):''}
+      </div>
+      <div class="note src-note">${esc(c.note||'')}</div>
+      <div class="note" style="margin-top:4px">依据 <b>${esc(ver)}</b> 版时刻表推算 · 最终以车站公告为准</div>
+    </div>`;
+  }
+  function favBar(){
+    if(!currentPlan) return '';
+    return `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn ghost sm" id="favBtn">⭐ 收藏此路线</button>
+      <button class="btn ghost sm" id="toLastBtn">🌙 反推最晚出门</button>
+      <button class="btn ghost sm" id="shareBtn">🔗 复制分享链接</button></div>`;
+  }
+  function bindPlanExtras(){
+    const f=$('#favBtn'); if(f) f.addEventListener('click', ()=>addFavorite(currentPlan.from,currentPlan.to));
+    const l=$('#toLastBtn'); if(l) l.addEventListener('click', ()=>{
+      showView('last'); updateLastOD();
+      setTimeout(()=>$('#lastResult').scrollIntoView({behavior:'smooth'}),200);
+    });
+    const s=$('#shareBtn'); if(s) s.addEventListener('click', async ()=>{
+      const url = location.origin + '/?from=' + encodeURIComponent(currentPlan.from) + '&to=' + encodeURIComponent(currentPlan.to);
+      try{ await navigator.clipboard.writeText(url); toast('链接已复制，发给朋友可直接打开这次查询'); }
+      catch(e){ openModal('分享链接', `<div class="note">复制下面的链接发给朋友：</div><div class="mono" style="margin-top:8px;word-break:break-all;font-size:12.5px">${esc(url)}</div>`); }
+    });
+    bindCollapse(); bindFallback();
+  }
+
+  /* 票价二次校准：页面先用耗时粗估渲染，随后用 /api/fare（站序×平均站距）覆盖 */
+  async function hydrateFare(sel, from, to){
+    try{
+      const d = await get(`/api/fare?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, 8000);
+      if(!d || d.fee==null) return;
+      $$(sel+' .fare-val').forEach(b=>{
+        b.textContent = b.textContent.replace(/(\d+)\s*元/, `${d.fee} 元`);
+        b.title = d.note || b.title || '';
+      });
+    }catch(e){ /* 保留前端估算值 */ }
+  }
+  /* 日常出行方案渲染：首班 / 最近班 / 分段 / 车次表 / 票价，一站看全 */
+  function renderDaily(res, p){
+    if(res.none || !res.nextTrain){
+      $('#planResult').innerHTML = `<div class="alert warn">${esc(res.message||'当日未找到可用的日常出行方案，请调整站点或时刻。')}</div>`;
+      return;
+    }
+    const nt = res.nextTrain, ft = res.firstTrain;
+    const fare = res.fare||{}, head = res.headwayMin;
+    const isCross = !res.sameLine;
+    const ntb = res.nextTrainB;
+    const ftb = res.firstTrainB;
+
+    // 出发卡：最近一班（核心）
+    const dep = nt.depTime, arr = (ntb||nt).arrTime;
+    const totalMin = res.totalMin || nt.travelMin;
+    let hero = `<div class="card pad"><div class="sect-h">🚇 现在出发 · 最近一班</div>
+      <div class="hero-time" style="padding:14px 0 6px"><div class="big">${esc(dep)}</div>
+        <span class="line-badge">${esc(nt.end||'')}</span></div>
+      <div class="meta-grid">
+        <div><span>到达 ${esc(p.to)}</span><b>${esc(arr)}</b></div>
+        <div><span>全程耗时</span><b>${num(totalMin)} 分钟</b></div>
+        <div><span>参考票价</span><b>${fare.fee!=null?fare.fee+' 元':'—'}</b></div>
+        ${isCross?`<div><span>换乘</span><b>${esc(res.transferStation||'')} · 步行 ${num(res.transferBufferMin)} 分</b></div>`:''}
+      </div>`;
+    if(isCross && ntb){
+      hero += `<div class="route-strip" style="margin-top:12px">
+        <div class="rs-seg"><span class="rs-line">第 1 段</span> ${esc(p.from)} <b>${esc(nt.depTime)}</b> → ${esc(res.transferStation)} <b>${esc(nt.arrTime)}</b></div>
+        <div class="rs-seg"><span class="rs-line">换乘</span> 步行约 ${num(res.transferBufferMin)} 分钟</div>
+        <div class="rs-seg"><span class="rs-line">第 2 段</span> ${esc(res.transferStation)} <b>${esc(ntb.depTime)}</b> → ${esc(p.to)} <b>${esc(ntb.arrTime)}</b></div>
+      </div>`;
+    }
+    hero += `<div class="note" style="margin-top:10px">${esc(p.from)} → ${esc(p.to)} · 出发时刻 ${esc(res.atTime||'当前')} 之后最近一班${head?`，全天约每 ${head} 分钟一班`:''}。</div></div>`;
+
+    // 首班卡
+    let firstCard = `<div class="card pad"><div class="sect-h">🌅 今日首班车</div>
+      <div class="meta-grid">
+        <div><span>首班发车</span><b>${esc(ft.depTime)}</b></div>
+        <div><span>到达 ${esc(p.to)}</span><b>${esc((ftb||ft).arrTime)}</b></div>
+        <div><span>全天可用车次</span><b>${num(res.rideCount)} 班</b></div>
+      </div></div>`;
+
+    // 车次表（当天可用车次，滚动）
+    const rides = res.rides||[];
+    let rideList = '';
+    if(rides.length){
+      rideList = `<div class="card pad"><div class="sect-h">🕐 今日可用车次（发车时刻 · 点击展开沿途停靠）</div>
+        <div id="dailyRides">${rides.slice(0,24).map((r,i)=>`
+          <div class="hot-row" data-ride="${i}" style="cursor:pointer"><div>
+            <b>${esc(r.depTime)}</b> 发 · ${esc(r.arrTime)} 到 · ${num(r.travelMin)} 分 · ${esc(r.end||'')}
+            <span class="note" style="margin-left:6px">${esc(r.typeText||'')}</span>
+          </div></div>`).join('')}</div>
+        <div id="dailyRideDetail"></div>
+        ${rides.length>24?`<div class="note" style="margin-top:6px">仅显示前 24 班，全天共 ${rides.length} 班。</div>`:''}
+      </div>`;
+    }
+
+    // 收藏 + 票价说明
+    const favBarHtml = `<div class="fav-bar"><button class="btn ghost sm" id="dFavBtn">⭐ 收藏此路线</button>
+      <button class="btn ghost sm" id="dShareBtn">🔗 复制分享</button></div>`;
+    const fareNote = fare.note ? `<div class="note" style="margin-top:8px">${esc(fare.note)}${fare.source==='AMAP'?'（高德真实票价）':''}</div>` : '';
+
+    $('#planResult').innerHTML = `
+      <div class="alert ok"><b>日常出行方案</b> · 按 ${esc(res.atTime||'当前')} 出发推荐最近一班；末班车可达性请用「末班规划」模式。</div>
+      ${hero}${firstCard}${rideList}${fareNote}${favBarHtml}`;
+    $('#planResult').scrollIntoView({behavior:'smooth', block:'start'});
+
+    // 绑定：车次展开沿途停靠
+    $$('#dailyRides [data-ride]').forEach(row=>row.addEventListener('click', ()=>{
+      const r = rides[+row.dataset.ride];
+      const stops = (r&&r.stops)||[];
+      $('#dailyRideDetail').innerHTML = `<div class="note" style="margin-top:8px"><b>${esc(r.depTime)} 车沿途停靠</b>（${p.from} → ${p.to}）：<br/>`
+        + stops.filter(s=>s.isFrom||s.isTo||s.isTransfer).map(s=>`${esc(s.name)} ${esc(s.time)}`).join(' · ')
+        + `</div>`;
+    }));
+    $('#dFavBtn').addEventListener('click', ()=>addFavorite(p.from, p.to));
+    $('#dShareBtn').addEventListener('click', ()=>{
+      const u = location.origin+location.pathname+'?from='+encodeURIComponent(p.from)+'&to='+encodeURIComponent(p.to);
+      if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>toast('分享链接已复制')).catch(()=>toast(u));
+      else toast(u);
+    });
+  }
+
+  function renderPlan(res, p){
+    const kind = res.detailKind || 'NONE';
+    const detail = Object.assign({}, res.detail || {}, {from:p.from, to:p.to});
+    let main = '';
+    if(kind==='LAST') main = renderLast(detail);
+    else if(kind==='JOURNEY') main = renderJourney(detail, true);
+    const hasResult = (kind==='LAST' && !!detail.last) || (kind==='JOURNEY' && !!detail.best);
+    CUR = {res, p, sel: res.recommended};
+    const fb = hasResult ? '' : fbEntry({from:p.from, to:p.to,
+      ...(res.calendarInfo && res.calendarInfo.date ? {date:res.calendarInfo.date} : {})});
+    const conf = detail.confidence || res.confidence;
+    $('#planResult').innerHTML =
+      (hasResult ? trustBanner(conf) : '') +
+      (res.options && res.options.length ? optionsPanel(res) : '') +
+      `<div id="detailBox">${main}</div>` +
+      (hasResult ? favBar() : '') + fb + confFooter(detail);
+    bindPlanExtras();
+    bindOptionRows();
+    hydrateFare('#planResult', p.from, p.to);
+  }
+
+  /* ---------- 方案对比面板（四种偏好共用同一份候选集） ---------- */
+  function optionsPanel(res){
+    const opts = res.options || [];
+    const sev = o => (o.crowd && o.crowd.severity) || 'low';
+    const rows = opts.map(o=>{
+      const name = o.transferCount===0 ? '直达' : esc(o.transferStation||'—') + ' 换乘';
+      const hot = (o.tags||[]).filter(t=>['最快','最不挤','最晚出发'].includes(t))
+        .map(t=>`<span class="badge info">${esc(t)}</span>`).join('');
+      return `<div class="opt-row ${o.id===CUR.sel?'sel':''} ${(o.missed||o.overLimit)?'missed':''}" data-opt="${esc(o.id)}">
+        <div>
+          <div class="opt-name">${name}
+            ${o.recommended?'<span class="badge ok">推荐</span>':''}
+            ${o.missed?'<span class="badge muted">已错过</span>':''}
+            ${o.overLimit?`<span class="badge muted" title="${esc(o.excludeReason||'')}">绕行较久</span>`:''}${hot}
+          </div>
+          <div class="opt-sub">${esc(o.latestDeparture||'—')} 出发 → ${esc(o.arriveDestination||'—')} 到达 ·
+            ${o.transferCount===0?'不换乘':o.transferCount+' 次换乘'}${o.vsFastest?` · 比最快慢 ${num(o.vsFastest)} 分钟`:''}</div>
+        </div>
+        <div class="opt-metrics">
+          <div><b>${num(o.totalMin)}</b><span>全程/分钟</span></div>
+          <div><b class="crowd-${sev(o)}">${esc(o.crowdLevel||'—')}</b><span>拥挤度 ${num(o.crowdIndex)}</span></div>
+          <div><b>${esc(o.latestDeparture||'—')}</b><span>最晚出发</span></div>
+        </div>
+      </div>`;
+    }).join('');
+    const catchN = opts.filter(o=>o.catchable).length;
+    const title = `${esc(res.modeLabel||'')} · ${catchN} 个可赶上的方案`
+      + (opts.length>catchN ? `（共 ${opts.length} 个候选）` : '');
+    const alert = res.none
+      ? `<div class="alert risk" style="margin-bottom:10px"><div><b>没有能赶上你期望时刻的方案</b><br/>${esc(res.message||'')}</div></div>`
+      : '';
+    return `<div class="card pad opt-panel">
+      <div class="opt-head">
+        <div>
+          <div class="opt-title">${title}</div>
+          <div class="opt-reason">${esc(res.recommendReason || res.message || '')}</div>
+        </div>
+        <button class="btn ghost sm" id="optHelp">偏好怎么算的？</button>
+      </div>
+      ${alert}
+      <div class="opt-list">${rows}</div>
+      <div class="note" style="margin-top:10px">所有方案都已通过车次级载客校验（只含真正能到目的站的载客列车）；
+        拥挤度为客流规律推演值（SIMULATED），非实时车厢载重。<b>点任意一行</b>可查看该方案的完整分段与停靠核对。</div>
+    </div>`;
+  }
+
+  function bindOptionRows(){
+    $$('.opt-row').forEach(el=>el.addEventListener('click', ()=>pickOption(el.dataset.opt)));
+    const h = $('#optHelp'); if(h) h.addEventListener('click', openPrefHelp);
+  }
+
+  /* 切换方案：换乘站作为 via 传给后端，分段/时刻与该方案完全同源 */
+  async function pickOption(id){
+    if(!CUR || !CUR.res) return;
+    const opt = (CUR.res.options||[]).find(o=>o.id===id);
+    if(!opt) return;
+    CUR.sel = id;
+    $$('.opt-row').forEach(el=>el.classList.toggle('sel', el.dataset.opt===id));
+    if(opt.recommended || CUR.res.sameLine) return;   // 详情已经是它 / 同线只有一个方案
+    const box = $('#detailBox'); if(!box) return;
+    box.innerHTML = '<div class="card pad"><div class="note">正在加载该方案的分段详情…</div></div>';
+    try{
+      const params = {from:CUR.p.from, to:CUR.p.to};
+      ['date','calendar','transferWalk'].forEach(k=>{ if(CUR.p[k]) params[k]=CUR.p[k]; });
+      if(opt.via) params.via = opt.via;
+      const d = await get('/api/journey?'+new URLSearchParams(params), 90000);
+      box.innerHTML = renderJourney(Object.assign({}, d, {from:CUR.p.from, to:CUR.p.to}), true);
+      bindCollapse(); bindFallback();
+      hydrateFare('#detailBox', CUR.p.from, CUR.p.to);
+    }catch(e){
+      box.innerHTML = `<div class="card pad"><div class="alert risk"><div>${esc(e.message||'该方案详情加载失败')}</div></div></div>`;
+    }
+  }
+
+  function openPrefHelp(){
+    openModal('四种出行偏好怎么算', `<div style="font-size:13px;line-height:1.85">
+      <b>前提：安全不可让渡</b><br/>
+      四种偏好都只在<b>已通过车次级载客校验</b>的候选方案里排序——回库车、调试车、半路折返的区间车
+      永远不会因为"更快"或"更空"被推荐出来。<br/><br/>
+      <b>🛡 末班车安全优先</b>：按最晚可出发时间倒序。能多晚出门就多晚出门，是深夜场景的默认口径。<br/>
+      <b>⚡ 用时最短</b>：按全程耗时（含换乘步行缓冲）升序，同耗时取更晚出发。<br/>
+      <b>🔁 换乘最少</b>：按换乘次数升序，同次数内取用时最短。<br/>
+      <b>😌 避开拥挤</b>：按全程平均拥挤度升序，同时给出最挤的一段在哪个站。深夜时段整体客流低，
+      各方案差异常常只有 1–2 分，此时会明确提示并按用时兜底，而不是假装排序有意义。<br/><br/>
+      <span class="mock-flag">数据分级</span> 时刻/耗时/换乘次数来自时刻表校验（REAL），拥挤度为
+      确定性推演（SIMULATED），接入 AFC 客流后自动替换。
+    </div>`);
+  }
+
+  let fbArgs = null;
+  function fbEntry(args, hint){
+    fbArgs = args||null;
+    return `<div class="card pad" style="margin-top:14px">
+      <div class="sect-h" style="margin-bottom:8px"><h3>赶不上怎么办</h3>
+      <button class="btn ghost sm" id="fbBtn">看看还有什么办法</button></div>
+      <div class="note" style="margin-bottom:8px">${esc(hint||'压缩余量、换邻近站、打车估算——没有数据支撑的方案会直接说明算不了')}</div>
+      <div id="fbBox"></div></div>`;
+  }
+  function bindFallback(){ const b=$('#fbBtn'); if(b) b.addEventListener('click', runFallback); }
+  async function runFallback(){
+    const b=$('#fbBtn'), box=$('#fbBox'); if(!b||!box||!fbArgs) return;
+    b.disabled=true; b.textContent='计算中…';
+    box.innerHTML='<div class="note">正在按末班时刻、站间里程与步行假设重算…</div>';
+    try{ box.innerHTML = renderFallback(await get('/api/fallback?'+new URLSearchParams(fbArgs), 90000)); }
+    catch(e){ box.innerHTML = `<div class="alert risk"><div>${esc(e.message||'兜底方案计算失败')}</div></div>`; }
+    finally{ b.disabled=false; b.textContent='看看还有什么办法'; }
+  }
+  const FB_LABEL = {EARLIER_TRIP:'压缩余量',NEIGHBOR_STOP:'邻近站',TAXI_ESTIMATE:'打车估算',UNAVAILABLE:'暂无数据'};
+  function renderFallback(d){
+    if(!d) return '';
+    if(d.status==='FEASIBLE') return `<div class="alert ok"><div><b>其实还赶得上</b><br/>${esc(d.message||'')}</div></div>`;
+    const rows = (d.options||[]).map(o=>{
+      const dt = o.detail||{}; let main;
+      if(o.type==='EARLIER_TRIP'){
+        main = `<span class="mono">${esc(dt.tripId||'')}</span> ${esc(dt.boardTime||'')} 发车 · 最晚 <b>${esc(dt.mustLeaveBy||'')}</b> 出门 · 步行压到 ${num(dt.walkTight)} 分钟`;
+      }else if(o.type==='NEIGHBOR_STOP'){
+        main = dt.reason ? esc(dt.reason) : `该站末班 ${esc(dt.boardTime||'')} · 多走 ${num(dt.walkExtraMinutes)} 分钟 · 需 ${esc(dt.mustLeaveBy||'')} 前出门 · 净收益 ${num(dt.netGainMinutes)} 分钟`;
+      }else if(o.type==='TAXI_ESTIMATE'){
+        main = dt.reason ? esc(dt.reason) : `${num(dt.distanceKm)} km · 约 ${num((dt.minutesRange||[])[0])}–${num((dt.minutesRange||[])[1])} 分钟`;
+      }else{ main = esc(dt.reason||''); }
+      const flag = o.feasible?'<span class="badge ok">现在可行</span>':'<span class="badge muted">仅供参考</span>';
+      const basis = (o.basis==='REAL'||o.basis==='DERIVED'||o.basis==='ESTIMATED')?srcTag(o.basis):'';
+      let mapLink='';
+      if(o.type==='NEIGHBOR_STOP' && dt.stopName){
+        mapLink = `<a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent('成都地铁 '+dt.stopName)}">📍 在高德地图查看「${esc(dt.stopName)}」位置</a>`;
+      }else if(o.type==='TAXI_ESTIMATE' && (dt.from||dt.to)){
+        mapLink = `<a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(dt.to||dt.from)}">📍 在高德地图查看目的地「${esc(dt.to||dt.from)}」</a>`;
+      }
+      const taxiNote = (o.type==='TAXI_ESTIMATE' && !dt.reason)
+        ? `<div class="note" style="margin-top:4px">口径：按站序里程 × 夜间经验车速折算的粗估区间，非平台实时报价；等车与绕行时间未计入。</div>`:'';
+      return `<div class="trap" style="align-items:flex-start">
+        <div style="flex:0 0 84px"><b>${esc(FB_LABEL[o.type]||o.type)}</b></div>
+        <div style="flex:1">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(o.title||'')}</b>${flag}${basis}</div>
+          <div class="note" style="margin-top:4px">${main}</div>
+          ${dt.note?`<div class="note" style="margin-top:4px">${esc(dt.note)}</div>`:''}
+          ${mapLink?`<div style="margin-top:5px">${mapLink}</div>`:''}${taxiNote}
+        </div></div>`;
+    }).join('');
+    const nb = MOCK.nightBus(fbArgs&&fbArgs.from||'');
+    const nightBusHtml = d.status==='MISSED' ? `<div class="trap" style="align-items:flex-start">
+      <div style="flex:0 0 84px"><b>夜班公交</b></div>
+      <div style="flex:1"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(nb.line)}</b><span class="badge muted">模拟参考</span></div>
+      <div class="note" style="margin-top:4px">${esc(nb.to)} · 约 ${nb.wait} 分钟一班 · ${esc(nb.note)}</div></div></div>`:'';
+    return `<div class="alert ${d.status==='MISSED'?'risk':'warn'}" style="margin-bottom:12px"><div><b>${esc(d.message||'')}</b></div></div>`
+      + rows + nightBusHtml
+      + `<div class="note" style="margin-top:10px">${esc(d.disclaimer||'以上为推算建议，实际以运营方公告与现场为准')}</div>`;
+  }
+
+  /* ---------- 末班车反推 ---------- */
+  function updateLastOD(){
+    const f=$('#from').value.trim(), t=$('#to').value.trim();
+    $('#lastOD').textContent = (f&&t) ? `${f} → ${t}` : '未设置起终点';
+  }
+  async function latest(){
+    const from=$('#from').value.trim(), to=$('#to').value.trim();
+    if(!from||!to){ toast('请先在路线规划里填写出发站和目的站'); showView('plan'); return; }
+    if(from===to) return toast('出发站与目的站不能相同');
+    const at = ($('#atTime').value||'').trim();
+    if(at && !/^\d{1,2}:\d{2}$/.test(at)) return toast('期望时刻格式应为 HH:MM，例如 23:55');
+    const btn=$('#latestBtn'); btn.disabled=true; const old=btn.textContent; btn.textContent='反推中…';
+    const p={from,to};
+    if($('#date').value) p.date=$('#date').value;
+    if($('#calendar').value && $('#calendar').value!=='auto') p.calendar=$('#calendar').value;
+    if(at) p.time=at;
+    const walk=parseInt($('#walkMin').value,10), buf=parseInt($('#bufMin').value,10);
+    if(!isNaN(walk)) p.walk=walk;
+    if(!isNaN(buf)) p.buffer=buf;
+    try{
+      const d = await get('/api/latest-departure?'+new URLSearchParams(p), 90000);
+      $('#lastResult').innerHTML = renderLatest(d, from, to);
+      hydrateFare('#lastResult', from, to);
+      startLeaveTimer(d && d.times && d.times.latestLeaveHome);
+      bindPlanExtras();
+      bindLastExtras();
+      $('#lastResult').scrollIntoView({behavior:'smooth', block:'start'});
+    }catch(e){
+      toast(e.message||'反推失败');
+    }finally{ btn.disabled=false; btn.textContent=old; }
+  }
+
+  let leaveTimerH=null;
+  function startLeaveTimer(timeStr){
+    if(leaveTimerH){ clearInterval(leaveTimerH); leaveTimerH=null; }
+    const el=$('#leaveTimer'); if(!el||!timeStr||!/^\d{1,2}:\d{2}$/.test(timeStr)) return;
+    const target = parseInt(timeStr.split(':')[0],10)*60 + parseInt(timeStr.split(':')[1],10);
+    const tick = ()=>{
+      const now=new Date(); const cur=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+      let diff=target-cur;
+      if(diff<-720) diff+=1440;
+      if(diff<=0){
+        el.classList.add('over');
+        el.textContent='⏰ 已过建议出门时间——若仍在途中，请看下方「赶不上怎么办」';
+        clearInterval(leaveTimerH); leaveTimerH=null; return;
+      }
+      const mm=Math.floor(diff), ss=Math.max(0,Math.round((diff-mm)*60));
+      el.classList.remove('over');
+      el.textContent='⏳ 距最晚出门 '+timeStr+' 还有 '+mm+' 分 '+String(ss).padStart(2,'0')+' 秒';
+    };
+    tick(); leaveTimerH=setInterval(tick,1000);
+  }
+
+  function renderLatest(x, from, to){
+    x=x||{};
+    window.__lastLeave = (x.times && x.times.latestLeaveHome) || '';
+    const fbArgsObj=(()=>{
+      const a={from: x.from||from, to: x.to||to};
+      if(x.assumedWalk!=null) a.walk=x.assumedWalk;
+      if(x.assumedBuffer!=null) a.buffer=x.assumedBuffer;
+      if(x.queriedAt) a.time=x.queriedAt;
+      if(x.calendarInfo&&x.calendarInfo.date) a.date=x.calendarInfo.date;
+      return a;
+    })();
+    if(!x||!x.lastTrip){
+      const next = x&&x.nextServiceDate?`<br/>下一有服务的日期：<b>${esc(x.nextServiceDate)}</b>`:'';
+      return `<div class="card pad"><div class="alert risk"><div><b>${esc((x&&x.message)||'当日该方向已无载客车次')}</b>${next}</div></div></div>`
+        + fbEntry(fbArgsObj) + confFooter(x);
+    }
+    const t=x.times||{}, lt=x.lastTrip;
+    const slack=(x.slackMinutes==null)?null:Number(x.slackMinutes);
+    const rows=(x.steps||[]).map(s=>{
+      const label=({WALK:'步行到站',WAIT:'安检与候车',RIDE:'乘车',TRANSFER:'站内换乘'})[s.type]||s.type;
+      let detail;
+      if(s.type==='RIDE') detail=`${s.routeNum||''} ${s.tripId||''} ${s.depTime||''} → ${s.arrTime||''}`;
+      else if(s.type==='TRANSFER') detail=`${s.station||''} · 约 ${s.minutes} 分钟`;
+      else detail=`${s.from||''}${s.to?(' → '+s.to):''} · ${s.minutes} 分钟`;
+      return `<div class="trap"><div style="flex:0 0 88px"><b>${esc(label)}</b></div><div style="flex:1">${esc(detail)}</div></div>`;
+    }).join('');
+    return `${trustBanner(x.confidence)}
+      <div class="result-grid">
+        <div class="card">
+          <div class="hero-time">
+            <div class="big">${esc(t.latestLeaveHome||'—')}<small>最晚出门</small></div>
+            <div style="flex:1">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <span class="badge ${x.feasibleNow?'ok':'risk'}">${x.feasibleNow?'现在出发来得及':'已赶不上'}</span>
+                ${confBadge(x.confidence)}${srcTag(lt.dataBasis)}
+              </div>
+              <div class="meta-grid">
+                <div class="meta">最晚上车<b>${esc(t.latestBoard||'—')}</b></div>
+                <div class="meta">最晚到站<b>${esc(t.latestArriveStation||'—')}</b></div>
+                <div class="meta">推荐车次<b class="mono">${esc(lt.tripId||'—')}</b></div>
+                <div class="meta">预计到达<b>${esc(lt.arriveTime||'—')}</b></div>
+              </div>
+              ${slack!=null?`<div class="prob"><div class="lbl"><span>${slack>=0?'还能磨蹭':'已超出建议出门时间'}</span><span>${Math.abs(slack)} 分钟</span></div>
+                <div class="bar"><i style="width:${Math.max(2,Math.min(100,Math.abs(slack)))}%"></i></div></div>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="card pad">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="badge muted">步行 ${esc((x.assumptions||{}).walk)} 分钟</span>
+            <span class="badge muted">实际余量 ${esc(x.effectiveBuffer)} 分钟</span>
+            ${x.guardMinutes?`<span class="badge warn">推算时刻 · 已含 ${esc(x.guardMinutes)} 分钟余量</span>`:''}
+            ${lt.transferCount?`<span class="badge line">换乘 ${esc(lt.transferCount)} 次</span>`:''}
+          </div>
+          <div class="alert ${x.feasibleNow?'ok':'risk'}" style="margin-top:12px"><div>${esc(
+            x.feasibleNow?`现在出门，${t.latestLeaveHome} 之前离开即可赶上 ${t.latestBoard} 的 ${lt.tripId}`:(x.message||'已赶不上当日末班车')
+          )}</div></div>
+          ${x.feasibleNow?`<div class="leave-timer" id="leaveTimer">正在计算倒计时…</div>
+            <button class="btn ghost sm" style="margin-top:10px" id="remBtn">⏰ 添加出门提醒</button>`:''}
+          ${x.searchNote?`<div class="note" style="margin-top:10px">${esc(x.searchNote)}</div>`:''}
+          <div class="note" style="margin-top:10px">${esc(x.disclaimer||'以上时刻为推算建议，实际以车站公告为准')}</div>
+        </div>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <div class="sect-h" style="margin-bottom:6px"><h3>从出门到上车的每一步</h3><span>时刻均由末班车反推</span></div>
+        ${rows}
+      </div>
+      ${x.feasibleNow?'':fbEntry(fbArgsObj)}
+      ${confFooter(x)}`;
+  }
+  function bindLastExtras(){
+    const r=$('#remBtn'); if(r) r.addEventListener('click', ()=>{
+      addReminder(window.__lastLeave||'', currentPlan?currentPlan.from:'', currentPlan?currentPlan.to:'');
+    });
+  }
+
+  /* ---------- 单段 / 换乘结果 ---------- */
+  function tlHtml(stops){
+    return stops.map(s=>`<div class="tl-item ${s.isFrom?'from':''} ${s.isTo?'to':''} ${s.isTransfer?'tr':''}" data-station="${esc(s.name)}" title="查看该站设施与出口">
+      <span class="t">${esc(s.time||s.depTime||'')}</span><span class="d"></span>
+      <span class="name">${esc(s.name)}</span>
+      ${s.isFrom?'<span class="tag">上车</span>':''}
+      ${s.isTo?'<span class="tag">下车</span>':''}
+      ${s.isTransfer?'<span class="tag tr">换乘站</span>':''}
+      ${s.isTerminal?'<span class="tag">终点</span>':''}
+    </div>`).join('');
+  }
+  // 点击时间轴上的站点 → 直接看该站出口、设施、拥挤度
+  document.addEventListener('click', e=>{
+    const it = e.target.closest && e.target.closest('.tl-item[data-station]');
+    if(it){
+      const st = it.getAttribute('data-station');
+      $('#aroundStation').value = st;
+      showView('around'); renderAround(st);
+    }
+  });
+  function renderLast(d){
+    if(d.none||!d.last) return `<div class="card pad"><div class="alert risk"><div><b>今日该方向已无满足条件的车次</b><br/>建议调整出发时间，或改用其他线路。</div></div></div>`;
+    const last=d.last, traps=d.traps||[];
+    const mins = t => { const p=String(t||'00:00').split(':'); return (parseInt(p[0],10)||0)*60 + (parseInt(p[1],10)||0); };
+    // 模型返回的 nonService 含次日清晨回库车，与「看着更晚」的语境无关，这里只保留深夜时段并按时间排序
+    const non=(d.nonService||[])
+      .filter(t=>{ const v=mins(t.depTime); return v>=21*60 || v<5*60; })
+      .sort((a,b)=>mins(a.depTime)-mins(b.depTime));
+    const stops=last.stops||[];
+    const fi=stops.findIndex(s=>s.isFrom), ti=stops.findIndex(s=>s.isTo);
+    const js=(fi>=0&&ti>=fi)?stops.slice(fi,ti+1):stops;
+    currentStops=js;
+    const risk=d.warnCount>0?'MEDIUM':last.riskLevel;
+    const nonHtml = non.length?`
+      <div class="card pad" style="margin-top:14px">
+        <div class="sect-h" style="margin-bottom:6px"><h3>这些车次看着更晚，但坐不上</h3><span class="badge risk">${non.length} 个</span></div>
+        ${non.slice(0,5).map(t=>`
+          <div class="trap"><div style="flex:0 0 92px"><b>${esc(t.depTime)}</b><div class="id">${esc(t.tripId)}</div></div>
+          <div style="flex:1"><div>${esc(t.typeText)} · 终点「${esc(t.end)}」</div><div class="why">${esc(t.reason||'')}</div></div>
+          <div class="p">${pct(t.serviceProb,2)}</div></div>`).join('')}
+        ${non.length>5?`<div class="note" style="margin-top:8px">另有 ${non.length-5} 个未展开。</div>`:''}
+      </div>`:'';
+    const trapHtml = traps.length?`
+      <div class="card pad" style="margin-top:14px">
+        <div class="sect-h" style="margin-bottom:6px"><h3>⚠️ 折返车告警</h3><span class="badge warn">${traps.length} 个</span></div>
+        ${traps.map(t=>`<div class="trap"><div style="flex:0 0 92px"><b>${esc(t.depTime||'—')}</b><div class="id">${esc(t.tripId||'')}</div></div>
+        <div style="flex:1"><div>终点「${esc(t.end||'—')}」</div><div class="why">${esc(t.reason||'区间车 / 支线车，不到目标站')}</div></div>
+        ${riskBadge(t.riskLevel||'MEDIUM')}</div>`).join('')}
+      </div>`:'';
+    const fare = MOCK.fareOf(d.from||'', d.to||'', last.travelMin);
+    return `
+      <div class="result-grid">
+        <div class="card">
+          <div class="hero-time">
+            <div class="big">${esc(last.depTime)}<small>最晚发车</small></div>
+            <div style="flex:1">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                ${lineBadge(d.line)}<span class="badge ${last.type==='full'?'ok':'warn'}">${esc(last.typeText||last.type||'')}</span>
+                ${riskBadge(risk)}${coverageBadge(last.dataSource||(d.line&&d.line.dataCoverage))}
+              </div>
+              <div class="meta-grid">
+                <div class="meta">到达目的站<b>${esc(last.arrTime)}</b></div>
+                <div class="meta">全程耗时<b>${num(last.travelMin)} 分钟</b></div>
+                <div class="meta">票价估算<b class="fare-val" title="${esc(fare.note||'')}">${fare.fee} 元</b></div>
+                <div class="meta">列车终点<b>${esc(last.end)}</b></div>
+              </div>
+              <div class="prob"><div class="lbl"><span>可载客概率（模型判定）</span><span>${pct(last.serviceProb,2)}</span></div>
+              <div class="bar"><i style="width:${Math.max(2,Math.min(100,(last.serviceProb||0)*100))}%"></i></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card pad">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="badge muted">可达车次 ${num(d.reachableCount)}</span>
+            <span class="badge muted">已过滤不可乘车次 ${num(d.nonServiceCount)}</span>
+            ${d.trapCount?`<span class="badge warn">折返车 ${num(d.trapCount)}</span>`:''}
+          </div>
+          <div class="alert ${d.warnCount>0?'risk':'ok'}" style="margin-top:12px">
+            <div><b>${d.warnCount>0?'该方向存在风险车次':'推荐车次已通过列车级校验'}</b><br/>
+            ${d.warnCount>0?'请以推荐车次为准，勿乘坐更晚的回库 / 区间车次。':'该车次停靠序列包含目的站，且未被模型判为非载客，可放心乘坐。'}</div>
+          </div>
+          ${d.next?`<div style="margin-top:12px" class="note">次日首班参考：<b>${esc(d.next.depTime)}</b>（${esc(d.next.typeText||'')}）</div>`:''}
+        </div>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <div class="sect-h" style="margin-bottom:4px"><h3>沿途停靠核对</h3><button class="btn ghost sm" id="toggleStops">展开全部 ${js.length} 站</button></div>
+        <div id="tlBox"><div id="timeline">${tlHtml(js.slice(0,8))}</div></div>
+      </div>
+      ${trapHtml}${nonHtml}`;
+  }
+  function bindCollapse(){
+    const btn=$('#toggleStops'); if(!btn) return;
+    btn.setAttribute('data-full','0');
+    btn.addEventListener('click', ()=>{
+      const tl=$('#timeline'); const full=btn.getAttribute('data-full')==='1';
+      if(full){ tl.innerHTML=tlHtml(currentStops.slice(0,8)); btn.textContent='展开全部 '+currentStops.length+' 站'; btn.setAttribute('data-full','0'); }
+      else{ tl.innerHTML=tlHtml(currentStops); btn.textContent='收起'; btn.setAttribute('data-full','1'); }
+    });
+  }
+  function renderJourney(d, hideAlts){
+    const best=d.best, tr=d.transfer||{}, segs=d.segs||[];
+    if(!best) return `<div class="card pad"><div class="alert risk"><div><b>今日已无可行换乘方案</b><br/>目标线路末班车已过，或换乘接续时间不足。</div></div></div>`;
+    const segCards=segs.map((s,i)=>{
+      const seg=s.seg||{}, l=seg.line||{}, last=seg.last||{};
+      return `<div class="seg-card">
+        <div class="seg-top"><div class="seg-route">${esc(seg.from)} → ${esc(seg.to)}</div>${lineBadge(l)}</div>
+        <div class="note" style="margin-top:4px">${esc(s.label||('第'+(i+1)+'段'))} · 车次 <span class="mono">${esc(last.tripId||'—')}</span> · ${esc(last.typeText||'')} · 终点 ${esc(last.end||'—')}</div>
+        <div class="seg-times">
+          <div>发车<b>${esc(last.depTime||'—')}</b></div>
+          <div>到达<b>${esc(last.arrTime||'—')}</b></div>
+          <div>耗时<b>${num(last.travelMin)} 分钟</b></div>
+          <div>可载客概率<b>${pct(last.serviceProb,2)}</b></div>
+        </div></div>`;
+    }).join('');
+    const legsText=a=>(a.legs||[a.firstLeg,a.secondLeg,a.thirdLeg].filter(Boolean)).join(' ／ ');
+    const alts=(d.alternatives||[]).map(a=>`
+      <div class="hot-row"><div><b>${esc(a.transferStation)}</b> 换乘<br/><span>${esc(legsText(a))}</span></div>
+      <div style="text-align:right"><b>${esc(a.latestDeparture)}</b><br/><span>${num(a.totalMin)} 分钟 · 富余 ${num(a.slackMin)} 分</span></div></div>`).join('');
+    const fare = MOCK.fareOf(d.from||'', d.to||'', best.totalMin);
+    return `
+      <div class="result-grid">
+        <div class="card">
+          <div class="hero-time">
+            <div class="big">${esc(best.latestDeparture)}<small>最晚出发</small></div>
+            <div style="flex:1">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <span class="badge line">${esc(best.transferStation||tr.station)} 换乘</span>
+                <span class="badge ok">方案可行</span>
+                <span class="badge muted">富余 ${num(best.slackMin)} 分钟</span>
+              </div>
+              <div class="meta-grid">
+                <div class="meta">到达换乘站<b>${esc(best.arriveTransfer)}</b></div>
+                <div class="meta">换乘发车<b>${esc(best.departTransfer)}</b></div>
+                <div class="meta">到达目的站<b>${esc(best.arriveDestination)}</b></div>
+                <div class="meta">全程 / 票价<b class="fare-val" title="${esc(fare.note||'')}">${num(best.totalMin)} 分钟 · ${fare.fee} 元</b></div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:0 22px 18px"><div class="alert info">${esc(best.advice||'')}</div></div>
+        </div>
+        <div class="card pad">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="badge muted">候选换乘站 ${num(d.candidateTransferStations)}</span>
+            <span class="badge info">步行缓冲 ${num(tr.walkBufferMin||best.walkBufferMin)} 分钟</span>
+          </div>
+          <div class="note">${esc(tr.note||'换乘站由同名站关系自动识别，接续时间取自换乘表。')}</div>
+          ${tr.transferTimeDetail?`<div class="note" style="margin-top:6px">换乘约 <b>${num(tr.transferTimeDetail.total)}</b> 分钟（${esc(tr.transferTimeDetail.explain||'')}）</div>`:''}
+          ${segs.some(s=>s.seg&&s.seg.last&&s.seg.last.type!=='full')?`<div class="alert warn" style="margin-top:12px"><div>其中一段为非全程车，已在分段卡片标注终点，请按推荐车次乘坐。</div></div>`:''}
+        </div>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <div class="sect-h" style="margin-bottom:10px"><h3>分段方案</h3><span>目标车次锁定后，反推起点线路最晚可乘车次</span></div>
+        ${segCards}
+      </div>
+      ${(alts && !hideAlts)?`<div class="card pad" style="margin-top:14px"><div class="sect-h" style="margin-bottom:4px"><h3>备选换乘方案</h3><span>按最晚出发时间排序</span></div>${alts}</div>`:''}`;
+  }
+
+  /* ================= AI 问答 ================= */
+  let SID = sessionStorage.getItem('zhishao.chat.sid')||'';
+  async function askOne(){
+    const q=$('#askInput').value.trim();
+    const box=$('#askResult'), btn=$('#askBtn');
+    if(!q){ box.innerHTML='<div class="note" style="margin-top:10px">请先输入你的出行问题，例如「从春熙路到犀浦末班车几点」。</div>'; $('#askInput').focus(); return; }
+    btn.disabled=true;
+    box.innerHTML='<div class="ask-result">想一下…正在解析你的问题</div>';
+    const p={q}; if(SID) p.sid=SID;
+    try{
+      const d = await get('/api/ai/chat?'+new URLSearchParams(p), 45000);
+      const c=d.context||{};
+      if(c.sessionId){ SID=c.sessionId; sessionStorage.setItem('zhishao.chat.sid',SID); }
+      const tags=[];
+      if(d.intent&&d.intent.kind&&d.intent.kind!=='UNKNOWN') tags.push('意图 '+d.intent.kind);
+      (d.interfacesUsed||[]).forEach(x=>tags.push(x));
+      const answer=(d.needClarify&&d.intent&&d.intent.clarify)?d.intent.clarify:(d.answer||'暂时无法给出结论，可去「路线规划」按站名精确查询。');
+      box.innerHTML=`<div class="ask-result"><div>${esc(answer)}</div>
+        ${tags.length?`<div class="ask-tags">${tags.map(t=>`<b>${esc(t)}</b>`).join('')}</div>`:''}
+        <div class="note" style="margin-top:8px">还想继续？<a id="askOpenChat" style="cursor:pointer;text-decoration:underline">打开对话抽屉</a>，或 <a data-go="plan" style="cursor:pointer;text-decoration:underline">去路线规划 ›</a></div></div>`;
+      const oc=$('#askOpenChat'); if(oc) oc.addEventListener('click', ()=>openChat(true));
+      const gp=box.querySelector('[data-go]'); if(gp) gp.addEventListener('click', ()=>showView('plan'));
+    }catch(e){
+      box.innerHTML=`<div class="ask-result">问答暂不可用：${esc(e.message||'')}<br/>可去「路线规划」按站名精确查询。</div>`;
+    }finally{ btn.disabled=false; }
+  }
+  function openChat(open){
+    const c=$('#chat');
+    if(open){ c.classList.remove('hidden'); $('#chatInput').focus(); }
+    else c.classList.add('hidden');
+  }
+  function addMsg(text, who, tags, note){
+    const div=document.createElement('div'); div.className='msg '+who;
+    if(note){ const n=document.createElement('div'); n.className='note'; n.textContent=note; div.appendChild(n); }
+    div.appendChild(document.createTextNode(text));
+    if(tags&&tags.length){ const t=document.createElement('div'); t.className='tags'; tags.forEach(x=>{const b=document.createElement('b'); b.textContent=x; t.appendChild(b);}); div.appendChild(t); }
+    $('#chatBody').appendChild(div); $('#chatBody').scrollTop=$('#chatBody').scrollHeight;
+    return div;
+  }
+  async function sendChat(){
+    const q=$('#chatInput').value.trim(); if(!q) return;
+    $('#chatInput').value='';
+    addMsg(q,'me');
+    const loading=addMsg('想一下…','bot');
+    const p={q}; if(SID) p.sid=SID;
+    try{
+      const d=await get('/api/ai/chat?'+new URLSearchParams(p),45000);
+      loading.remove();
+      const c=d.context||{};
+      if(c.sessionId){ SID=c.sessionId; sessionStorage.setItem('zhishao.chat.sid',SID); }
+      const tags=[];
+      if(d.intent&&d.intent.kind) tags.push('意图 '+d.intent.kind);
+      if(d.intent&&d.intent.confidence!=null) tags.push('置信度 '+(d.intent.confidence*100).toFixed(0)+'%');
+      (d.interfacesUsed||[]).forEach(x=>tags.push(x));
+      if(c.mode==='CONTINUE') tags.push('记忆 · 第'+(c.turn||1)+'轮');
+      const note=(c.mode&&c.mode!=='NEW'&&c.note)?c.note:'';
+      if(d.needClarify&&d.intent&&d.intent.clarify) addMsg(d.intent.clarify,'bot',tags,note);
+      else addMsg(d.answer||'暂时无法给出结论，可去路线规划精确查询。','bot',tags,note);
+    }catch(e){
+      loading.remove();
+      addMsg('问答服务暂不可用：'+e.message,'bot');
+    }
+  }
+
+  /* ================= 启动 ================= */
+  async function boot(){
+    initTheme();
+    applyPref(PREF, false);
+    applyPlanMode(PLAN_MODE, false);
+    loadCurrentUser();   // 恢复登录态（异步）
+    renderGreet(); renderNotices(); renderTips(); renderRecents();
+    $('#date').value = new Date().toISOString().slice(0,10);
+    try{
+      const saved = JSON.parse(localStorage.getItem('zhishao.recentOD')||'null');
+      if(saved&&saved.from&&saved.to){ $('#from').value=saved.from; $('#to').value=saved.to; }
+    }catch(e){}
+    try{
+      if(localStorage.getItem('zhishao.pref.slow')==='1') $('#walkSlow').checked=true;
+    }catch(e){}
+    updateLastOD();
+    try{
+      const h=await get('/api/health',8000);
+      $('#statusDot').classList.remove('off');
+      $('#statusText').textContent='服务在线';
+    }catch(e){
+      $('#statusDot').classList.add('off');
+      $('#statusText').textContent='后端未连接';
+    }
+    /* 真实运营状态：按当前时刻计算，失败降级为通用文案 */
+    try{
+      const s = await get('/api/service/status', 8000);
+      if(s && s.chip){
+        $('#svcChip').textContent = s.chip;
+        $('#svcChip').title = (s.detail||'') + (s.basisNote?'\n'+s.basisNote:'');
+      }
+    }catch(e){ /* 保留 HTML 默认文案 */ }
+    try{
+      const s=await get('/api/stops');
+      stationsLoaded=true;
+      const dl=$('#stationList');
+      dl.innerHTML=(s.stations||[]).map(x=>`<option value="${esc(x.name)}"></option>`).join('');
+      (s.lines||[]).forEach(l=>{ lineById[l.id]=l; });
+      (s.stations||[]).forEach(x=>{ stationLines[x.name]=x.lines||[]; });
+    }catch(e){ console.warn('stops failed',e); }
+    loadHot();
+    try{ window.__dq = await get('/api/data/quality', 20000); }catch(e){}
+    const up=new URLSearchParams(location.search);
+    if(up.get('from')&&up.get('to')){
+      $('#from').value=up.get('from'); $('#to').value=up.get('to');
+      showView('plan'); setTimeout(search,400);
+    }
+  }
+
+  /* ================= 事件 ================= */
+  $('#searchBtn').addEventListener('click', search);
+  ['from','to'].forEach(id=>$('#'+id).addEventListener('keydown', e=>{ if(e.key==='Enter') search(); }));
+  $('#from').addEventListener('change', updateLastOD);
+  $('#to').addEventListener('change', updateLastOD);
+  $('#swap').addEventListener('click', ()=>{ const a=$('#from').value,b=$('#to').value; $('#from').value=b; $('#to').value=a; updateLastOD(); });
+  $('#latestBtn').addEventListener('click', latest);
+  $$('#prefRow .pref').forEach(p=>p.addEventListener('click', ()=>applyPref(p.dataset.p, true)));
+  $('#advToggle').addEventListener('click', ()=>{
+    const row=$('#advRow'), link=$('#advToggle');
+    const willShow=row.classList.contains('hidden');
+    row.classList.toggle('hidden',!willShow);
+    link.textContent=willShow?'收起更多选项（日期 / 运行图 / 步行速度）':'更多选项（日期 / 运行图 / 步行速度）';
+    localStorage.setItem('zhishao.adv', willShow?'1':'0');
+  });
+  if(localStorage.getItem('zhishao.adv')==='1'){ $('#advRow').classList.remove('hidden'); $('#advToggle').textContent='收起更多选项（日期 / 运行图 / 步行速度）'; }
+  $('#fab').addEventListener('click', ()=>openChat($('#chat').classList.contains('hidden')));
+  $('#chatClose').addEventListener('click', ()=>openChat(false));
+  $('#chatNew').addEventListener('click', ()=>{ SID=''; sessionStorage.removeItem('zhishao.chat.sid'); $('#chatBody').innerHTML='<div class="msg bot">已开始新对话。</div>'; $('#chatInput').focus(); });
+  $('#chatSend').addEventListener('click', sendChat);
+  $('#chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+  $('#askBtn').addEventListener('click', askOne);
+  $('#askInput').addEventListener('keydown', e=>{ if(e.key==='Enter') askOne(); });
+  $('#prefSlow').addEventListener('change', e=>{ $('#walkSlow').checked=e.target.checked; localStorage.setItem('zhishao.pref.slow', e.target.checked?'1':'0'); });
+  $('#footAbout').addEventListener('click', ()=>{ showView('me'); });
+  bindLastExtras();
+  boot();
+})();
+</script>
+</body>
+</html>

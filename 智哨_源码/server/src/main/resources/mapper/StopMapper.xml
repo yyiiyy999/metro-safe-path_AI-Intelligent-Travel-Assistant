@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.StopMapper">
+
+    <sql id="cols">
+        stop_id, stop_name, line_id, seq, is_transfer, is_terminal, parent_station
+    </sql>
+
+    <select id="findByLine" resultType="Stop">
+        SELECT <include refid="cols"/>
+        FROM stops
+        WHERE line_id = #{lineId}
+        ORDER BY seq
+    </select>
+
+    <select id="findLineByStopName" resultType="string">
+        SELECT line_id
+        FROM stops
+        WHERE stop_name = #{stopName}
+        ORDER BY line_id
+        LIMIT 1
+    </select>
+
+    <select id="findLineIdsByStopName" resultType="string">
+        SELECT DISTINCT line_id
+        FROM stops
+        WHERE stop_name = #{stopName}
+        ORDER BY line_id
+    </select>
+
+    <select id="findAll" resultType="Stop">
+        SELECT <include refid="cols"/>
+        FROM stops
+        ORDER BY line_id, seq
+    </select>
+
+    <select id="findByStopName" resultType="Stop">
+        SELECT <include refid="cols"/>
+        FROM stops
+        WHERE stop_name = #{stopName}
+        ORDER BY line_id
+    </select>
+
+    <!-- 两条线路共同服务的站名 = 候选换乘站，通用换乘算法的核心查询 -->
+    <select id="findCommonStations" resultType="string">
+        SELECT a.stop_name
+        FROM stops a
+        JOIN stops b ON a.stop_name = b.stop_name
+        WHERE a.line_id = #{lineA} AND b.line_id = #{lineB}
+        GROUP BY a.stop_name
+        ORDER BY MIN(a.seq)
+    </select>
+
+    <select id="findTransferStationNames" resultType="string">
+        SELECT stop_name
+        FROM stops
+        WHERE is_transfer = 1
+        GROUP BY stop_name
+        ORDER BY MIN(seq)
+    </select>
+
+    <select id="countUniqueStations" resultType="int">
+        SELECT COUNT(DISTINCT stop_name) FROM stops
+    </select>
+
+</mapper>

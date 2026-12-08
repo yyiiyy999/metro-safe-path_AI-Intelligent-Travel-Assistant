@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨出行系统测试报告</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1e293b;line-height:1.7;padding:32px 16px}
+.wrap{max-width:980px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(30,50,90,.08);overflow:hidden}
+.head{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;padding:40px 44px}
+.head h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.head .sub{opacity:.9;font-size:14px;margin-top:8px}
+.head .meta{margin-top:20px;display:flex;gap:26px;flex-wrap:wrap;font-size:13px;opacity:.92}
+.body{padding:36px 44px}
+h2{font-size:20px;color:#312e81;margin:34px 0 14px;padding-bottom:8px;border-bottom:2px solid #e0e7ff}
+h2:first-child{margin-top:0}
+h3{font-size:15px;color:#475569;margin:20px 0 10px}
+p{font-size:14px;color:#475569;margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th{background:#f1f5f9;color:#334155;font-weight:700;text-align:left;padding:10px 12px;border:1px solid #e2e8f0}
+td{padding:9px 12px;border:1px solid #e2e8f0;color:#475569}
+tr:nth-child(even) td{background:#fafbfc}
+.pass{color:#15803d;font-weight:700}
+.fail{color:#dc2626;font-weight:700}
+.warn{color:#b45309;font-weight:700}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px;text-align:center}
+.card .num{font-size:28px;font-weight:800;color:#4f46e5}
+.card .lbl{font-size:12px;color:#64748b;margin-top:4px}
+.note{background:#eff6ff;border-left:4px solid #3b82f6;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:#1e40af;margin:12px 0}
+.okbox{background:#f0fdf4;border-left:4px solid #22c55e;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:#166534;margin:12px 0}
+.footer{background:#f8fafc;padding:20px 44px;font-size:12px;color:#94a3b8;text-align:center}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+@media(max-width:640px){.summary{grid-template-columns:repeat(2,1fr)}.body,.head{padding:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="head">
+  <h1>智哨出行系统 · 测试报告</h1>
+  <div class="sub">MetroSafePath 末班车安全预警与出行助手 · 全量测试</div>
+  <div class="meta">
+    <span>报告日期：2026-12-01</span>
+    <span>系统版本：1.0.0</span>
+    <span>测试环境：Windows 便携版（内置 JRE / MySQL / MongoDB）</span>
+    <span>访问地址：http://localhost:3000</span>
+  </div>
+</div>
+<div class="body">
+
+<h2>一、测试概述</h2>
+<p>本次测试覆盖智哨出行系统的<strong>后端接口、单元测试、前端端到端功能</strong>三个层面，验证系统在完成近期功能迭代（高德地图接入、站内/站外设施标注、站点下拉框、失物招领论坛、注册登录修复等）后的整体正确性与稳定性。</p>
+<div class="summary">
+  <div class="card"><div class="num">9/9</div><div class="lbl">基线回归通过</div></div>
+  <div class="card"><div class="num">51/51</div><div class="lbl">单元测试通过</div></div>
+  <div class="card"><div class="num">5 组</div><div class="lbl">功能测试脚本</div></div>
+  <div class="card"><div class="num">7 项</div><div class="lbl">端到端场景</div></div>
+</div>
+<div class="okbox"><strong>总体结论：</strong>系统核心功能全部通过测试，未发现阻断性缺陷。测试期间发现并恢复了一次 MySQL 服务异常（详见第六节），系统恢复正常后所有用例通过。</div>
+
+<h2>二、测试环境与数据规模</h2>
+<table>
+<tr><th>项目</th><th>配置 / 数值</th></tr>
+<tr><td>后端</td><td>Spring Boot 3.3.5 + Java 17 + MyBatis + MySQL 8 + MongoDB</td></tr>
+<tr><td>前端</td><td>单页 HTML + 原生 JS + 高德 JS API 2.0（浏览器端底图）</td></tr>
+<tr><td>外部服务</td><td>高德 Web 服务 API（地理编码 / POI 搜索，复用项目已有 Key）</td></tr>
+<tr><td>线路 / 车站</td><td>17 条线路、454 个站点记录</td></tr>
+<tr><td>车次 / 停站</td><td>4701 个车次、118375 条停站时刻</td></tr>
+<tr><td>论坛预置数据</td><td>20 条官方真实失物招领帖（成都轨道集团官网）</td></tr>
+</table>
+
+<h2>三、接口层测试</h2>
+<h3>3.1 基线回归（regress.py）</h3>
+<table>
+<tr><th>用例</th><th>结果</th><th>关键输出</th></tr>
+<tr><td>健康检查 /api/health</td><td class="pass">PASS</td><td>version=1.0.0</td></tr>
+<tr><td>末班车 春熙路→犀浦</td><td class="pass">PASS</td><td>L20239，23:32 发车 / 00:10 到达，可达 115 站</td></tr>
+<tr><td>末班车 火车北站→天府广场</td><td class="pass">PASS</td><td>L10265，23:05 / 23:14</td></tr>
+<tr><td>行程规划 机场1航站楼→春熙路</td><td class="pass">PASS</td><td>经太平园换乘，23:03 出发 / 23:35 到达</td></tr>
+<tr><td>模型信息 /api/model/info</td><td class="pass">PASS</td><td>rf-v1-2026.09，阈值 0.3，可用</td></tr>
+<tr><td>陷阱车次统计</td><td class="pass">PASS</td><td>total=164，服务车次 4374</td></tr>
+<tr><td>热门查询统计</td><td class="pass">PASS</td><td>返回正常</td></tr>
+<tr><td>线路列表 /api/routes</td><td class="pass">PASS</td><td>17 条线路</td></tr>
+<tr><td>AI 对话规则解析</td><td class="pass">PASS</td><td>意图 LAST_TRAIN，槽位解析正确</td></tr>
+</table>
+<p class="note">数据可信度说明：参与判定的车次时刻中无官方实测数据，系统自动标注 <code>level=low</code> 并增加 3 分钟保守余量——这是既定的安全设计，非缺陷。</p>
+
+<h3>3.2 功能专项测试</h3>
+<table>
+<tr><th>测试脚本</th><th>覆盖内容</th><th>结果</th></tr>
+<tr><td>test_feature3.py</td><td>末班车可达性判定、跨线约束、口径一致性、参数校验</td><td class="pass">全部通过</td></tr>
+<tr><td>test_feature4.py</td><td>AI 多轮对话上下文继承、槽位追问、老行为不回归</td><td class="pass">全部通过</td></tr>
+<tr><td>test_feature5.py</td><td>换乘步行时间慢行档（×1.3）、最晚出发保守性、参数校验</td><td class="pass">全部通过</td></tr>
+<tr><td>test_feature6.py</td><td>查询结果缓存命中、P95 性能、损坏降级、预热幂等</td><td class="pass">全部通过</td></tr>
+</table>
+<p>缓存性能测试：热门 OD 命中缓存 P95 = <strong>31.6ms</strong>，冷门直查 P95 = 534.4ms，缓存优化效果显著。缓存 JSON 损坏时能静默降级到实时查询，不返回错误。</p>
+
+<h3>3.3 高德服务接口</h3>
+<table>
+<tr><th>接口</th><th>验证内容</th><th>结果</th></tr>
+<tr><td>/api/place/geocode</td><td>站名→真实坐标（火车北站 / 省体育馆）</td><td class="pass">PASS，basis=REAL</td></tr>
+<tr><td>/api/place/search</td><td>关键词 POI 搜索（公厕 / 便利店 / 超市）</td><td class="pass">PASS，返回真实坐标与地址</td></tr>
+<tr><td>/api/facility-points</td><td>室内点位数据接口</td><td class="pass">PASS，空数据返回 {}</td></tr>
+<tr><td>/api/station/info</td><td>站点详情（线路/首末班/设施/POI）</td><td class="pass">PASS</td></tr>
+<tr><td>/api/lf/posts</td><td>失物论坛帖子（登录后）</td><td class="pass">PASS，返回 7 条官方帖</td></tr>
+</table>
+
+<h2>四、单元测试</h2>
+<p>使用 Maven 在线模式运行 <code>mvn test</code>，共 <strong>51 个测试用例全部通过</strong>（Failures=0, Errors=0, Skipped=0）：</p>
+<table>
+<tr><th>测试类</th><th>用例数</th><th>结果</th></tr>
+<tr><td>AiChatServiceTest（意图识别与编排）</td><td>13</td><td class="pass">PASS</td></tr>
+<tr><td>CalendarServiceTest（日历解析）</td><td>7</td><td class="pass">PASS</td></tr>
+<tr><td>QueryLogClustererTest（日志聚类）</td><td>5</td><td class="pass">PASS</td></tr>
+<tr><td>TripServiceTest（车次判定核心）</td><td>26</td><td class="pass">PASS</td></tr>
+</table>
+<p>意图测试集 200 条：意图准确率、槽位准确率、联合准确率均为 <strong>100%</strong>；编排一致性 72/72 = 100%。</p>
+
+<h2>五、前端端到端测试（浏览器实测）</h2>
+<table>
+<tr><th>场景</th><th>验证点</th><th>结果</th></tr>
+<tr><td>首页</td><td>问候语、日期行排版、8 个功能入口、天气/服务状态</td><td class="pass">PASS</td></tr>
+<tr><td>站点下拉框</td><td>展开 366 站、输入过滤、点击填入</td><td class="pass">PASS</td></tr>
+<tr><td>路线规划</td><td>春熙路→犀浦，返回真实车次 13:34、票价 6 元</td><td class="pass">PASS</td></tr>
+<tr><td>末班车安全页</td><td>页面正常加载、模式切换</td><td class="pass">PASS</td></tr>
+<tr><td>周边服务地图</td><td>站内设施 10 项标注「站内」；站外真实 POI 12 项；点击打点显示高德气泡</td><td class="pass">PASS</td></tr>
+<tr><td>注册登录</td><td>注册后自动获得 token，不再重复要求登录</td><td class="pass">PASS</td></tr>
+<tr><td>失物招领论坛</td><td>未登录引导登录；登录后进入频道列表；10 号线显示 7 条官方帖；实名状态正确</td><td class="pass">PASS</td></tr>
+</table>
+
+<h2>六、发现的问题与处理</h2>
+<table>
+<tr><th>问题</th><th>类型</th><th>处理情况</th></tr>
+<tr><td>测试初期 MySQL（3307）服务意外停止，导致部分接口返回 500</td><td>环境异常</td><td class="pass">已按既定流程重启 MySQL，验证连接池自愈（无需重启后端），全部接口恢复正常</td></tr>
+<tr><td>qa_test_api.py 报告 3 项「HTTP状态异常」</td><td>测试脚本过时</td><td class="warn">核实为脚本使用旧参数格式（time 传分钟数），现接口要求 HH:MM；用新格式重测均 HTTP 200。系统无缺陷，脚本待更新</td></tr>
+<tr><td>站内设施（电梯/AED/充电桩等）无高德真实 POI</td><td>数据源限制</td><td class="warn">高德不收录室内点位，已明确标注「位置示意」；预留真实室内坐标导入通道（station_facility_points.json）</td></tr>
+<tr><td>高德 geocode 对「一品天下站」解析偏移</td><td>已修复</td><td class="pass">改为本地采集坐标优先、geocode 兜底，两站标注行为一致</td></tr>
+<tr><td>注册后提示已登录但无 token</td><td>已修复</td><td class="pass">注册成功后自动补调登录接口获取 token，实测注册后可直接进失物互助频道</td></tr>
+</table>
+
+<h2>七、测试结论与建议</h2>
+<div class="okbox">
+<strong>结论：</strong>本次全量测试覆盖接口层 9 项基线回归、5 组功能专项、51 个单元测试及 7 项浏览器端到端场景，全部通过。系统在末班车判定、AI 对话、换乘时间、缓存性能、地图标注、账号与论坛流程等方面表现稳定，达到交付标准。
+</div>
+<p><strong>后续建议：</strong></p>
+<p>1. 更新过时的 <code>qa_test_api.py</code> 脚本参数格式（time 改为 HH:MM），避免误报；</p>
+<p>2. 站内设施如需精确坐标，建议接入运营方室内点位数据并填入 <code>station_facility_points.json</code>；</p>
+<p>3. 便携版 MySQL 偶发崩溃，建议定期检查服务状态，必要时查看 <code>logs/mysql.err</code>；</p>
+<p>4. 重启后端时务必携带 <code>--metro.amap.key</code> 参数，否则高德搜索功能会降级。</p>
+
+</div>
+<div class="footer">智哨出行系统测试报告 · 生成于 2026-12-01 · v1.0.0</div>
+</div>
+</body>
+</html>

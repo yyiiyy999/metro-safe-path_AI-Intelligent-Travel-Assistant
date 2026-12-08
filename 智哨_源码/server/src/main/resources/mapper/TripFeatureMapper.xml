@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.TripFeatureMapper">
+
+    <sql id="cols">
+        trip_id, stop_count, path_coverage, terminus_pos_ratio, reaches_terminus,
+        dep_min, span_min, avg_interval, interval_std, max_interval, irregular_count,
+        is_overnight, direction_id, is_branch, service_id, is_service, feature_version
+    </sql>
+
+    <select id="findByTripId" resultType="TripFeature">
+        SELECT <include refid="cols"/>
+        FROM trip_features
+        WHERE trip_id = #{tripId}
+    </select>
+
+    <select id="findAll" resultType="TripFeature">
+        SELECT <include refid="cols"/>
+        FROM trip_features
+        ORDER BY trip_id
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM trip_features
+    </select>
+
+</mapper>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.RouteMapper">
+
+    <sql id="cols">
+        route_id, route_num, route_name, color, note, timetable_source
+    </sql>
+
+    <select id="findAll" resultType="Route">
+        SELECT <include refid="cols"/>
+        FROM routes
+        ORDER BY route_id
+    </select>
+
+    <select id="findById" resultType="Route">
+        SELECT <include refid="cols"/>
+        FROM routes
+        WHERE route_id = #{routeId}
+    </select>
+
+    <select id="countRealTimetable" resultType="int">
+        SELECT COUNT(*) FROM routes WHERE timetable_source = 'real'
+    </select>
+
+</mapper>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.StationInfoMapper">
+
+    <!-- 某站全部载客车次的停靠时刻；serviceIds 由日历层解析（工作日/周末/节假日口径一致） -->
+    <select id="findServiceTimesByStopName" resultType="map">
+        SELECT t.route_id      AS routeId,
+               t.headsign      AS headsign,
+               t.direction_id  AS directionId,
+               st.dep_min      AS depMin,
+               st.dep_time     AS depTime,
+               st.arr_min      AS arrMin,
+               st.arr_time     AS arrTime
+        FROM stop_times st
+        JOIN trips t ON st.trip_id = t.trip_id
+        WHERE st.stop_name = #{stopName}
+          AND t.is_service = 1
+          AND t.service_id IN
+        <foreach collection="serviceIds" item="sid" open="(" separator="," close=")">
+            #{sid}
+        </foreach>
+        ORDER BY st.dep_min
+    </select>
+
+</mapper>

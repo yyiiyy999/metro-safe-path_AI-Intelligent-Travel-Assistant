@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.TripMapper">
+
+    <sql id="cols">
+        trip_id, route_id, service_id, direction, direction_id, trip_type, headsign,
+        dep_min, end_min, stop_count, is_service, data_source, sort_seq
+    </sql>
+
+    <!-- serviceIds 为空表示不按日历过滤；否则只取当日实际开行的车次 -->
+    <sql id="serviceFilter">
+        <if test="serviceIds != null and serviceIds.size() > 0">
+            AND service_id IN
+            <foreach collection="serviceIds" item="sid" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+    </sql>
+
+    <select id="findByRoute" resultType="Trip">
+        SELECT <include refid="cols"/>
+        FROM trips
+        WHERE route_id = #{routeId}
+        <include refid="serviceFilter"/>
+        ORDER BY dep_min, sort_seq
+    </select>
+
+    <select id="findById" resultType="Trip">
+        SELECT <include refid="cols"/>
+        FROM trips
+        WHERE trip_id = #{tripId}
+    </select>
+
+    <select id="findAll" resultType="Trip">
+        SELECT <include refid="cols"/>
+        FROM trips
+        WHERE is_service = 1
+        ORDER BY route_id, dep_min
+    </select>
+
+    <select id="findAllWithNonService" resultType="Trip">
+        SELECT <include refid="cols"/>
+        FROM trips
+        ORDER BY route_id, dep_min
+    </select>
+
+    <select id="findLastDepMin" resultType="java.lang.Integer">
+        SELECT MAX(dep_min)
+        FROM trips
+        WHERE route_id = #{routeId} AND is_service = 1
+        <include refid="serviceFilter"/>
+    </select>
+
+</mapper>

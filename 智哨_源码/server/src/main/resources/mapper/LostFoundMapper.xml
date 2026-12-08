@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.LostFoundMapper">
+
+    <select id="findRealname" resultType="java.util.LinkedHashMap">
+        SELECT user_id AS userId, real_name AS realName, id_no_masked AS idNoMasked,
+               DATE_FORMAT(verified_at, '%Y-%m-%d %H:%i:%s') AS verifiedAt
+        FROM lf_realname WHERE user_id = #{userId}
+    </select>
+
+    <insert id="upsertRealname">
+        INSERT INTO lf_realname (user_id, real_name, id_no_masked, verified_at)
+        VALUES (#{userId}, #{realName}, #{idNoMasked}, NOW())
+        ON DUPLICATE KEY UPDATE real_name = VALUES(real_name), id_no_masked = VALUES(id_no_masked), verified_at = NOW()
+    </insert>
+
+    <insert id="joinChannel">
+        INSERT IGNORE INTO lf_member (user_id, line_key, joined_at) VALUES (#{userId}, #{lineKey}, NOW())
+    </insert>
+
+    <delete id="leaveChannel">
+        DELETE FROM lf_member WHERE user_id = #{userId} AND line_key = #{lineKey}
+    </delete>
+
+    <select id="isMember" resultType="int">
+        SELECT COUNT(1) FROM lf_member WHERE user_id = #{userId} AND line_key = #{lineKey}
+    </select>
+
+    <select id="listJoinedLines" resultType="string">
+        SELECT line_key FROM lf_member WHERE user_id = #{userId}
+    </select>
+
+    <select id="countMembersGroupByLine" resultType="java.util.LinkedHashMap">
+        SELECT line_key AS lineKey, COUNT(1) AS cnt FROM lf_member GROUP BY line_key
+    </select>
+
+    <insert id="postMessage">
+        INSERT INTO lf_message (line_key, user_id, real_name, kind, content, created_at)
+        VALUES (#{lineKey}, #{userId}, #{realName}, #{kind}, #{content}, NOW())
+    </insert>
+
+    <select id="listMessages" resultType="java.util.LinkedHashMap">
+        SELECT id, line_key AS lineKey, user_id AS userId, real_name AS realName,
+               kind, content, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM lf_message
+        WHERE line_key = #{lineKey} AND id &gt; #{after}
+        ORDER BY id ASC LIMIT #{limit}
+    </select>
+
+    <!-- ========== 论坛帖子 ========== -->
+    <select id="forumLastInsertId" resultType="long">SELECT LAST_INSERT_ID()</select>
+
+    <insert id="insertPost">
+        INSERT INTO lf_post (line_key, user_id, real_name, kind, title, content, created_at)
+        VALUES (#{lineKey}, #{userId}, #{realName}, #{kind}, #{title}, #{content}, NOW())
+    </insert>
+
+    <select id="getPost" resultType="java.util.LinkedHashMap">
+        SELECT id, line_key AS lineKey, user_id AS userId, real_name AS realName, kind, title, content,
+               view_count AS viewCount, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM lf_post WHERE id = #{id}
+    </select>
+
+    <update id="incPostView">UPDATE lf_post SET view_count = view_count + 1 WHERE id = #{id}</update>
+
+    <select id="listPosts" resultType="java.util.LinkedHashMap">
+        SELECT p.id, p.line_key AS lineKey, p.kind, p.title,
+               LEFT(p.content, 120) AS excerpt, p.real_name AS realName, p.view_count AS viewCount,
+               DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i') AS createdAt,
+               (SELECT COUNT(1) FROM lf_reply r WHERE r.post_id = p.id) AS replyCount,
+               (SELECT COUNT(1) FROM lf_post_media m WHERE m.post_id = p.id) AS mediaCount,
+               (SELECT m2.file_name FROM lf_post_media m2 WHERE m2.post_id = p.id AND m2.media_type='image' ORDER BY m2.id LIMIT 1) AS cover
+        FROM lf_post p
+        WHERE p.line_key = #{lineKey}
+        <if test="kind != null and kind != '' and kind != 'all'">AND p.kind = #{kind}</if>
+        ORDER BY p.id DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countPosts" resultType="int">
+        SELECT COUNT(1) FROM lf_post WHERE line_key = #{lineKey}
+        <if test="kind != null and kind != '' and kind != 'all'">AND kind = #{kind}</if>
+    </select>
+
+    <insert id="addPostMedia">
+        INSERT INTO lf_post_media (post_id, media_type, file_name, content_type, created_at)
+        VALUES (#{postId}, #{mediaType}, #{fileName}, #{contentType}, NOW())
+    </insert>
+
+    <select id="listPostMedia" resultType="java.util.LinkedHashMap">
+        SELECT id, media_type AS mediaType, file_name AS fileName, content_type AS contentType
+        FROM lf_post_media WHERE post_id = #{postId} ORDER BY id ASC
+    </select>
+
+    <insert id="insertReply">
+        INSERT INTO lf_reply (post_id, user_id, real_name, content, created_at)
+        VALUES (#{postId}, #{userId}, #{realName}, #{content}, NOW())
+    </insert>
+
+    <select id="listReplies" resultType="java.util.LinkedHashMap">
+        SELECT id, user_id AS userId, real_name AS realName, content,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM lf_reply WHERE post_id = #{postId} ORDER BY id ASC
+    </select>
+
+    <select id="countReplies" resultType="java.util.LinkedHashMap">
+        SELECT COUNT(1) AS cnt FROM lf_reply WHERE post_id = #{postId}
+    </select>
+
+</mapper>

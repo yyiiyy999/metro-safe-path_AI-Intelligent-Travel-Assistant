@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.UserDataMapper">
+
+    <sql id="favCols">
+        id, from_station AS `from`, to_station AS `to`,
+        DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+    </sql>
+
+    <select id="listFavoritesByUser" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="favCols"/> FROM user_favorites
+        WHERE user_id = #{userId} ORDER BY created_at DESC LIMIT 50
+    </select>
+
+    <select id="listFavorites" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="favCols"/> FROM user_favorites
+        WHERE device_id = #{deviceId} AND user_id IS NULL ORDER BY created_at DESC LIMIT 50
+    </select>
+
+    <insert id="addFavorite">
+        INSERT IGNORE INTO user_favorites (device_id, user_id, from_station, to_station)
+        VALUES (#{deviceId}, #{userId}, #{from}, #{to})
+    </insert>
+
+    <delete id="deleteFavorite">
+        DELETE FROM user_favorites
+        WHERE id = #{id}
+        <choose>
+            <when test="userId != null"> AND user_id = #{userId} </when>
+            <otherwise> AND device_id = #{deviceId} AND user_id IS NULL </otherwise>
+        </choose>
+    </delete>
+
+    <sql id="remCols">
+        id, from_station AS `from`, to_station AS `to`, leave_time AS leaveTime,
+        fired_date AS firedDate, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+    </sql>
+
+    <select id="listRemindersByUser" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="remCols"/> FROM user_reminders
+        WHERE user_id = #{userId} ORDER BY leave_time ASC LIMIT 50
+    </select>
+
+    <select id="listReminders" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="remCols"/> FROM user_reminders
+        WHERE device_id = #{deviceId} AND user_id IS NULL ORDER BY leave_time ASC LIMIT 50
+    </select>
+
+    <insert id="addReminder">
+        INSERT INTO user_reminders (device_id, user_id, from_station, to_station, leave_time)
+        VALUES (#{deviceId}, #{userId}, #{from}, #{to}, #{leaveTime})
+    </insert>
+
+    <delete id="deleteReminder">
+        DELETE FROM user_reminders
+        WHERE id = #{id}
+        <choose>
+            <when test="userId != null"> AND user_id = #{userId} </when>
+            <otherwise> AND device_id = #{deviceId} AND user_id IS NULL </otherwise>
+        </choose>
+    </delete>
+
+    <update id="markReminderFired">
+        UPDATE user_reminders SET fired_date = #{firedDate}
+        WHERE id = #{id}
+        <choose>
+            <when test="userId != null"> AND user_id = #{userId} </when>
+            <otherwise> AND device_id = #{deviceId} AND user_id IS NULL </otherwise>
+        </choose>
+    </update>
+
+</mapper>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.TransferMapper">
+
+    <sql id="cols">
+        from_stop_id, to_stop_id, station_name, min_transfer_min, transfer_type, basis
+    </sql>
+
+    <select id="findAll" resultType="Transfer">
+        SELECT <include refid="cols"/>
+        FROM transfers
+        ORDER BY station_name
+    </select>
+
+    <select id="findByStationName" resultType="Transfer">
+        SELECT <include refid="cols"/>
+        FROM transfers
+        WHERE station_name = #{stationName}
+    </select>
+
+    <select id="findMinTransferMin" resultType="java.lang.Integer">
+        SELECT MIN(min_transfer_min)
+        FROM transfers
+        WHERE station_name = #{stationName}
+    </select>
+
+    <select id="findTransferMin" resultType="java.lang.Integer">
+        SELECT MAX(min_transfer_min)
+        FROM transfers
+        WHERE station_name = #{stationName}
+    </select>
+
+    <select id="findStationNames" resultType="string">
+        SELECT DISTINCT station_name
+        FROM transfers
+        ORDER BY station_name
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM transfers
+    </select>
+
+</mapper>
