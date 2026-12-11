@@ -2677,6 +2677,7 @@ footer a{cursor:pointer;font-weight:600}
       const d=await get('/api/boarding-window?'+new URLSearchParams(p), 90000);
       $('#bwResult').innerHTML=renderBoardWindow(d);
       bindBwExtras();
+      loadBwActions();
       bwSeconds=d.actionSeconds||0;
       if(bwTimerH){ clearInterval(bwTimerH); bwTimerH=null; }
       if(d.status==='OK'){
@@ -2703,6 +2704,7 @@ footer a{cursor:pointer;font-weight:600}
   }
   function renderBoardWindow(d){
     d=d||{};
+    window.__bwCtx={from:d.from||'',to:d.to||'',tripId:d.tripId||'',pBoardPct:d.pBoardPct};
     const pct=d.pBoardPct||0;
     const ok=d.status==='OK';
     const pcls=pct>=70?'ok':pct>=40?'warn':'risk';
@@ -2743,9 +2745,9 @@ footer a{cursor:pointer;font-weight:600}
           <div class="alert ${ok?'info':'risk'}"><div>${esc(d.decision||'暂无决策建议')}</div></div>
           ${ok?`<div class="leave-timer" id="bwTimer">剩余可行动 ${Math.floor((d.actionSeconds||0)/60)} 分 ${String((d.actionSeconds||0)%60).padStart(2,'0')} 秒</div>`:''}
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn ghost sm bw-act" data-act="taxi">一键叫车（模拟）</button>
-            <button class="btn ghost sm bw-act" data-act="staff">通知站务（模拟）</button>
-            <button class="btn ghost sm bw-act" data-act="push">推送乘客（模拟）</button>
+            <button class="btn ghost sm bw-act" data-act="taxi">一键叫车</button>
+            <button class="btn ghost sm bw-act" data-act="staff">通知站务</button>
+            <button class="btn ghost sm bw-act" data-act="push">推送乘客</button>
           </div>
           <div class="note" style="margin-top:10px">数据口径：时刻 ${esc(basis.time||'—')} · 车次 ${esc(basis.trip||'—')} · 概率 ${esc(basis.serviceProb||'—')} · 拥挤 ${esc(basis.crowd||'—')} · 延误 ${esc(basis.delay||'—')}</div>
           <div class="note">${esc(d.disclaimer||'登车概率为推演值，非官方承诺')}</div>
@@ -2755,16 +2757,50 @@ footer a{cursor:pointer;font-weight:600}
         <div class="sect-h" style="margin-bottom:6px"><h3>赶不上时：可执行闭环</h3><span>${esc(d.fallbackMessage||'预案预加载，错过后自动启用')}</span></div>
         ${opts}
         <div class="note" id="bwLog" style="margin-top:10px"></div>
+        <div class="sect-h" style="margin:14px 0 6px"><h3>动作流水</h3><span>真实写入 MySQL · 可追溯</span></div>
+        <div id="bwActionList"><div class="note">加载中…</div></div>
       </div>
     </div>`;
   }
   function bindBwExtras(){
-    $$('#bwResult .bw-act').forEach(b=>b.addEventListener('click',()=>{
+    $$('#bwResult .bw-act').forEach(b=>b.addEventListener('click',async()=>{
       const act=b.dataset.act;
-      const txt={taxi:'已向网约车平台发起叫车请求',staff:'已向车站值班室推送预警',push:'已向乘客端推送替代方案'}[act]||'动作已触发';
-      const log=$('#bwLog'); if(log) log.innerHTML='['+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'] '+txt+'（模拟，未对接真实服务）';
-      toast(txt);
+      const ctx=window.__bwCtx||{};
+      const label={taxi:'一键叫车',staff:'通知站务',push:'推送乘客'}[act]||'动作';
+      b.disabled=true; const old=b.textContent; b.textContent='受理中…';
+      try{
+        const body={
+          actionType:act, deviceId:deviceId(),
+          from:ctx.from||'', to:ctx.to||'', tripId:ctx.tripId||'',
+          pBoard:ctx.pBoardPct!=null?ctx.pBoardPct:null,
+          detail:label+'：'+(ctx.from||'')+' → '+(ctx.to||'')
+        };
+        const r=await fetch('/api/boarding-window/action',{
+          method:'POST',
+          headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),
+          body:JSON.stringify(body)
+        });
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok || (j.code!=null && j.code!==0)) throw new Error(j.msg||('HTTP '+r.status));
+        const d=j.data||{};
+        const log=$('#bwLog');
+        if(log) log.innerHTML='<span class="badge ok" style="font-size:10px">已受理</span> '
+          +esc(label)+' 流水号 <b class="mono">'+esc(d.actionNo||'—')+'</b> · '
+          +esc(d.acceptedAt||'')+' · '+esc(d.status||'');
+        toast(label+'已受理，流水号 '+(d.actionNo||'—'));
+        loadBwActions();
+      }catch(e){
+        toast(label+'失败：'+(e.message||'请稍后重试'));
+      }finally{ b.disabled=false; b.textContent=old; }
     }));
+  }
+  async function loadBwActions(){
+    const box=$('#bwActionList'); if(!box) return;
+    try{
+      const list=await get('/api/boarding-window/actions?deviceId='+encodeURIComponent(deviceId())+'&limit=10', 8000);
+      if(!list||!list.length){ box.innerHTML='<div class="note">暂无动作记录</div>'; return; }
+      box.innerHTML=list.map(a=>`<div class="trap"><div style="flex:0 0 150px"><b class="mono">${esc(a.actionNo)}</b></div><div style="flex:1">${esc(a.actionType)} · ${esc(a.from)} → ${esc(a.to)} · ${esc(a.createdAt)}</div></div>`).join('');
+    }catch(e){ /* 列表加载失败不影响主流程 */ }
   }
 
   /* ---------- 单段 / 换乘结果 ---------- */

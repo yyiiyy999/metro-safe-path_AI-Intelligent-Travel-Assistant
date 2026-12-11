@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.BoardingActionMapper">
+
+    <insert id="insert">
+        INSERT INTO boarding_actions
+            (action_no, action_type, device_id, from_station, to_station, trip_id, p_board, detail, status)
+        VALUES
+            (#{actionNo}, #{actionType}, #{deviceId}, #{from}, #{to}, #{tripId}, #{pBoard}, #{detail}, #{status})
+    </insert>
+
+    <select id="listByDevice" resultType="java.util.LinkedHashMap">
+        SELECT action_no AS actionNo, action_type AS actionType,
+               from_station AS `from`, to_station AS `to`,
+               trip_id AS tripId, p_board AS pBoard, detail, status,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM boarding_actions
+        WHERE device_id = #{deviceId}
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+
+</mapper>
