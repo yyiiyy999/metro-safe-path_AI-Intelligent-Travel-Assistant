@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智哨 · 动态登车窗口（原型验证）</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#ffffff; --ink:#1c2434; --muted:#64748b;
+  --line:#e2e8f0; --accent:#0f766e; --accent2:#185fa5;
+  --ok:#15803d; --warn:#b45309; --danger:#b91c1c; --soft:#f0fdfa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 70px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}
+.badge{font-size:12px;color:var(--accent);border:1px solid #99f6e4;background:var(--soft);border-radius:999px;padding:3px 10px}
+h1{font-size:22px;margin:0;font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin-left:auto}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h2{font-size:16px;margin:0 0 16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2 .n{font-size:11px;color:var(--accent);border:1px solid #99f6e4;border-radius:4px;padding:1px 6px;background:var(--soft)}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--ink)}
+button{width:100%;margin-top:16px;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent);margin-top:8px}
+button.small{width:auto;margin:0;padding:6px 12px;font-size:12px;font-weight:500;background:#fff;color:var(--accent2);border:1px solid #bfdbfe}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.hero{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+.ring{width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--soft);border:8px solid #ccfbf1;flex:none}
+.ring .p{font-size:30px;font-weight:700;color:var(--accent);line-height:1}
+.ring .l{font-size:11px;color:var(--muted);margin-top:4px}
+.hero-main{flex:1;min-width:240px}
+.status{display:inline-block;font-size:12px;border-radius:999px;padding:3px 10px;margin-bottom:8px;background:#dcfce7;color:var(--ok)}
+.status.warn{background:#fef3c7;color:var(--warn)}
+.status.danger{background:#fee2e2;color:var(--danger)}
+.countdown{font-size:34px;font-weight:700;line-height:1.1}
+.countdown small{font-size:13px;font-weight:400;color:var(--muted)}
+.decision{margin-top:10px;font-size:14px;color:#334155}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.kv div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px}
+.kv .k{font-size:11px;color:var(--muted)}
+.kv .v{font-size:16px;font-weight:600;margin-top:2px}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.sim label{margin-top:0}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.options{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.opt .t{font-size:14px;font-weight:600}
+.opt .d{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.opt .basis{font-size:11px;color:var(--accent2)}
+.log{margin-top:8px;font-size:12px;color:#334155}
+.log div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.loading{color:var(--muted);font-size:13px;padding:10px 0}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">原型验证</span>
+    <h1>智哨 · 动态登车窗口</h1>
+    <span class="sub">从「告诉你时间」到「保证你赶得上」</span>
+  </header>
+
+  <div class="notice">
+    本页是对上轮创新建议的可运行验证：实时接口取自智哨后端，延误/拥挤为可调节的模拟信号，登车概率为推演值，不作为官方乘车依据。
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">01</span>出行与目标</h2>
+      <label>出发站</label>
+      <input id="from" value="天府广场" />
+      <label>到达站</label>
+      <input id="to" value="火车南站" />
+      <label>当前时刻</label>
+      <input id="clock" type="time" value="22:50" />
+      <div class="row">
+        <div>
+          <label>步行到站（分钟）</label>
+          <input id="walk" type="number" value="6" min="0" max="60" />
+        </div>
+        <div>
+          <label>站台余量（分钟）</label>
+          <input id="buffer" type="number" value="3" min="0" max="20" />
+        </div>
+      </div>
+      <label>个人情况</label>
+      <select id="pace">
+        <option value="1">正常步速</option>
+        <option value="1.25">较慢 / 带行李</option>
+        <option value="1.45">老人 / 推婴儿车</option>
+        <option value="1.6">无障碍通行</option>
+      </select>
+      <button id="calc">计算我的生存窗口</button>
+      <div class="hint">调用 /api/latest-departure、/api/last-train、/api/station/info、/api/fallback</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">02</span>我的登车窗口</h2>
+      <div id="result">
+        <div class="loading">设置参数后点击“计算我的生存窗口”。</div>
+      </div>
+
+      <div class="sim">
+        <div>
+          <label>模拟列车延误：<span id="delayVal">0</span> 分钟</label>
+          <input id="delay" type="range" min="0" max="15" value="0" />
+        </div>
+        <div>
+          <label>模拟站台拥挤：<span id="crowdVal">36</span> / 100</label>
+          <input id="crowd" type="range" min="0" max="100" value="36" />
+        </div>
+      </div>
+      <div class="hint">拖动滑块即时重算，模拟“列车晚点 / 站台拥挤”对窗口的影响。</div>
+
+      <div class="options" id="optionsWrap">
+        <h2><span class="n">03</span>赶不上时：可执行闭环</h2>
+        <div id="options"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="small" id="taxiBtn">一键叫车（模拟）</button>
+          <button class="small" id="staffBtn">通知站务（模拟）</button>
+          <button class="small" id="pushBtn">推送乘客（模拟）</button>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:3000';
+const $ = id => document.getElementById(id);
+let state = { raw:null, station:null, fallback:null, seconds:0, timer:null };
+
+function parseMin(s){
+  if(!s) return 0;
+  const p = String(s).split(':');
+  let h = parseInt(p[0],10), m = parseInt(p[1]||'0',10);
+  if(h>=24) m += (h-24)*60; else m += h*60;
+  return m;
+}
+function fmt(min){
+  if(min==null || !isFinite(min)) return '--:--';
+  let m = Math.round(min);
+  if(m<0) m+=1440;
+  const h = Math.floor(m/60)%24, mm = m%60;
+  return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function api(path, params){
+  const url = API + path + '?' + new URLSearchParams(params).toString();
+  const r = await fetch(url);
+  const j = await r.json();
+  if(j.code !== 0) throw new Error(j.msg || '接口错误');
+  return j.data;
+}
+
+async function compute(){
+  $('result').innerHTML = '<div class="loading">正在读取真实时刻与预测数据…</div>';
+  try{
+    const from=$('from').value.trim(), to=$('to').value.trim();
+    const walk=parseInt($('walk').value,10), buffer=parseInt($('buffer').value,10);
+    const clock=$('clock').value || '22:50';
+    const [latest, last, station, fallback] = await Promise.all([
+      api('/api/latest-departure',{from,to,walk,buffer,time:clock}),
+      api('/api/last-train',{from,to,time:clock}),
+      api('/api/station/info',{name:from}),
+      api('/api/fallback',{from,to,time:clock,walk,buffer})
+    ]);
+    state.raw={latest,last}; state.station=station; state.fallback=fallback;
+    state.seconds = parseMin(clock)*60;
+    clearInterval(state.timer);
+    state.timer = setInterval(()=>{ state.seconds++; render(); },1000);
+    $('crowd').value = station.crowd?.current ?? 36;
+    render();
+  }catch(e){
+    $('result').innerHTML = '<div class="loading" style="color:#b91c1c">读取失败：'+esc(e.message)+'</div>';
+  }
+}
+
+function calcWindow(){
+  const {latest,last}=state.raw;
+  const pace=parseFloat($('pace').value);
+  const delay=parseInt($('delay').value,10);
+  const crowd=parseInt($('crowd').value,10);
+  const walk=parseInt($('walk').value,10);
+  const buffer=parseInt($('buffer').value,10);
+  const crowdExtra = crowd>60 ? (crowd-60)/10 : 0;
+  const effWalk = walk*pace + crowdExtra;
+  const effBuffer = buffer + (crowd>75?1:0);
+  const baseBoard = parseMin(latest.times.latestBoard);
+  const adjBoard = baseBoard + delay;
+  const leaveHome = adjBoard - effBuffer - effWalk;
+  const current = state.seconds/60;
+  const tAction = leaveHome - current;
+  const prob = last?.last?.serviceProb ?? 0.5;
+  const crowdFactor = 1 - crowd/200;
+  const paceFactor = pace<=1 ? 1 : Math.max(0.6, 1-(pace-1)*0.35);
+  const timeFactor = tAction>=8 ? 1 : Math.max(0, tAction/8);
+  const pBoard = tAction<0 ? 0 : Math.min(0.99, prob*crowdFactor*paceFactor*timeFactor);
+  return {tAction,pBoard,adjBoard,effWalk,leaveHome,current};
+}
+
+function render(){
+  if(!state.raw) return;
+  const {latest,last}=state.raw;
+  const w=calcWindow();
+  const delay=parseInt($('delay').value,10), crowd=parseInt($('crowd').value,10);
+  $('delayVal').textContent=delay; $('crowdVal').textContent=crowd;
+  let cls='', label='';
+  if(w.tAction>=8){cls='';label='从容登车';}
+  else if(w.tAction>=3){cls='warn';label='临界窗口 · 请立即行动';}
+  else if(w.tAction>=0){cls='danger';label='极限窗口';}
+  else {cls='danger';label='已错过本次末班车';}
+  const secs=Math.max(0,Math.round(w.tAction*60));
+  const cd=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+  const exits=state.station?.exits||[];
+  const exit=exits[0]?.name||'就近出口';
+  const arr=last?.last?.arrTime||latest?.lastTrip?.arriveTime||'--:--';
+  const pct=Math.round(w.pBoard*100);
+  const ringColor = pct>=70?'#15803d':pct>=40?'#b45309':'#b91c1c';
+  $('result').innerHTML=`
+    <div class="hero">
+      <div class="ring" style="border-color:${ringColor}">
+        <div class="p" style="color:${ringColor}">${pct}<span style="font-size:14px">%</span></div>
+        <div class="l">推演登车概率</div>
+      </div>
+      <div class="hero-main">
+        <span class="status ${cls}">${label}</span>
+        <div class="countdown">${w.tAction<0?'—':cd} <small>剩余行动时间</small></div>
+        <div class="decision">从 <b>${esc(exit)} 口</b> 进站，约 <b>${w.effWalk.toFixed(1)} 分钟</b>到站台；列车预计 <b>${fmt(w.adjBoard)}</b> 发车，<b>${esc(arr)}</b> 到达目的地。</div>
+      </div>
+    </div>
+    <div class="kv">
+      <div><div class="k">末班车发车</div><div class="v">${fmt(w.adjBoard)}</div></div>
+      <div><div class="k">建议最晚出门</div><div class="v">${fmt(w.leaveHome)}</div></div>
+      <div><div class="k">信号 / 数据口径</div><div class="v" style="font-size:12px">REAL + 模拟信号</div></div>
+    </div>`;
+  renderOptions();
+}
+
+function renderOptions(){
+  const f=state.fallback;
+  if(!f) return;
+  const w=calcWindow();
+  const tip = w.tAction<0
+    ? '<div class="hint" style="margin-bottom:10px">末班车已错过，以下方案可立即执行。</div>'
+    : '<div class="hint" style="margin-bottom:10px">当前仍可赶上，以下为预案预加载；一旦错过即自动启用。</div>';
+  const opts=f.options||[];
+  $('options').innerHTML = tip + opts.map(o=>{
+    const d=o.detail||{};
+    let detail='';
+    if(o.type==='TAXI_ESTIMATE') detail=`里程约 ${d.distanceKm} km · 夜间车程 ${(d.minutesRange||[]).join('–')} 分钟`;
+    else if(o.type==='NEIGHBOR_STOP') detail=`多走 ${d.walkExtraMinutes} 分钟，净收益 ${d.netGainMinutes} 分钟`;
+    else detail=d.text||d.reason||'';
+    return `<div class="opt">
+      <div class="t">${esc(o.title)}</div>
+      <div class="d">${esc(detail)}</div>
+      <div class="basis">依据 ${esc(o.basis||'NONE')} · ${o.feasible?'可执行':'仅供参考'}</div>
+    </div>`;
+  }).join('') || '<div class="loading">暂无兜底方案</div>';
+}
+
+function logAction(text){
+  const d=document.createElement('div');
+  d.textContent='['+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'] '+text+'（模拟，未对接真实服务）';
+  $('log').prepend(d);
+}
+
+$('calc').addEventListener('click',compute);
+$('delay').addEventListener('input',render);
+$('crowd').addEventListener('input',render);
+$('taxiBtn').addEventListener('click',()=>logAction('已向网约车平台发起叫车请求'));
+$('staffBtn').addEventListener('click',()=>logAction('已向车站值班室推送大客流/滞留预警'));
+$('pushBtn').addEventListener('click',()=>logAction('已向乘客端推送替代方案与倒计时'));
+</script>
+</body>
+</html>

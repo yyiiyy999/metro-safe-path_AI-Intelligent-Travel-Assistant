@@ -656,6 +656,18 @@ footer a{cursor:pointer;font-weight:600}
         <div class="field"><label>期望时刻（可选，留空 = 现在）</label><input id="atTime" type="text" inputmode="numeric" maxlength="5" placeholder="如 23:55" /></div>
         <button class="btn" id="latestBtn">帮我反推</button>
       </div>
+      <div class="sect-h" style="margin:18px 0 8px"><h3>我的登车窗口</h3><span>在反推结果上叠加个人状态与实时扰动</span></div>
+      <div class="search-row four">
+        <div class="field"><label>个人状态</label><select id="bwProfile">
+          <option value="normal">正常步速</option>
+          <option value="luggage">较慢 / 带行李</option>
+          <option value="elderly">老人 / 推婴儿车</option>
+          <option value="accessible">无障碍通行</option>
+        </select></div>
+        <div class="field"><label>列车延误（分钟 · 模拟）</label><input id="bwDelay" type="number" min="0" max="60" value="0" /></div>
+        <div class="field"><label>站台拥挤度（0–100 · 留空取站点推演）</label><input id="bwCrowd" type="number" min="0" max="100" placeholder="自动" /></div>
+        <button class="btn ghost" id="bwBtn">计算登车窗口</button>
+      </div>
     </div>
     <div class="tips-card" style="margin-bottom:16px">
       <span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17H2.5L12 3z"/><path d="M12 9v5M12 17.5h.01"/></svg></span>
@@ -669,6 +681,7 @@ footer a{cursor:pointer;font-weight:600}
       </div>
     </div>
     <div id="lastResult"></div>
+    <div id="bwResult"></div>
   </div>
 </section>
 
@@ -2640,6 +2653,120 @@ footer a{cursor:pointer;font-weight:600}
     });
   }
 
+  /* ---------- 动态登车窗口：融合进末班车安全页 ---------- */
+  let bwTimerH=null, bwSeconds=0;
+  async function boardWindow(){
+    const from=$('#from').value.trim(), to=$('#to').value.trim();
+    if(!from||!to){ toast('请先在路线规划里填写出发站和目的站'); showView('plan'); return; }
+    const at=($('#atTime').value||'').trim();
+    if(at && !/^\d{1,2}:\d{2}$/.test(at)) return toast('期望时刻格式应为 HH:MM，例如 23:55');
+    const p={from,to};
+    if($('#date').value) p.date=$('#date').value;
+    if($('#calendar').value && $('#calendar').value!=='auto') p.calendar=$('#calendar').value;
+    if(at) p.time=at;
+    const walk=parseInt($('#walkMin').value,10), buf=parseInt($('#bufMin').value,10);
+    if(!isNaN(walk)) p.walk=walk;
+    if(!isNaN(buf)) p.buffer=buf;
+    const prof=$('#bwProfile').value;
+    if(prof!=='normal') p.profile=prof;
+    const delay=parseInt($('#bwDelay').value,10), crowd=parseInt($('#bwCrowd').value,10);
+    if(!isNaN(delay)&&delay>0) p.delay=delay;
+    if(!isNaN(crowd)) p.crowd=crowd;
+    const btn=$('#bwBtn'); btn.disabled=true; const old=btn.textContent; btn.textContent='计算中…';
+    try{
+      const d=await get('/api/boarding-window?'+new URLSearchParams(p), 90000);
+      $('#bwResult').innerHTML=renderBoardWindow(d);
+      bindBwExtras();
+      bwSeconds=d.actionSeconds||0;
+      if(bwTimerH){ clearInterval(bwTimerH); bwTimerH=null; }
+      if(d.status==='OK'){
+        const el=$('#bwTimer');
+        bwTimerH=setInterval(()=>{
+          if(bwSeconds>0) bwSeconds--;
+          if(el){
+            if(bwSeconds<=0){
+              el.textContent='行动窗口已耗尽，正在为你计算兜底方案…'; el.classList.add('over');
+              clearInterval(bwTimerH); bwTimerH=null;
+              // 真正的闭环：窗口耗尽后自动重算一次，拿回赶不上的兜底方案，无需用户再点按钮
+              const now=new Date();
+              const hh=String(now.getHours()).padStart(2,'0'), mm=String(now.getMinutes()).padStart(2,'0');
+              $('#atTime').value=hh+':'+mm;
+              boardWindow();
+            }
+            else el.textContent='剩余可行动 '+Math.floor(bwSeconds/60)+' 分 '+String(bwSeconds%60).padStart(2,'0')+' 秒';
+          }
+        },1000);
+      }
+      $('#bwResult').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){ toast(e.message||'登车窗口计算失败'); }
+    finally{ btn.disabled=false; btn.textContent=old; }
+  }
+  function renderBoardWindow(d){
+    d=d||{};
+    const pct=d.pBoardPct||0;
+    const ok=d.status==='OK';
+    const pcls=pct>=70?'ok':pct>=40?'warn':'risk';
+    const bcls=ok?'line':'risk';
+    const levelText={high:'高把握',medium:'中等',low:'低把握',none:'无把握'}[d.level]||d.level||'';
+    const opts=(d.fallbackOptions||[]).map(o=>{
+      const dd=o.detail||{}; let detail='';
+      if(o.type==='TAXI_ESTIMATE') detail=`里程约 ${esc(dd.distanceKm)} km · 车程 ${(dd.minutesRange||[]).join('–')} 分钟`;
+      else if(o.type==='NEIGHBOR_STOP') detail=`多走 ${dd.walkExtraMinutes} 分钟，净收益 ${dd.netGainMinutes} 分钟`;
+      else detail=dd.text||dd.reason||'';
+      return `<div class="trap"><div style="flex:0 0 118px"><b>${esc(o.title)}</b></div><div style="flex:1">${esc(detail)} <span class="tag">${esc(o.basis||'NONE')}</span></div></div>`;
+    }).join('') || '<div class="note">暂无兜底方案</div>';
+    const basis=d.dataBasis||{};
+    return `<div class="card pad" style="margin-top:14px">
+      <div class="sect-h" style="margin-bottom:10px"><h3>我的登车窗口</h3><span>个人化推演 · 真实时刻 + 模拟扰动</span></div>
+      <div class="result-grid">
+        <div class="card">
+          <div class="hero-time">
+            <div class="big">${pct}<small>登车概率 %</small></div>
+            <div style="flex:1">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <span class="badge ${bcls}">${ok?'可登车':'已错过'}</span>
+                <span class="badge ${pcls}">${esc(levelText)}</span>
+                <span class="badge muted">${esc(d.profile||'normal')}</span>
+              </div>
+              <div class="prob"><div class="lbl"><span>推演登车概率</span><span>${pct}%</span></div>
+                <div class="bar"><i style="width:${pct}%"></i></div></div>
+              <div class="meta-grid">
+                <div class="meta">发车时刻<b>${esc(d.latestBoard||'—')}</b></div>
+                <div class="meta">最晚出门<b>${esc(d.leaveHome||'—')}</b></div>
+                <div class="meta">站台拥挤<b>${esc(d.crowd??'—')} / 100</b></div>
+                <div class="meta">模拟延误<b>${esc(d.delayMinutes??0)} 分钟</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card pad">
+          <div class="alert ${ok?'info':'risk'}"><div>${esc(d.decision||'暂无决策建议')}</div></div>
+          ${ok?`<div class="leave-timer" id="bwTimer">剩余可行动 ${Math.floor((d.actionSeconds||0)/60)} 分 ${String((d.actionSeconds||0)%60).padStart(2,'0')} 秒</div>`:''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn ghost sm bw-act" data-act="taxi">一键叫车（模拟）</button>
+            <button class="btn ghost sm bw-act" data-act="staff">通知站务（模拟）</button>
+            <button class="btn ghost sm bw-act" data-act="push">推送乘客（模拟）</button>
+          </div>
+          <div class="note" style="margin-top:10px">数据口径：时刻 ${esc(basis.time||'—')} · 车次 ${esc(basis.trip||'—')} · 概率 ${esc(basis.serviceProb||'—')} · 拥挤 ${esc(basis.crowd||'—')} · 延误 ${esc(basis.delay||'—')}</div>
+          <div class="note">${esc(d.disclaimer||'登车概率为推演值，非官方承诺')}</div>
+        </div>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <div class="sect-h" style="margin-bottom:6px"><h3>赶不上时：可执行闭环</h3><span>${esc(d.fallbackMessage||'预案预加载，错过后自动启用')}</span></div>
+        ${opts}
+        <div class="note" id="bwLog" style="margin-top:10px"></div>
+      </div>
+    </div>`;
+  }
+  function bindBwExtras(){
+    $$('#bwResult .bw-act').forEach(b=>b.addEventListener('click',()=>{
+      const act=b.dataset.act;
+      const txt={taxi:'已向网约车平台发起叫车请求',staff:'已向车站值班室推送预警',push:'已向乘客端推送替代方案'}[act]||'动作已触发';
+      const log=$('#bwLog'); if(log) log.innerHTML='['+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'] '+txt+'（模拟，未对接真实服务）';
+      toast(txt);
+    }));
+  }
+
   /* ---------- 单段 / 换乘结果 ---------- */
   function tlHtml(stops){
     return stops.map(s=>`<div class="tl-item ${s.isFrom?'from':''} ${s.isTo?'to':''} ${s.isTransfer?'tr':''}" data-station="${esc(s.name)}" title="查看该站设施与出口">
@@ -3274,6 +3401,7 @@ footer a{cursor:pointer;font-weight:600}
   $('#to').addEventListener('change', updateLastOD);
   $('#swap').addEventListener('click', ()=>{ const a=$('#from').value,b=$('#to').value; $('#from').value=b; $('#to').value=a; updateLastOD(); });
   $('#latestBtn').addEventListener('click', latest);
+  $('#bwBtn').addEventListener('click', boardWindow);
   $$('#prefRow .pref').forEach(p=>p.addEventListener('click', ()=>applyPref(p.dataset.p, true)));
   $('#advToggle').addEventListener('click', ()=>{
     const row=$('#advRow'), link=$('#advToggle');
