@@ -47,6 +47,8 @@ public class StationInfoService {
     private final CrowdModel crowdModel;
     /** 高德真实票价（可选）：配置了 Key 且调用成功时优先，否则降级估算 */
     private final AmapFareService amapFareService;
+    /** 官网公告实时抓取（保守低频）：失败时降级到固化 JSON */
+    private final OfficialAnnouncementService officialAnnouncementService;
 
     /** 线路基础信息只读缓存（routes 表体量小且静态） */
     private final Map<String, Route> routeCache = new ConcurrentHashMap<>();
@@ -54,7 +56,8 @@ public class StationInfoService {
     public StationInfoService(StopMapper stopMapper, RouteMapper routeMapper,
                               TransferMapper transferMapper, StationInfoMapper stationInfoMapper,
                               TripService tripService, CrowdModel crowdModel,
-                              AmapFareService amapFareService) {
+                              AmapFareService amapFareService,
+                              OfficialAnnouncementService officialAnnouncementService) {
         this.stopMapper = stopMapper;
         this.routeMapper = routeMapper;
         this.transferMapper = transferMapper;
@@ -62,6 +65,7 @@ public class StationInfoService {
         this.tripService = tripService;
         this.crowdModel = crowdModel;
         this.amapFareService = amapFareService;
+        this.officialAnnouncementService = officialAnnouncementService;
     }
 
     /* ==================== 车站详情 ==================== */
@@ -331,9 +335,24 @@ public class StationInfoService {
 
     private static volatile List<Map<String, Object>> OFFICIAL_ANN_CACHE = null;
 
-    /** 返回官网固化的真实运营公告（basis=REAL），读取失败降级为示例数据 */
+    /**
+     * 运营公告：优先返回官网实时抓取的最新公告（basis=REAL_LIVE），
+     * 抓取失败降级到固化 JSON（basis=REAL），再失败才用示例数据。
+     */
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> announcements() {
+        // 1) 官网实时抓取（保守低频 + 30 分钟缓存）
+        try {
+            List<Map<String, Object>> live = officialAnnouncementService.current();
+            if (live != null && !live.isEmpty()) {
+                String note = "来源：成都轨道集团官网实时抓取 · 更新于 " + officialAnnouncementService.cacheTime()
+                        + " · 以官网原文为准";
+                for (Map<String, Object> m : live) m.put("sourceNote", note);
+                return live;
+            }
+        } catch (Exception ignored) { /* 降级到固化数据 */ }
+
+        // 2) 固化 JSON
         if (OFFICIAL_ANN_CACHE != null) return OFFICIAL_ANN_CACHE;
         try {
             ClassPathResource res = new ClassPathResource("data/official_announcements.json");
@@ -349,6 +368,7 @@ public class StationInfoService {
                 m.put("summary", it.get("summary"));
                 m.put("url", it.get("url"));
                 m.put("basis", "REAL");
+                m.put("sourceNote", "来源：成都轨道集团官网固化快照 · 点击「查看官网原文」核对最新内容");
                 out.add(m);
             }
             OFFICIAL_ANN_CACHE = out;
