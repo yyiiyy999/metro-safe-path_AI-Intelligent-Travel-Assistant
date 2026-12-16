@@ -24,4 +24,7 @@ public interface BoardingActionMapper {
 
     List<Map<String, Object>> listByDevice(@Param("deviceId") String deviceId,
                                            @Param("limit") int limit);
+
+    /** 当天指定前缀的最大流水序号（用于重启后接续，避免撞唯一键） */
+    Integer maxSeq(@Param("prefix") String prefix, @Param("day") String day);
 }

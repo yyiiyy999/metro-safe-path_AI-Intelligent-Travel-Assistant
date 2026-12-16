@@ -33,20 +33,49 @@ public class BoardingActionService {
 
     public BoardingActionService(BoardingActionMapper mapper) {
         this.mapper = mapper;
+        // 从数据库当天最大序号初始化，避免服务重启后计数器归零撞唯一键
+        this.seq.set(maxSeqOfDay(seqDay));
+    }
+
+    /** 读取当天数据库里所有前缀的最大序号；DB 异常时返回 0（由插入重试兜底） */
+    private int maxSeqOfDay(String day) {
+        int max = 0;
+        for (String p : PREFIX.values()) {
+            try {
+                Integer v = mapper.maxSeq(p, day);
+                if (v != null && v > max) max = v;
+            } catch (Exception ignored) {
+                // 表不存在/DB 暂不可用：退化为从 0 起，插入侧有撞号重试
+            }
+        }
+        return max;
     }
 
     private String nextNo(String actionType) {
         String day = LocalDate.now().format(DAY);
-        if (!day.equals(seqDay)) { seqDay = day; seq.set(0); }
+        if (!day.equals(seqDay)) {
+            seqDay = day;
+            seq.set(maxSeqOfDay(day));
+        }
         int n = seq.incrementAndGet();
         return PREFIX.getOrDefault(actionType, "ACT") + "-" + day + "-" + String.format("%06d", n);
     }
 
     public Map<String, Object> accept(String actionType, String deviceId, String from, String to,
                                       String tripId, Integer pBoard, String detail) {
-        String no = nextNo(actionType);
         String d = (detail == null || detail.isBlank()) ? defaultDetail(actionType, from, to) : detail.trim();
-        mapper.insert(no, actionType, deviceId, from, to, tripId, pBoard, d, "ACCEPTED");
+        String no = null;
+        // 撞号重试：若唯一键冲突（多实例/历史数据），按 DB 当前最大值重新编号
+        for (int attempt = 0; attempt < 3; attempt++) {
+            no = nextNo(actionType);
+            try {
+                mapper.insert(no, actionType, deviceId, from, to, tripId, pBoard, d, "ACCEPTED");
+                break;
+            } catch (org.springframework.dao.DuplicateKeyException e) {
+                if (attempt == 2) throw e;
+                seq.set(maxSeqOfDay(LocalDate.now().format(DAY)));
+            }
+        }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("actionNo", no);
         out.put("actionType", actionType);
