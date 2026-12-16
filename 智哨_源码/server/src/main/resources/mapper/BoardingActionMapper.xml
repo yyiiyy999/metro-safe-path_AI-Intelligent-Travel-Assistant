@@ -10,6 +10,12 @@
             (#{actionNo}, #{actionType}, #{deviceId}, #{from}, #{to}, #{tripId}, #{pBoard}, #{detail}, #{status})
     </insert>
 
+    <select id="maxSeq" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING_INDEX(action_no, '-', -1) AS UNSIGNED))
+        FROM boarding_actions
+        WHERE action_no LIKE CONCAT(#{prefix}, '-', #{day}, '-%')
+    </select>
+
     <select id="listByDevice" resultType="java.util.LinkedHashMap">
         SELECT action_no AS actionNo, action_type AS actionType,
                from_station AS `from`, to_station AS `to`,
