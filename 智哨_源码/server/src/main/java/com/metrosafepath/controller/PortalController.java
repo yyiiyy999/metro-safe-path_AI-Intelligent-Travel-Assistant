@@ -35,7 +35,13 @@ public class PortalController {
     }
 
     @GetMapping("/weather")
-    public ApiResponse weather() {
+    public ApiResponse weather(@RequestParam(required = false) Double lat,
+                               @RequestParam(required = false) Double lon) {
+        // 带合法坐标：按用户所在位置查询；否则保持默认（成都）
+        if (lat != null && lon != null
+                && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+            return ApiResponse.ok(weatherService.current(lat, lon));
+        }
         return ApiResponse.ok(weatherService.current());
     }
 
