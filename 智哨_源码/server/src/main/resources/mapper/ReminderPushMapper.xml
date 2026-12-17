@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.metrosafepath.mapper.ReminderPushMapper">
+
+    <select id="findDueReminders" resultType="java.util.LinkedHashMap">
+        SELECT r.id AS reminderId, r.device_id AS deviceId,
+               r.from_station AS `from`, r.to_station AS `to`, r.leave_time AS leaveTime
+        FROM user_reminders r
+        WHERE (r.fired_date IS NULL OR r.fired_date &lt;&gt; #{today})
+          AND r.leave_time REGEXP '^[0-9]{1,2}:[0-9]{2}$'
+          AND (CAST(SUBSTRING_INDEX(r.leave_time,':',1) AS UNSIGNED)*60
+               + CAST(SUBSTRING_INDEX(r.leave_time,':',-1) AS UNSIGNED)) &gt;= CAST(#{now} AS UNSIGNED)
+          AND (CAST(SUBSTRING_INDEX(r.leave_time,':',1) AS UNSIGNED)*60
+               + CAST(SUBSTRING_INDEX(r.leave_time,':',-1) AS UNSIGNED)) &lt;= #{windowEnd}
+          AND NOT EXISTS (
+                SELECT 1 FROM reminder_push_queue q
+                WHERE q.reminder_id = r.id AND q.fire_date = #{today})
+    </select>
+
+    <insert id="enqueue">
+        INSERT IGNORE INTO reminder_push_queue
+            (reminder_id, device_id, from_station, to_station, leave_time, fire_date)
+        VALUES
+            (#{reminderId}, #{deviceId}, #{from}, #{to}, #{leaveTime}, #{fireDate})
+    </insert>
+
+    <select id="listPending" resultType="java.util.LinkedHashMap">
+        SELECT id, device_id AS deviceId, from_station AS `from`, to_station AS `to`,
+               leave_time AS leaveTime, fire_date AS fireDate, status,
+               DATE_FORMAT(created_at,'%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM reminder_push_queue
+        WHERE device_id = #{deviceId} AND status = 'PENDING'
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+
+    <update id="ack">
+        UPDATE reminder_push_queue
+        SET status='ACKED', acked_at=NOW()
+        WHERE id=#{id} AND device_id=#{deviceId} AND status='PENDING'
+    </update>
+
+    <update id="markReminderFired">
+        UPDATE user_reminders SET fired_date=#{today}
+        WHERE id=#{reminderId}
+    </update>
+
+    <update id="markReminderFiredByQueue">
+        UPDATE user_reminders
+        SET fired_date=#{today}
+        WHERE id=(SELECT reminder_id FROM (SELECT reminder_id FROM reminder_push_queue WHERE id=#{queueId}) t)
+    </update>
+
+    <select id="countPending" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM reminder_push_queue
+        WHERE device_id=#{deviceId} AND status='PENDING'
+    </select>
+
+</mapper>

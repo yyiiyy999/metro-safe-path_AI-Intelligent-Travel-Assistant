@@ -208,6 +208,11 @@ run("API-060","结果回流","POST","/api/feedback",
 run("API-061","结果回流","GET","/api/feedback/mine",params={"deviceId":"smoke-fb-001"})
 run("API-062","结果回流","GET","/api/feedback/summary")
 
+# ---- 后台提醒推送 (3) 新增 ----
+run("API-063","后台提醒","GET","/api/reminders/status")
+run("API-064","后台提醒","GET","/api/reminders/due",params={"deviceId":"smoke-fb-001"})
+run("API-065","后台提醒","POST","/api/reminders/due/ack",json_body={"id":99999999,"deviceId":"smoke-fb-001"},note="不存在的id，验证幂等不报错")
+
 summary={
     "测试时间":datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     "测试环境":"便携版 zhishao.jar · 3000 / MySQL 3308 / MongoDB 27017",

@@ -53,6 +53,7 @@
 <tr><td>B20</td><td>站名输入容错</td><td>B</td><td><span class="tag done">完成</span></td><td>"春熙路地铁站"→"春熙路"自动归一化，浏览器实测</td><td>index.html canonicalStation()</td></tr>
 <tr><td>B21</td><td>无障碍基础</td><td>B</td><td><span class="tag done">完成</span></td><td>aria-live/role=status/Tab+Enter可达</td><td>index.html</td></tr>
 <tr><td>B22</td><td>反馈看板+模型校准闭环</td><td>A</td><td><span class="tag done">完成</span></td><td>分档预测/实际对比+校准建议+趋势，7项字段验证通过</td><td>calibration_verification.json</td></tr>
+<tr><td>B23</td><td>后台到点提醒（关页面也能提醒）</td><td>B</td><td><span class="tag done">完成</span></td><td>@Scheduled扫描入队+SW后台拉队列弹通知+ack去重，全链路实测通过</td><td>sw.js、reminder_push_queue.sql、API-063~065</td></tr>
 </table>
 <div class="note">本周状态：动态登车窗口与动作存储已合并；公告实时抓取已推送远端（commit 1d6cb29）；新增乘车结果回流（3接口+前端反馈条+到点主动提醒升级）。<b>本期优先</b>：B16 真实用户记录；核心流程、可回查证据与结果闭环均已完成。</div>
 </div>
@@ -68,6 +69,7 @@
 <tr><td>S5</td><td>12-16 ~ 12-22</td><td>公告实时化 + 评分补齐</td><td>公告抓取降级、接口测试全覆盖、文档补齐、三项闭环验证</td><td><span class="tag done">完成</span></td><td>接口测试报告、闭环验证、两份报告、团队材料</td></tr>
 <tr><td>S6</td><td>12-17</td><td>输出侧基础闭环</td><td>乘车结果回流、到点主动提醒升级、文档与测试同步</td><td><span class="tag done">完成</span></td><td>API-060~062、ride_feedback.sql、63接口测试报告</td></tr>
 <tr><td>S7</td><td>12-17</td><td>输入侧与运营侧基础</td><td>弱网兜底、站名容错、无障碍、反馈校准闭环</td><td><span class="tag done">完成</span></td><td>OFFLINE/canonicalStation/aria、calibration_verification.json</td></tr>
+<tr><td>S8</td><td>12-17</td><td>后台提醒</td><td>服务端定时扫描+Service Worker后台通知</td><td><span class="tag done">完成</span></td><td>sw.js、ReminderPush三件套、API-063~065、66接口测试报告</td></tr>
 </table>
 <h3>本周（S5·12-16~12-22）任务明细</h3>
 <table>

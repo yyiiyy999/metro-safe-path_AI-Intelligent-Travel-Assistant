@@ -2242,6 +2242,53 @@ footer a{cursor:pointer;font-weight:600}
     let favs = localFavs().filter(x=>!((x.from||x.from_station)===f.from && (x.to||x.to_station)===f.to) && x.id!==f.id);
     saveLocalFavs(favs); renderFavList(favs);
   }
+  /* ===== 后台提醒：注册 Service Worker，页面关闭后（浏览器仍运行）仍能拉取到点提醒 ===== */
+  let SW_REG = null;
+  async function initBackgroundReminder(){
+    try{
+      if(!('serviceWorker' in navigator)) return;
+      SW_REG = await navigator.serviceWorker.register('/sw.js', {scope:'/'});
+      // 把 deviceId 写入 SW 可访问的 IndexedDB，供页面关闭后使用
+      const dev = deviceId();
+      await swWriteDeviceId(dev);
+      // 申请通知权限（系统通知是后台提醒的前提）
+      if(typeof Notification==='function' && Notification.permission==='default'){
+        try{ await Notification.requestPermission(); }catch(e){}
+      }
+      // 注册普通后台同步（支持时）
+      if(SW_REG.sync && typeof SW_REG.sync.register==='function'){
+        try{ await SW_REG.sync.register('zhishao-remind-sync'); }catch(e){}
+      }
+      // 注册周期性后台同步（Chrome 支持，需 'periodic-background-sync' 权限 + 站点参与度）
+      try{
+        if('periodicSync' in SW_REG && navigator.permissions){
+          const st=await navigator.permissions.query({name:'periodic-background-sync'});
+          if(st.state==='granted'){
+            await SW_REG.periodicSync.register('zhishao-remind-poll',{minInterval:60*1000});
+          }
+        }
+      }catch(e){}
+      // 页面在前台时，定时让 SW 检查一次（作为 periodicsync 不可用时的保底）
+      setInterval(()=>triggerSWCheck(), 30000);
+    }catch(e){}
+  }
+  function triggerSWCheck(){
+    try{ if(SW_REG && SW_REG.active) SW_REG.active.postMessage({type:'CHECK_DUE'}); }catch(e){}
+  }
+  function swWriteDeviceId(dev){
+    return new Promise(resolve=>{
+      try{
+        const req=indexedDB.open('zhishao-sw',1);
+        req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); };
+        req.onsuccess=()=>{
+          const db=req.result, tx=db.transaction('kv','readwrite');
+          tx.objectStore('kv').put(dev,'deviceId');
+          tx.oncomplete=()=>resolve(); tx.onerror=()=>resolve();
+        };
+        req.onerror=()=>resolve();
+      }catch(e){ resolve(); }
+    });
+  }
   /* 主动提醒：优先用浏览器系统通知 + 提示音；不支持/被拒时降级为 alert */
   function ensureNotifyPermission(){
     try{
@@ -2290,7 +2337,12 @@ footer a{cursor:pointer;font-weight:600}
     const dev = deviceId();
     try{
       await post(`/api/user/reminders?deviceId=${encodeURIComponent(dev)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&leaveTime=${encodeURIComponent(time)}`);
-      toast('已添加出门提醒（云端同步），到点前弹窗提示');
+      // 注册后台同步：即使页面关闭，Service Worker 也会在到点时拉队列弹通知
+      try{
+        if(SW_REG && SW_REG.sync && SW_REG.sync.register) await SW_REG.sync.register('zhishao-remind-sync');
+        triggerSWCheck();
+      }catch(e){}
+      toast('已添加出门提醒（云端同步），到点前会弹系统通知');
       refreshUserData();
     }catch(e){
       let rems = localRems(); rems.unshift({time,from,to,ts:Date.now()});
@@ -3865,6 +3917,7 @@ footer a{cursor:pointer;font-weight:600}
   async function boot(){
     initTheme();
     initOffline();   // 弱网兜底：横幅+离线监听+缓存站点表
+    initBackgroundReminder();   // 后台提醒：注册 SW + 通知权限 + 周期同步
     applyPref(PREF, false);
     applyPlanMode(PLAN_MODE, false);
     loadCurrentUser();   // 恢复登录态（异步）

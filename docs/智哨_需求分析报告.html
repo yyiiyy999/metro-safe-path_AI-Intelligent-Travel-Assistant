@@ -46,7 +46,7 @@
   <h3>1.1 编制目的</h3>
   <p>本报告明确智哨系统的用户、场景、功能边界与验收标准，作为设计、开发、测试和评分自查的共同依据。报告同时建立"需求—功能—接口"的可追溯关系，便于逐项核对交付结果。</p>
   <h3>1.2 范围</h3>
-  <p>覆盖乘客端 H5 页面与服务端 REST 接口：末班车决策、动态登车窗口、闭环动作、站点信息、公告、失物招领、账号与个性化、运营观测、乘车结果回流与到点主动提醒、弱网离线兜底、站名容错、无障碍与反馈校准闭环。</p>
+  <p>覆盖乘客端 H5 页面与服务端 REST 接口：末班车决策、动态登车窗口、闭环动作、站点信息、公告、失物招领、账号与个性化、运营观测、乘车结果回流、弱网离线兜底、站名容错、无障碍、反馈校准闭环与后台到点提醒（服务端队列 + Service Worker）。</p>
   <h3>1.3 术语</h3>
   <table>
     <tr><th>术语</th><th>含义</th></tr>
@@ -133,8 +133,9 @@
     <tr><td>F16</td><td>站名输入容错</td><td><span class="tag tB">B</span></td><td>别名/简称/后缀归一化（如"春熙路地铁站"→"春熙路"），下拉子串模糊匹配</td><td>输入变体自动写回标准站名并成功查询</td></tr>
     <tr><td>F17</td><td>无障碍基础</td><td><span class="tag tB">B</span></td><td>结果区 aria-live、toast role=status、交互元素 Tab+Enter/Space 可达</td><td>键盘可完成主要操作；状态变化被读屏播报</td></tr>
     <tr><td>F18</td><td>反馈看板与模型校准闭环</td><td><span class="tag tA">A</span></td><td>反馈统计接入运营视角，按概率分档对比预测与实际，给出校准建议</td><td>看板显示累计/赶上率/分档校准/建议/趋势</td></tr>
+    <tr><td>F19</td><td>后台到点提醒（关页面也能提醒）</td><td><span class="tag tB">B</span></td><td>服务端 @Scheduled 每30秒扫描出门前10分钟窗口的提醒入队；Service Worker 在页面关闭后（浏览器仍运行）后台拉取队列并弹系统通知，ack 后服务端标记已触发</td><td>到点入队、due 拉取、系统通知弹出、ack 去重全链路验证通过</td></tr>
   </table>
-<div class="note">F13/F18 构成"预测→实际→校准"闭环：系统此前所有结论均为单向输出，从未被真实结果验证。结果回流补上了"实际应用效果与迭代改进"评分项的唯一证据链，校准看板把回流数据接回运营视角，把数据分级从"标注可信度"升级为"持续提升可信度"。F15–F17 补齐可用性基础，决定陌生人能否在弱网/手机环境下正常使用。</div>
+<div class="note">F13/F18 构成"预测→实际→校准"闭环：系统此前所有结论均为单向输出，从未被真实结果验证。结果回流补上了"实际应用效果与迭代改进"评分项的唯一证据链，校准看板把回流数据接回运营视角，把数据分级从"标注可信度"升级为"持续提升可信度"。F15–F17 补齐可用性基础。F19 把提醒从"页面内定时器"升级为"服务端队列 + Service Worker 后台通知"，实现页面关闭后仍能提醒。<b>技术边界</b>：浏览器进程完全退出后纯 Web 无法保证触达（需 APNs/FCM/厂商推送，国内受限），已在文档如实说明。</div>
 </div>
 
 <h2>6. 业务流程</h2>
@@ -183,6 +184,7 @@
     <tr><td>F11</td><td>运营观测</td><td>GET /api/data/quality<br>GET /api/stats/trap-trips<br>GET /api/stats/hot-queries<br>GET /api/stats/risk-report</td><td>质量与风险指标</td></tr>
     <tr><td>F12</td><td>系统</td><td>GET /api<br>GET /api/health<br>GET /api/fallback<br>GET /api/cache/status<br>POST /api/cache/rebuild<br>POST /api/cache/corrupt</td><td>根、健康、兜底与缓存管理</td></tr>
     <tr><td>F13/F18</td><td>结果回流</td><td>POST /api/feedback<br>GET /api/feedback/mine<br>GET /api/feedback/summary（含 calibration/trend/suggestion 扩展字段）</td><td>结果提交、回查、统计与模型校准闭环</td></tr>
+    <tr><td>F19</td><td>后台提醒</td><td>GET /api/reminders/status<br>GET /api/reminders/due<br>POST /api/reminders/due/ack</td><td>调度器状态、到点队列拉取、推送确认（新增3接口）</td></tr>
   </table>
   <div class="note">接口总数以实际代码为准。评分平台关注"已测接口/接口总数"的覆盖率，因此本表每个端点都必须在配套 Excel 模板中登记。</div>
 </div>

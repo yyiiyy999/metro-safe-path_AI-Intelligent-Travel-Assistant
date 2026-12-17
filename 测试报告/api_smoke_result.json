@@ -1,12 +1,12 @@
 {
   "summary": {
-    "测试时间": "2026-12-17 17:19:34",
+    "测试时间": "2026-12-17 18:21:22",
     "测试环境": "便携版 zhishao.jar · 3000 / MySQL 3308 / MongoDB 27017",
-    "端点调用数": 63,
-    "PASS成功": 57,
+    "端点调用数": 66,
+    "PASS成功": 60,
     "CHECK连通校验": 6,
     "FAIL失败": 0,
-    "接口连通数(PASS+CHECK)": 63
+    "接口连通数(PASS+CHECK)": 66
   },
   "results": [
     {
@@ -17,7 +17,7 @@
       "HTTP状态": 200,
       "业务码": null,
       "判定": "PASS",
-      "耗时秒": 0.053,
+      "耗时秒": 0.057,
       "响应摘要": "{\"service\":\"智哨 MetroSafePath\",\"title\":\"基于机器学习的城市轨道交通末班车安全智能预警系统\",\"note\":\"以单次列车（Trip）为最小校验单元；非载客车次由机器学习识别；跨线换乘采用「目标车次锁定反推」算法\",\"health\":\"/api/health\",\"stops\":\"/api/stops\",\"lastTrain\":\"/api/last-train?from=天府广场&to=犀浦&date=2026-12-17\",\"journey\":\"/api/journey?from=",
       "备注": "服务元信息(文本)"
     },
@@ -29,8 +29,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.004,
-      "响应摘要": "{\"code\":0,\"data\":{\"ok\":true,\"service\":\"智哨 MetroSafePath API\",\"version\":\"1.0.0\",\"statusText\":\"Spring Boot 3.3.5 · MySQL 8（GTFS 三层数据模型）· MongoDB（查询日志）· 机器学习在线推理\",\"time\":\"2026-12-17T09:19:03.998300800Z\",\"uptimeSec\":201,\"calendarServices\":[\"DAILY\",\"WKD\"],\"holidayE",
+      "耗时秒": 0.027,
+      "响应摘要": "{\"code\":0,\"data\":{\"ok\":true,\"service\":\"智哨 MetroSafePath API\",\"version\":\"1.0.0\",\"statusText\":\"Spring Boot 3.3.5 · MySQL 8（GTFS 三层数据模型）· MongoDB（查询日志）· 机器学习在线推理\",\"time\":\"2026-12-17T10:20:53.173715100Z\",\"uptimeSec\":302,\"calendarServices\":[\"DAILY\",\"WKD\"],\"holidayE",
       "备注": ""
     },
     {
@@ -41,8 +41,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.015,
-      "响应摘要": "{\"code\":0,\"data\":{\"status\":\"FEASIBLE\",\"reason\":\"ALREADY_FEASIBLE\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"queriedAt\":\"17:19\",\"calendar\":null,\"calendarInfo\":null,\"assumedWalk\":8,\"assumedBuffer\":2,\"baseline\":{\"feasibleNow\":true,\"slackMinutes\":360,\"tripId\":\"L20239\",\"boardTime\":\"",
+      "耗时秒": 0.044,
+      "响应摘要": "{\"code\":0,\"data\":{\"status\":\"FEASIBLE\",\"reason\":\"ALREADY_FEASIBLE\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"queriedAt\":\"18:20\",\"calendar\":null,\"calendarInfo\":null,\"assumedWalk\":8,\"assumedBuffer\":2,\"baseline\":{\"feasibleNow\":true,\"slackMinutes\":299,\"tripId\":\"L20239\",\"boardTime\":\"",
       "备注": ""
     },
     {
@@ -53,8 +53,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.012,
-      "响应摘要": "{\"code\":0,\"data\":{\"hotCount\":11,\"hotKeys\":[\"双流机场1航站楼>春熙路\",\"天府广场>犀浦\",\"春熙路>犀浦\",\"火车北站>天府广场\",\"犀浦>省体育馆\",\"犀浦>春熙路\",\"天府广场>宽窄巷子\",\"世纪城>西博城\",\"天府广场>火车南站\",\"省体育馆>宽窄巷子\",\"犀浦>双流机场1航站楼\"],\"cacheRows\":[{\"od_key\":\"世纪城>西博城\",\"service_hash\":\"08ed4e1bbebf96086fbc307a1169eafb\",\"compute",
+      "耗时秒": 0.015,
+      "响应摘要": "{\"code\":0,\"data\":{\"hotCount\":11,\"hotKeys\":[\"天府广场>宽窄巷子\",\"世纪城>西博城\",\"天府广场>火车南站\",\"省体育馆>宽窄巷子\",\"犀浦>双流机场1航站楼\",\"双流机场1航站楼>春熙路\",\"天府广场>犀浦\",\"春熙路>犀浦\",\"火车北站>天府广场\",\"犀浦>省体育馆\",\"犀浦>春熙路\"],\"cacheRows\":[{\"od_key\":\"世纪城>西博城\",\"service_hash\":\"08ed4e1bbebf96086fbc307a1169eafb\",\"compute",
       "备注": ""
     },
     {
@@ -65,7 +65,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.145,
+      "耗时秒": 0.127,
       "响应摘要": "{\"code\":0,\"data\":{\"status\":\"OK\",\"windowDays\":30,\"topScanned\":11,\"hotCount\":9,\"threshold\":3,\"computed\":6,\"skipped\":3,\"cacheRows\":6,\"serviceHash\":\"08ed4e1bbebf96086fbc307a1169eafb\",\"hotKeys\":11},\"msg\":null}",
       "备注": ""
     },
@@ -77,7 +77,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.01,
+      "耗时秒": 0.022,
       "响应摘要": "{\"code\":0,\"data\":{\"corrupted\":\"春熙路>犀浦\"},\"msg\":null}",
       "备注": "故障注入(测后rebuild恢复)"
     },
@@ -89,7 +89,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 2.511,
+      "耗时秒": 2.477,
       "响应摘要": "{\"code\":0,\"data\":{\"status\":\"OK\",\"windowDays\":30,\"topScanned\":11,\"hotCount\":9,\"threshold\":3,\"computed\":6,\"skipped\":3,\"cacheRows\":6,\"serviceHash\":\"08ed4e1bbebf96086fbc307a1169eafb\",\"hotKeys\":11},\"msg\":null}",
       "备注": "故障注入后恢复缓存"
     },
@@ -101,7 +101,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.011,
+      "耗时秒": 0.022,
       "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"date\":null,\"time\":null,\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"2026-12-17\",\"pref\":\"auto\",\"serviceIds\":[\"DAILY\",\"WKD\"],\"note\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\"},\"line\":{\"id",
       "备注": ""
     },
@@ -113,8 +113,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.021,
-      "响应摘要": "{\"code\":0,\"data\":{\"feasibleNow\":true,\"slackMinutes\":360,\"lastTrip\":{\"tripId\":\"L20239\",\"routeId\":\"l2\",\"routeNum\":\"2号线\",\"headsign\":\"犀浦\",\"typeText\":\"全程车\",\"boardStop\":\"春熙路\",\"boardTime\":\"23:32\",\"arriveStop\":\"犀浦\",\"arriveTime\":\"00:10\",\"depMin\":1412,\"arrMin\":1450,\"rid",
+      "耗时秒": 0.031,
+      "响应摘要": "{\"code\":0,\"data\":{\"feasibleNow\":true,\"slackMinutes\":299,\"lastTrip\":{\"tripId\":\"L20239\",\"routeId\":\"l2\",\"routeNum\":\"2号线\",\"headsign\":\"犀浦\",\"typeText\":\"全程车\",\"boardStop\":\"春熙路\",\"boardTime\":\"23:32\",\"arriveStop\":\"犀浦\",\"arriveTime\":\"00:10\",\"depMin\":1412,\"arrMin\":1450,\"rid",
       "备注": ""
     },
     {
@@ -125,8 +125,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.18,
-      "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"status\":\"OK\",\"pBoard\":0.755,\"pBoardPct\":76,\"level\":\"high\",\"actionSeconds\":21780,\"actionMinutes\":363.0,\"latestBoard\":\"23:32\",\"baseBoard\":\"23:32\",\"leaveHome\":\"23:22\",\"recommendedExit\":\"A\",\"decision\":\"从 A 口进站，约 8.0 分钟到站台；",
+      "耗时秒": 0.217,
+      "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"status\":\"OK\",\"pBoard\":0.609,\"pBoardPct\":61,\"level\":\"medium\",\"actionSeconds\":18060,\"actionMinutes\":301.0,\"latestBoard\":\"23:32\",\"baseBoard\":\"23:32\",\"leaveHome\":\"23:21\",\"recommendedExit\":\"A\",\"decision\":\"从 A 口进站，约 8.2 分钟到站",
       "备注": ""
     },
     {
@@ -137,8 +137,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.024,
-      "响应摘要": "{\"code\":0,\"data\":{\"actionNo\":\"CALL-20261217-000008\",\"actionType\":\"taxi\",\"status\":\"ACCEPTED\",\"detail\":\"冒烟测试-叫车\",\"acceptedAt\":\"2026-12-17 17:19:06\",\"note\":\"已真实写入 MySQL 动作流水表；尚未对接第三方平台，当前为业务受理状态。\"},\"msg\":null}",
+      "耗时秒": 0.013,
+      "响应摘要": "{\"code\":0,\"data\":{\"actionNo\":\"CALL-20261217-000009\",\"actionType\":\"taxi\",\"status\":\"ACCEPTED\",\"detail\":\"冒烟测试-叫车\",\"acceptedAt\":\"2026-12-17 18:20:56\",\"note\":\"已真实写入 MySQL 动作流水表；尚未对接第三方平台，当前为业务受理状态。\"},\"msg\":null}",
       "备注": ""
     },
     {
@@ -149,8 +149,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.011,
-      "响应摘要": "{\"code\":0,\"data\":[{\"actionNo\":\"CALL-20261217-000008\",\"actionType\":\"taxi\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"tripId\":\"L20239\",\"pBoard\":72,\"detail\":\"冒烟测试-叫车\",\"status\":\"ACCEPTED\",\"createdAt\":\"2026-12-17 17:19:06\"},{\"actionNo\":\"CALL-20261217-000007\",\"actionType\":\"taxi\",\"from",
+      "耗时秒": 0.026,
+      "响应摘要": "{\"code\":0,\"data\":[{\"actionNo\":\"CALL-20261217-000009\",\"actionType\":\"taxi\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"tripId\":\"L20239\",\"pBoard\":72,\"detail\":\"冒烟测试-叫车\",\"status\":\"ACCEPTED\",\"createdAt\":\"2026-12-17 18:20:56\"},{\"actionNo\":\"CALL-20261217-000008\",\"actionType\":\"taxi\",\"from",
       "备注": ""
     },
     {
@@ -161,7 +161,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 6.03,
+      "耗时秒": 6.164,
       "响应摘要": "{\"code\":0,\"data\":{\"from\":\"双流机场1航站楼\",\"to\":\"春熙路\",\"transferWalk\":\"normal\",\"date\":null,\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"2026-12-17\",\"pref\":\"auto\",\"serviceIds\":[\"DAILY\",\"WKD\"],\"note\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, ",
       "备注": ""
     },
@@ -173,7 +173,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.043,
+      "耗时秒": 0.02,
       "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"date\":\"2026-12-17\",\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"2026-12-17\",\"pref\":\"auto\",\"serviceIds\":[\"DAILY\",\"WKD\"],\"note\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\"},\"atTime\":null,\"",
       "备注": ""
     },
@@ -185,7 +185,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.411,
+      "耗时秒": 0.406,
       "响应摘要": "{\"code\":0,\"data\":{\"lines\":[{\"id\":\"l1\",\"num\":\"1号线\",\"color\":\"#1E6FC4\",\"note\":\"\",\"timetableSource\":\"real\",\"start\":\"韦家碾\",\"end\":\"五根松\",\"terminals\":[\"韦家碾\",\"科学城\",\"五根松\"],\"stationCount\":35,\"stations\":[\"韦家碾\",\"升仙湖\",\"火车北站\",\"人民北路\",\"文殊院\",\"骡马市\",\"天府广场\",\"锦江宾馆\",\"华西坝\",\"省体育馆\",\"倪家桥",
       "备注": ""
     },
@@ -197,7 +197,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 1.554,
+      "耗时秒": 1.627,
       "响应摘要": "{\"code\":0,\"data\":{\"trips\":[{\"id\":\"L10119\",\"lineId\":\"l1\",\"lineNum\":\"1号线\",\"color\":\"#1E6FC4\",\"start\":\"韦家碾\",\"end\":\"华阳\",\"depTime\":\"06:02\",\"arrTime\":\"06:49\",\"type\":\"short\",\"typeText\":\"区间车（中途折返）\",\"stopCount\":23,\"dataSource\":\"DERIVED\",\"serviceProb\":0.70317,\"riskLevel\"",
       "备注": ""
     },
@@ -209,7 +209,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.072,
+      "耗时秒": 0.052,
       "响应摘要": "{\"code\":0,\"data\":{\"id\":\"L10119\",\"line\":{\"id\":\"l1\",\"num\":\"1号线\",\"color\":\"#1E6FC4\",\"note\":\"\"},\"direction\":\"科学城\",\"directionId\":0,\"directionText\":\"下行\",\"directionName\":\"科学城\",\"dir\":\"下行\",\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"202",
       "备注": "tripId=L10119"
     },
@@ -221,8 +221,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 2.147,
-      "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"date\":\"2026-12-17\",\"atTime\":\"17:19\",\"mode\":\"daily\",\"basis\":\"SCHEDULE\",\"note\":\"日常出行方案：按指定时刻（默认当前）推荐首班车与最近一班，车次来自全天时刻表并经载客判定过滤；末班车安全请用「末班」模式。\",\"firstTrain\":{\"tripId\":\"L20125\",\"type\":\"full\",\"typeText\":\"全程车\",\"end\":\"犀浦\",\"de",
+      "耗时秒": 2.176,
+      "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"date\":\"2026-12-17\",\"atTime\":\"18:21\",\"mode\":\"daily\",\"basis\":\"SCHEDULE\",\"note\":\"日常出行方案：按指定时刻（默认当前）推荐首班车与最近一班，车次来自全天时刻表并经载客判定过滤；末班车安全请用「末班」模式。\",\"firstTrain\":{\"tripId\":\"L20125\",\"type\":\"full\",\"typeText\":\"全程车\",\"end\":\"犀浦\",\"de",
       "备注": ""
     },
     {
@@ -233,7 +233,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.139,
+      "耗时秒": 0.162,
       "响应摘要": "{\"code\":0,\"data\":{\"lines\":[{\"id\":\"l1\",\"num\":\"1号线\",\"color\":\"#1E6FC4\",\"note\":\"\",\"timetableSource\":\"real\",\"stationCount\":35,\"stations\":[{\"stopId\":\"L1_M01\",\"name\":\"韦家碾\",\"seq\":1,\"branch\":false,\"isTransfer\":true,\"isTerminal\":true},{\"stopId\":\"L1_M02\",\"name\":\"升仙湖\",\"se",
       "备注": ""
     },
@@ -245,7 +245,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.256,
+      "耗时秒": 0.252,
       "响应摘要": "{\"code\":0,\"data\":{\"name\":\"省体育馆\",\"isTransfer\":true,\"lines\":[{\"lineId\":\"l1\",\"lineNum\":\"1号线\",\"color\":\"#1E6FC4\",\"seq\":10,\"isTerminal\":false,\"timetableSource\":\"real\"},{\"lineId\":\"l3\",\"lineNum\":\"3号线\",\"color\":\"#E0432F\",\"seq\":16,\"isTerminal\":false,\"timetableSource\":\"re",
       "备注": ""
     },
@@ -257,7 +257,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.023,
+      "耗时秒": 0.028,
       "响应摘要": "{\"code\":0,\"data\":{},\"msg\":null}",
       "备注": ""
     },
@@ -269,7 +269,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.005,
+      "耗时秒": 0.003,
       "响应摘要": "{\"code\":0,\"data\":{\"enabled\":false,\"lng\":null,\"lat\":null,\"basis\":null},\"msg\":null}",
       "备注": ""
     },
@@ -281,7 +281,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.004,
+      "耗时秒": 0.003,
       "响应摘要": "{\"code\":0,\"data\":{\"enabled\":false,\"list\":[]},\"msg\":null}",
       "备注": ""
     },
@@ -293,7 +293,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.032,
+      "耗时秒": 0.034,
       "响应摘要": "{\"code\":0,\"data\":{\"from\":\"春熙路\",\"to\":\"犀浦\",\"sameLine\":true,\"viaStation\":null,\"viaLine\":\"l2\",\"stations\":15,\"km\":23.3,\"fee\":6,\"basis\":\"ESTIMATED\",\"note\":\"里程按站序×平均站距 1.55km 估算，计价按成都地铁里程规则（2 元起步、按里程递增），实际以闸机扣费为准。\"},\"msg\":null}",
       "备注": ""
     },
@@ -305,8 +305,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.02,
-      "响应摘要": "{\"code\":0,\"data\":[{\"type\":\"新线开通\",\"title\":\"市域（郊）铁路成眉线，全线贯通！\",\"date\":\"2026-11-23\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文。\",\"url\":\"https://www.chengdurail.com/info/1151/141054.htm\",\"basis\":\"REAL_LIVE\",\"sourceNote\":\"来源：成都轨道集团官网实时抓取 · 更新于 2026-12-17 17:16:21 · 以官网原文为准\"},",
+      "耗时秒": 0.005,
+      "响应摘要": "{\"code\":0,\"data\":[{\"type\":\"新线开通\",\"title\":\"市域（郊）铁路成眉线，全线贯通！\",\"date\":\"2026-11-23\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文。\",\"url\":\"https://www.chengdurail.com/info/1151/141054.htm\",\"basis\":\"REAL_LIVE\",\"sourceNote\":\"来源：成都轨道集团官网实时抓取 · 更新于 2026-12-17 18:17:25 · 以官网原文为准\"},",
       "备注": ""
     },
     {
@@ -317,7 +317,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 1.327,
+      "耗时秒": 0.029,
       "响应摘要": "{\"code\":0,\"data\":{\"text\":\"\\uD83C\\uDF26 毛毛雨 8℃\",\"emoji\":\"\\uD83C\\uDF26\",\"desc\":\"毛毛雨\",\"temp\":8,\"tempMin\":4,\"tempMax\":8,\"tempRange\":\"4–8℃\",\"code\":51,\"tip\":\"有雨，出门记得带伞，站台口地面湿滑注意脚下。\",\"city\":\"成都\",\"located\":false,\"basis\":\"REAL\",\"basisNote\":\"成都实况来自wttr.in 公共气象接口（近实时），为近",
       "备注": ""
     },
@@ -330,7 +330,7 @@
       "业务码": 0,
       "判定": "PASS",
       "耗时秒": 0.003,
-      "响应摘要": "{\"code\":0,\"data\":{\"chip\":\"地铁运营中 · 末班车服务在线\",\"detail\":\"当前处于常规运营时段（06:00–23:30），距全网参考收车约 370 分钟。具体线路末班时刻请以查询结果为准。\",\"inService\":true,\"now\":\"17:19\",\"date\":\"2026-12-17\",\"open\":\"06:00\",\"close\":\"23:30\",\"basis\":\"SCHEDULE_RULE\",\"basisNote\":\"运营状态按全网参考时段（06:00–23:30）结合当前时",
+      "响应摘要": "{\"code\":0,\"data\":{\"chip\":\"地铁运营中 · 末班车服务在线\",\"detail\":\"当前处于常规运营时段（06:00–23:30），距全网参考收车约 308 分钟。具体线路末班时刻请以查询结果为准。\",\"inService\":true,\"now\":\"18:21\",\"date\":\"2026-12-17\",\"open\":\"06:00\",\"close\":\"23:30\",\"basis\":\"SCHEDULE_RULE\",\"basisNote\":\"运营状态按全网参考时段（06:00–23:30）结合当前时",
       "备注": ""
     },
     {
@@ -341,7 +341,7 @@
       "HTTP状态": 400,
       "业务码": 400,
       "判定": "CHECK",
-      "耗时秒": 0.028,
+      "耗时秒": 0.009,
       "响应摘要": "{\"code\":400,\"data\":null,\"msg\":\"该账号已注册，请直接登录\"}",
       "备注": ""
     },
@@ -354,7 +354,7 @@
       "业务码": 0,
       "判定": "PASS",
       "耗时秒": 0,
-      "响应摘要": "{\"code\":0,\"data\":{\"id\":8,\"provider\":\"phone\",\"identifier\":\"138****1111\",\"nickname\":\"冒烟测试\",\"avatar\":\"data:image/png;base64,iVBORw0KGgo=\",\"token\":\"9451302410ea402a9c6b3725c3bf8330cd5c13a417f54053a7872065ec68f082\"},\"msg\":null}",
+      "响应摘要": "{\"code\":0,\"data\":{\"id\":8,\"provider\":\"phone\",\"identifier\":\"138****1111\",\"nickname\":\"冒烟测试\",\"avatar\":\"data:image/png;base64,iVBORw0KGgo=\",\"token\":\"83407aea7fae45e8a7873c2605fe62506c4e0796f86d47d395484c43ff3b4826\"},\"msg\":null}",
       "备注": "token获取=True"
     },
     {
@@ -365,7 +365,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.012,
+      "耗时秒": 0.026,
       "响应摘要": "{\"code\":0,\"data\":{\"id\":8,\"provider\":\"phone\",\"identifier\":\"138****1111\",\"nickname\":\"冒烟测试\",\"avatar\":\"data:image/png;base64,iVBORw0KGgo=\"},\"msg\":null}",
       "备注": ""
     },
@@ -389,7 +389,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.024,
+      "耗时秒": 0.04,
       "响应摘要": "{\"code\":0,\"data\":\"data:image/png;base64,iVBORw0KGgo=\",\"msg\":null}",
       "备注": ""
     },
@@ -401,7 +401,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.008,
+      "耗时秒": 0.009,
       "响应摘要": "{\"code\":0,\"data\":[],\"msg\":null}",
       "备注": ""
     },
@@ -413,7 +413,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.011,
+      "耗时秒": 0.034,
       "响应摘要": "{\"code\":0,\"data\":{\"msg\":\"已收藏\"},\"msg\":null}",
       "备注": ""
     },
@@ -421,13 +421,13 @@
       "接口编号": "API-034",
       "模块": "个性化",
       "方法": "DELETE",
-      "路径": "/api/user/favorites/6",
+      "路径": "/api/user/favorites/7",
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.034,
+      "耗时秒": 0.015,
       "响应摘要": "{\"code\":0,\"data\":{\"msg\":\"已删除\"},\"msg\":null}",
-      "备注": "id=6"
+      "备注": "id=7"
     },
     {
       "接口编号": "API-035",
@@ -437,7 +437,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.03,
+      "耗时秒": 0.011,
       "响应摘要": "{\"code\":0,\"data\":[],\"msg\":null}",
       "备注": ""
     },
@@ -449,7 +449,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.011,
+      "耗时秒": 0.014,
       "响应摘要": "{\"code\":0,\"data\":{\"msg\":\"已添加提醒\"},\"msg\":null}",
       "备注": ""
     },
@@ -457,25 +457,25 @@
       "接口编号": "API-037",
       "模块": "个性化",
       "方法": "DELETE",
-      "路径": "/api/user/reminders/6",
+      "路径": "/api/user/reminders/9",
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
       "耗时秒": 0.012,
       "响应摘要": "{\"code\":0,\"data\":{\"msg\":\"已删除\"},\"msg\":null}",
-      "备注": "id=6"
+      "备注": "id=9"
     },
     {
       "接口编号": "API-038",
       "模块": "个性化",
       "方法": "POST",
-      "路径": "/api/user/reminders/6/fired",
+      "路径": "/api/user/reminders/9/fired",
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.029,
+      "耗时秒": 0.033,
       "响应摘要": "{\"code\":0,\"data\":{\"msg\":\"ok\"},\"msg\":null}",
-      "备注": "id=6"
+      "备注": "id=9"
     },
     {
       "接口编号": "API-039",
@@ -485,7 +485,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.052,
+      "耗时秒": 0.046,
       "响应摘要": "{\"code\":0,\"data\":{\"channels\":[{\"key\":\"1\",\"name\":\"1号线\",\"color\":\"#222A8C\",\"members\":2,\"joined\":true},{\"key\":\"2\",\"name\":\"2号线\",\"color\":\"#EB5A35\",\"members\":0,\"joined\":false},{\"key\":\"3\",\"name\":\"3号线\",\"color\":\"#D5006A\",\"members\":0,\"joined\":false},{\"key\":\"4\",\"name\":\"4号",
       "备注": ""
     },
@@ -497,7 +497,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.018,
+      "耗时秒": 0.014,
       "响应摘要": "{\"code\":0,\"data\":{\"realName\":\"冒烟测试\",\"idNoMasked\":\"510100********1234\",\"basis\":\"SIMULATED\"},\"msg\":null}",
       "备注": ""
     },
@@ -509,8 +509,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.039,
-      "响应摘要": "{\"code\":0,\"data\":{\"joined\":true,\"lineKey\":\"1\"},\"msg\":null}",
+      "耗时秒": 0.019,
+      "响应摘要": "{\"code\":0,\"data\":{\"lineKey\":\"1\",\"joined\":true},\"msg\":null}",
       "备注": ""
     },
     {
@@ -521,8 +521,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.041,
-      "响应摘要": "{\"code\":0,\"data\":{\"joined\":false,\"lineKey\":\"1\"},\"msg\":null}",
+      "耗时秒": 0.014,
+      "响应摘要": "{\"code\":0,\"data\":{\"lineKey\":\"1\",\"joined\":false},\"msg\":null}",
       "备注": ""
     },
     {
@@ -533,7 +533,7 @@
       "HTTP状态": 400,
       "业务码": 400,
       "判定": "CHECK",
-      "耗时秒": 0.026,
+      "耗时秒": 0.016,
       "响应摘要": "{\"code\":400,\"data\":null,\"msg\":\"请先加入该线路频道\"}",
       "备注": ""
     },
@@ -545,7 +545,7 @@
       "HTTP状态": 400,
       "业务码": 400,
       "判定": "CHECK",
-      "耗时秒": 0.036,
+      "耗时秒": 0.023,
       "响应摘要": "{\"code\":400,\"data\":null,\"msg\":\"请先加入该线路频道再发言\"}",
       "备注": ""
     },
@@ -557,8 +557,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.026,
-      "响应摘要": "{\"code\":0,\"data\":{\"posts\":[{\"id\":27,\"lineKey\":\"1\",\"kind\":\"help\",\"title\":\"冒烟测试失物\",\"excerpt\":\"拾到一卡通\",\"realName\":\"冒烟测试\",\"viewCount\":0,\"createdAt\":\"2026-12-17 17:02\",\"replyCount\":0,\"mediaCount\":0},{\"id\":26,\"lineKey\":\"1\",\"kind\":\"help\",\"title\":\"冒烟测试失物\",\"excerpt\":\"拾到",
+      "耗时秒": 0.041,
+      "响应摘要": "{\"code\":0,\"data\":{\"posts\":[{\"id\":29,\"lineKey\":\"1\",\"kind\":\"help\",\"title\":\"冒烟测试失物\",\"excerpt\":\"拾到一卡通\",\"realName\":\"冒烟测试\",\"viewCount\":0,\"createdAt\":\"2026-12-17 17:19\",\"replyCount\":0,\"mediaCount\":0},{\"id\":28,\"lineKey\":\"1\",\"kind\":\"help\",\"title\":\"冒烟测试失物\",\"excerpt\":\"拾到",
       "备注": ""
     },
     {
@@ -569,8 +569,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.032,
-      "响应摘要": "{\"code\":0,\"data\":{\"id\":29,\"lineKey\":\"1\",\"kind\":\"help\",\"title\":\"冒烟测试失物\",\"mediaSaved\":0},\"msg\":null}",
+      "耗时秒": 0.048,
+      "响应摘要": "{\"code\":0,\"data\":{\"id\":31,\"lineKey\":\"1\",\"kind\":\"help\",\"title\":\"冒烟测试失物\",\"mediaSaved\":0},\"msg\":null}",
       "备注": ""
     },
     {
@@ -581,9 +581,9 @@
       "HTTP状态": 400,
       "业务码": 400,
       "判定": "CHECK",
-      "耗时秒": 0.004,
+      "耗时秒": 0.005,
       "响应摘要": "{\"code\":400,\"data\":null,\"msg\":\"请先登录账号后再使用失物互助\"}",
-      "备注": "postId=29"
+      "备注": "postId=31"
     },
     {
       "接口编号": "API-048",
@@ -593,9 +593,9 @@
       "HTTP状态": 400,
       "业务码": 400,
       "判定": "CHECK",
-      "耗时秒": 0.004,
+      "耗时秒": 0.017,
       "响应摘要": "{\"code\":400,\"data\":null,\"msg\":\"请先登录账号后再使用失物互助\"}",
-      "备注": "postId=29"
+      "备注": "postId=31"
     },
     {
       "接口编号": "API-049",
@@ -605,7 +605,7 @@
       "HTTP状态": 404,
       "业务码": null,
       "判定": "CHECK",
-      "耗时秒": 0.007,
+      "耗时秒": 0.034,
       "响应摘要": "",
       "备注": "媒体白名单/404防护验证"
     },
@@ -617,7 +617,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.005,
+      "耗时秒": 0.004,
       "响应摘要": "{\"code\":0,\"data\":{\"steps\":[\"回忆并记录丢失位置：线路、车站、车厢编号或列车方向\",\"就近前往车站客服中心现场登记寻物信息\",\"通过地铁官方 App / 官方渠道提交线上寻物申请，与各站登记信息比对\",\"贵重物品（证件、大额财物）建议同步向警方报案\"],\"note\":\"流程为通用指引，受理渠道与保管期限以所在城市地铁官方公布为准。\",\"basis\":\"SIMULATED\"},\"msg\":null}",
       "备注": ""
     },
@@ -629,7 +629,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 2.211,
+      "耗时秒": 2.24,
       "响应摘要": "{\"code\":0,\"data\":{\"question\":\"我十点半从春熙路到犀浦还赶得上吗\",\"intent\":{\"kind\":\"LAST_TRAIN\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"date\":null,\"calendar\":null,\"time\":\"22:30\",\"timeNote\":\"「10:30」在末班车语境下按当晚 22:30 理解；如果你指的是白天，请带上「上午」或「下午」再问一次\",\"tripId\":null,\"confidence\":0.98,\"source\":\"rule\",\"s",
       "备注": ""
     },
@@ -641,7 +641,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.005,
+      "耗时秒": 0.019,
       "响应摘要": "{\"code\":0,\"data\":{\"question\":null,\"intent\":{\"kind\":\"UNKNOWN\",\"from\":null,\"to\":null,\"date\":null,\"calendar\":null,\"time\":null,\"timeNote\":null,\"tripId\":null,\"confidence\":0.0,\"source\":\"rule\",\"slots\":[],\"missing\":[],\"clarify\":\"请说明出发站与目的站，例如：从XX到XX还能赶上吗\"},\"engine\":\"r",
       "备注": ""
     },
@@ -653,7 +653,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.042,
+      "耗时秒": 0.053,
       "响应摘要": "{\"code\":0,\"data\":{\"model\":{\"available\":true,\"modelVersion\":\"rf-v1-2026.09\",\"algorithm\":\"RandomForestClassifier\",\"featureVersion\":\"v1\",\"nEstimators\":200,\"maxDepth\":8,\"threshold\":0.3,\"featureNames\":[\"stop_count\",\"path_coverage\",\"terminus_pos_ratio\",\"reaches_term",
       "备注": ""
     },
@@ -665,7 +665,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 5.157,
+      "耗时秒": 4.989,
       "响应摘要": "{\"code\":0,\"data\":{\"checked\":300,\"matched\":300,\"mismatchCount\":0,\"consistent\":true,\"featureNames\":[\"stop_count\",\"path_coverage\",\"terminus_pos_ratio\",\"reaches_terminus\",\"dep_min\",\"span_min\",\"avg_interval\",\"interval_std\",\"max_interval\",\"irregular_count\",\"is_overn",
       "备注": ""
     },
@@ -677,7 +677,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 2.728,
+      "耗时秒": 2.79,
       "响应摘要": "{\"code\":0,\"data\":{\"cleared\":true,\"transferStations\":81,\"features\":4701,\"predictions\":4701,\"model\":{\"loaded\":true,\"modelVersion\":\"rf-v1-2026.09\",\"trees\":200,\"path\":\"classpath:model/model.json\",\"operatingPoint\":{\"loaded\":true,\"threshold\":0.3,\"rationale\":\"漏检代价高于误",
       "备注": ""
     },
@@ -689,7 +689,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.031,
+      "耗时秒": 0.028,
       "响应摘要": "{\"code\":0,\"data\":{\"datasetVersion\":\"2026.09-v1\",\"generatedAt\":\"2026-09-23 15:01:04\",\"anomalyCount\":379,\"updatedAt\":{\"anomaly_count\":\"2026-09-23\",\"dataset_version\":\"2026-09-23\",\"generated_at\":\"2026-09-23\",\"line_count\":\"2026-09-23\",\"line_estimated_timetable\":\"20",
       "备注": ""
     },
@@ -701,7 +701,7 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 1.441,
+      "耗时秒": 1.442,
       "响应摘要": "{\"code\":0,\"data\":{\"total\":164,\"today\":164,\"serviceTrips\":4374,\"nonServiceTrips\":327,\"classifiedTrips\":4701,\"unclassifiedTrips\":0,\"lineCount\":17,\"zones\":[{\"name\":\"太平园 · 区间/支线折返终点\",\"count\":124,\"risk\":\"高\",\"r\":\"75.6%\"},{\"name\":\"倪家桥 · 区间/支线折返终点\",\"count\":2,\"risk\":\"低",
       "备注": ""
     },
@@ -713,8 +713,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.013,
-      "响应摘要": "{\"code\":0,\"data\":[{\"from\":\"春熙路\",\"to\":\"犀浦\",\"count\":84},{\"from\":\"天府广场\",\"to\":\"火车南站\",\"count\":27},{\"from\":\"世纪城\",\"to\":\"西博城\",\"count\":20},{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"count\":17},{\"from\":\"双流机场1航站楼\",\"to\":\"春熙路\",\"count\":14},{\"from\":\"火车北站\",\"to\":\"天府广场\",\"count\":7},{\"from\":\"天府",
+      "耗时秒": 0.038,
+      "响应摘要": "{\"code\":0,\"data\":[{\"from\":\"春熙路\",\"to\":\"犀浦\",\"count\":90},{\"from\":\"天府广场\",\"to\":\"火车南站\",\"count\":27},{\"from\":\"世纪城\",\"to\":\"西博城\",\"count\":20},{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"count\":17},{\"from\":\"双流机场1航站楼\",\"to\":\"春熙路\",\"count\":16},{\"from\":\"火车北站\",\"to\":\"天府广场\",\"count\":8},{\"from\":\"天府",
       "备注": ""
     },
     {
@@ -725,8 +725,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 1.582,
-      "响应摘要": "{\"code\":0,\"data\":{\"periodDays\":7,\"generatedAt\":\"2026-12-17 17:19\",\"date\":\"2026-12-17\",\"summary\":{\"totalQueries\":187,\"noLastTrain\":8,\"noLastTrainRatio\":0.0428,\"nightQueries\":0,\"nightNoLastTrain\":0,\"nightQueryRatio\":0.0,\"riskFlagged\":0},\"clusters\":{\"byLine\":[{\"k",
+      "耗时秒": 1.574,
+      "响应摘要": "{\"code\":0,\"data\":{\"periodDays\":7,\"generatedAt\":\"2026-12-17 18:21\",\"date\":\"2026-12-17\",\"summary\":{\"totalQueries\":196,\"noLastTrain\":8,\"noLastTrainRatio\":0.0408,\"nightQueries\":0,\"nightNoLastTrain\":0,\"nightQueryRatio\":0.0,\"riskFlagged\":0},\"clusters\":{\"byLine\":[{\"k",
       "备注": ""
     },
     {
@@ -737,8 +737,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.03,
-      "响应摘要": "{\"code\":0,\"data\":{\"feedbackNo\":\"FB-20261217-000005\",\"result\":\"caught\",\"submittedAt\":\"2026-12-17 17:19:34\",\"note\":\"真实结果已写入 MySQL；将用于模型校准与效果验证。\"},\"msg\":null}",
+      "耗时秒": 0.013,
+      "响应摘要": "{\"code\":0,\"data\":{\"feedbackNo\":\"FB-20261217-000008\",\"result\":\"caught\",\"submittedAt\":\"2026-12-17 18:21:22\",\"note\":\"真实结果已写入 MySQL；将用于模型校准与效果验证。\"},\"msg\":null}",
       "备注": ""
     },
     {
@@ -749,8 +749,8 @@
       "HTTP状态": 200,
       "业务码": 0,
       "判定": "PASS",
-      "耗时秒": 0.01,
-      "响应摘要": "{\"code\":0,\"data\":[{\"feedbackNo\":\"FB-20261217-000005\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"result\":\"caught\",\"reason\":\"预测准确\",\"tripId\":\"L20239\",\"pBoard\":78,\"queryDate\":\"2026-12-17\",\"createdAt\":\"2026-12-17 17:19:34\"},{\"feedbackNo\":\"FB-20261217-000004\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"r",
+      "耗时秒": 0.012,
+      "响应摘要": "{\"code\":0,\"data\":[{\"feedbackNo\":\"FB-20261217-000008\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"result\":\"caught\",\"reason\":\"预测准确\",\"tripId\":\"L20239\",\"pBoard\":78,\"queryDate\":\"2026-12-17\",\"createdAt\":\"2026-12-17 18:21:22\"},{\"feedbackNo\":\"FB-20261217-000005\",\"from\":\"春熙路\",\"to\":\"犀浦\",\"r",
       "备注": ""
     },
     {
@@ -762,8 +762,44 @@
       "业务码": 0,
       "判定": "PASS",
       "耗时秒": 0.026,
-      "响应摘要": "{\"code\":0,\"data\":{\"total\":5,\"caught\":4,\"missed\":1,\"rate\":80.0,\"reasons\":[{\"reason\":\"预测准确\",\"cnt\":3},{\"reason\":\"进站排队久\",\"cnt\":1}],\"calibration\":[{\"bucket\":\"mid(50-79)\",\"cnt\":4,\"caught\":3,\"avgPredicted\":78.0,\"actualRate\":75.0}],\"trend\":[{\"day\":\"2026-12-17\",\"cnt\":5",
+      "响应摘要": "{\"code\":0,\"data\":{\"total\":8,\"caught\":6,\"missed\":2,\"rate\":75.0,\"reasons\":[{\"reason\":\"预测准确\",\"cnt\":4},{\"reason\":\"进站排队久\",\"cnt\":1}],\"calibration\":[{\"bucket\":\"mid(50-79)\",\"cnt\":5,\"caught\":4,\"avgPredicted\":78.0,\"actualRate\":80.0}],\"trend\":[{\"day\":\"2026-12-17\",\"cnt\":8",
       "备注": ""
+    },
+    {
+      "接口编号": "API-063",
+      "模块": "后台提醒",
+      "方法": "GET",
+      "路径": "/api/reminders/status",
+      "HTTP状态": 200,
+      "业务码": 0,
+      "判定": "PASS",
+      "耗时秒": 0.022,
+      "响应摘要": "{\"code\":0,\"data\":{\"schedulerEnabled\":true,\"lastEnqueued\":0,\"note\":\"服务端每30秒扫描进入出门前10分钟窗口的提醒并入队；Service Worker 后台拉取后弹系统通知并 ack。\"},\"msg\":null}",
+      "备注": ""
+    },
+    {
+      "接口编号": "API-064",
+      "模块": "后台提醒",
+      "方法": "GET",
+      "路径": "/api/reminders/due",
+      "HTTP状态": 200,
+      "业务码": 0,
+      "判定": "PASS",
+      "耗时秒": 0.008,
+      "响应摘要": "{\"code\":0,\"data\":[],\"msg\":null}",
+      "备注": ""
+    },
+    {
+      "接口编号": "API-065",
+      "模块": "后台提醒",
+      "方法": "POST",
+      "路径": "/api/reminders/due/ack",
+      "HTTP状态": 200,
+      "业务码": 0,
+      "判定": "PASS",
+      "耗时秒": 0.032,
+      "响应摘要": "{\"code\":0,\"data\":{\"acked\":false,\"queueId\":99999999},\"msg\":null}",
+      "备注": "不存在的id，验证幂等不报错"
     }
   ]
 }
