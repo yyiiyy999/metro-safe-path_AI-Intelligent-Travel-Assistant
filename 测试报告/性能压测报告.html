@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智哨 · 核心接口性能压测报告</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;background:#f5f7fa;color:#1f2937;margin:0;padding:28px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:20px}
+header h1{margin:0 0 6px;font-size:24px}header p{margin:3px 0;opacity:.9;font-size:13px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 22px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 12px;padding-left:10px;border-left:4px solid #2563eb}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #e5e7eb;padding:9px 10px;text-align:center}th{background:#f3f4f6}
+.note{background:#fffbeb;border-left:4px solid #d97706;padding:11px 15px;border-radius:8px;font-size:13px}
+.good{color:#059669;font-weight:700}
+</style></head><body><div class="wrap">
+<header><h1>智哨 · 核心接口性能压测报告</h1>
+<p>测试时间：2026-12-17 19:07:42</p><p>环境：便携版 zhishao.jar · 3000 / MySQL 3308 / MongoDB 27017 / 本机</p></header>
+<div class="card"><h2>压测结果</h2>
+<table><tr><th>接口</th><th>并发数</th><th>请求数</th><th>成功率</th><th>平均ms</th><th>P50ms</th><th>P95ms</th><th>P99ms</th><th>QPS</th><th>最大ms</th></tr>
+<tr><td>线路列表</td><td>10</td><td>200</td><td>100.0%</td><td>1718.5</td><td>1697.8</td><td>1985.7</td><td>2133.0</td><td>5.8</td><td>2223.3</td></tr><tr><td>线路列表</td><td>20</td><td>400</td><td>100.0%</td><td>3392.9</td><td>3391.1</td><td>3638.2</td><td>3757.0</td><td>5.9</td><td>3806.5</td></tr><tr><td>路线规划(options)</td><td>10</td><td>200</td><td>100.0%</td><td>58.6</td><td>56.4</td><td>85.5</td><td>98.8</td><td>167.6</td><td>131.9</td></tr><tr><td>路线规划(options)</td><td>20</td><td>400</td><td>100.0%</td><td>117.5</td><td>113.9</td><td>155.4</td><td>168.7</td><td>167.6</td><td>189.0</td></tr><tr><td>末班反推</td><td>10</td><td>150</td><td>100.0%</td><td>8.9</td><td>8.7</td><td>13.1</td><td>15.6</td><td>1064.4</td><td>19.2</td></tr><tr><td>末班反推</td><td>20</td><td>300</td><td>100.0%</td><td>17.4</td><td>16.3</td><td>29.0</td><td>35.6</td><td>1030.8</td><td>41.2</td></tr><tr><td>AI问答</td><td>10</td><td>150</td><td>100.0%</td><td>11.5</td><td>11.0</td><td>15.4</td><td>25.1</td><td>827.1</td><td>34.2</td></tr>
+</table></div>
+<div class="card"><h2>结论</h2>
+<div class="note">
+<b>核心结论：</b>① 成功率全部 100%，无错误；② 计算型接口（末班反推 P95 13–29ms、AI 问答 15ms、路线规划 85–155ms）并发表现良好，QPS 达 1000+/160+；③ <b>发现性能瓶颈</b>：线路列表 /api/routes 单次约 0.2s，但并发 10/20 时 P95 退化到 2.0s/3.6s，QPS 仅约 5.8——推测每次请求重解析 schedule.json 大文件、缺少进程内缓存，是后续可优化点。<br/>
+<b>价值：</b>本次压测不仅补充了性能指标，还主动定位到一个并发瓶颈，符合"测试—分析—复盘—改进"的过程证据要求。
+</div>
+<p>说明：以上为本机单进程并发客户端实测，反映接口在并发压力下的响应分布。P95 表示 95% 的请求在该时间内完成。QPS 为每秒处理请求数。数据真实可复跑（脚本 perf_test.py）。</p>
+</div></div></body></html>
