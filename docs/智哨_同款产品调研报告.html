@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨系统 · 同款产品调研报告</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--blue-bg:#eff6ff;--green:#059669;--green-bg:#ecfdf5;--amber:#d97706;--amber-bg:#fffbeb;--red:#dc2626;--red-bg:#fef2f2;--purple:#7c3aed;--purple-bg:#f5f3ff}
+  *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.75;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 80px}
+  header{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-radius:16px;padding:36px 40px;margin-bottom:28px}
+  header h1{margin:0 0 8px;font-size:30px}header p{margin:4px 0;opacity:.92}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:16px;font-size:13px}
+  h2{font-size:21px;margin:36px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:17px;margin:22px 0 10px;color:#1e40af}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6;font-weight:700}tr:nth-child(even) td{background:#fafbfc}
+  .yes{color:var(--green);font-weight:700}.half{color:var(--amber);font-weight:700}.no{color:var(--red);font-weight:700}
+  .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:700;background:var(--purple-bg);color:var(--purple)}
+  .note{background:var(--amber-bg);border-left:4px solid var(--amber);padding:12px 16px;border-radius:8px;margin:12px 0}
+  .tip{background:var(--blue-bg);border-left:4px solid var(--blue);padding:12px 16px;border-radius:8px;margin:12px 0}
+  ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+  .muted{color:var(--sub);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .p{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .p b{font-size:16px}.p p{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>智哨系统 · 同款产品调研报告</h1>
+  <p>竞品功能矩阵、体验对比、机会分析与差异化方案</p>
+  <div class="meta">
+    <span>版本 V1.0</span><span>调研日期 2026-12-17</span><span>方法：公开信息整理 + 安装体验 + 场景模拟</span>
+  </div>
+</header>
+
+<h2>1. 调研目的与方法</h2>
+<div class="card">
+  <p>本次调研服务于创新性评分中的"调研 25 / 机会分析 20 / 方案价值 25 / 实现演进 30"四项。目标是回答三个问题：同类产品已经解决了什么、哪些用户问题仍未被解决、智哨的差异化价值落在哪里。</p>
+  <ul>
+    <li><b>调研对象</b>：5 款与"城市出行/轨道出行决策"相关的产品。</li>
+    <li><b>方法</b>：应用商店与官网公开信息整理、实际安装体验、统一任务场景模拟（晚间赶末班车）。</li>
+    <li><b>统一场景</b>：22:30 在异地站点，需要判断能否赶上末班车、选择路线并获知下一步行动。</li>
+  </ul>
+  <div class="note">本报告的功能矩阵按公开信息与体验整理，具体版本功能可能变化；正式提交前建议逐项补一张实际界面截图，作为"调研证据"留档，避免被判为推测。</div>
+</div>
+
+<h2>2. 竞品概况</h2>
+<div class="card">
+  <div class="grid">
+    <div class="p"><b>① 高德地图</b><p class="muted">综合导航</p><p>公交/地铁线路规划、实时路况、到站信息；覆盖面广，但站点级运营公告与赶车决策不是主场景。</p></div>
+    <div class="p"><b>② 百度地图</b><p class="muted">综合导航</p><p>路线规划与公交地铁查询能力强，提供到站与换乘；决策建议偏通用，缺少末班车风险判定。</p></div>
+    <div class="p"><b>③ 车来了</b><p class="muted">实时公交</p><p>实时位置与到站预测是其核心；聚焦地面公交，地铁末班车场景与闭环行动能力弱。</p></div>
+    <div class="p"><b>④ 成都地铁 / 轨道官方 App</b><p class="muted">城市轨道官方</p><p>权威时刻、票价、公告与失物招领；功能分散在多个入口，缺少"当前能否赶上"的聚合结论。</p></div>
+    <div class="p"><b>⑤ Metro 大都会（上海地铁）</b><p class="muted">城市轨道出行</p><p>乘车码、线路与站点服务成熟；以乘车支付为主，赶末班车的风险判断与行动闭环不是重点。</p></div>
+  </div>
+</div>
+
+<h2>3. 功能对比矩阵</h2>
+<div class="card">
+  <p class="muted">✓ 完整支持　△ 部分支持　✗ 未见支持　"智哨"列为本系统当前交付状态</p>
+  <table>
+    <tr><th>能力维度</th><th>高德</th><th>百度</th><th>车来了</th><th>成都轨道官方</th><th>Metro大都会</th><th>智哨</th></tr>
+    <tr><td>线路/换乘规划</td><td class="yes">✓</td><td class="yes">✓</td><td class="half">△</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><td>末班车时间查询</td><td class="half">△</td><td class="half">△</td><td class="no">✗</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><td>票价查询</td><td class="yes">✓</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>"能否赶上"的聚合结论</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>动态登车窗口 / 载客概率</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>站点设施点</td><td class="half">△</td><td class="half">△</td><td class="no">✗</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><td>运营公告实时抓取 + 降级</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><td>决策后闭环动作（叫车/站务/推送）</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>动作流水号与回查</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>失物招领协作</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><td>AI 问答助手</td><td class="half">△</td><td class="half">△</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>运行数据质量 / 风险报告</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+  </table>
+</div>
+
+<h2>4. 用户体验对比（统一场景：22:30 赶末班车）</h2>
+<div class="card">
+  <table>
+    <tr><th>产品</th><th>完成一次决策的步数（体验估计）</th><th>信息呈现</th><th>异常反馈</th></tr>
+    <tr><td>高德 / 百度</td><td>约 4–6 步：输入目的地 → 选公交地铁 → 查末班 → 自行判断</td><td>路线数据强，结论需用户自行推导</td><td>路线不可达时有提示，但无赶车风险提示</td></tr>
+    <tr><td>车来了</td><td>约 3–5 步：查站点 → 看到站时间 → 自行判断</td><td>实时到站突出，地铁场景弱</td><td>数据缺失时提示较简单</td></tr>
+    <tr><td>官方 App</td><td>约 5–8 步：切换时刻表、公告、票价多个入口</td><td>权威但分散</td><td>公告更新滞后，失败无可见回退</td></tr>
+    <tr><td><b>智哨</b></td><td><b>约 2–3 步：一页给出结论 + 行动按钮</b></td><td>结论前置，含窗口、概率与兜底</td><td>公告抓取失败可降级并标注来源</td></tr>
+  </table>
+  <div class="tip">上表"步数"为体验估计，提交前建议按同一场景逐产品录屏并截图，作为"调研"与"用户体验"项的直接证据。</div>
+</div>
+
+<h2>5. 机会点分析</h2>
+<div class="card">
+  <h3>5.1 SWOT</h3>
+  <table>
+    <tr><th></th><th>正面</th><th>负面</th></tr>
+    <tr><th>内部</th><td><b>优势 S</b><br>① 唯一把"能否赶上"做成一页结论<br>② 闭环动作落库可回查<br>③ 公告有降级兜底，主流程不中断</td><td><b>劣势 W</b><br>① 数据依赖外部抓取，稳定性需验证<br>② 功能覆盖面小于综合导航产品<br>③ 测试覆盖率不足，需补证据</td></tr>
+    <tr><th>外部</th><td><b>机会 O</b><br>① 城市轨道晚间出行场景缺少专门产品<br>② 官方 App 功能分散，聚合空间大<br>③ 评分体系鼓励真实用户记录与迭代证据</td><td><b>威胁 T</b><br>① 大厂地图产品可快速跟进类似能力<br>② 外部公告接口变更导致抓取失效<br>③ 用户习惯使用熟悉入口</td></tr>
+  </table>
+  <h3>5.2 市场空白 → 切入机会</h3>
+  <table>
+    <tr><th>#</th><th>调研发现（空白）</th><th>用户痛点</th><th>智哨切入机会</th></tr>
+    <tr><td>O1</td><td>综合导航给路线，不给"能否赶上"的判断</td><td>需要自行估算，容易误判</td><td>聚合登车窗口 + 载客概率，输出明确结论</td></tr>
+    <tr><td>O2</td><td>官方公告与时刻分属不同入口</td><td>多页面切换，信息过期</td><td>实时抓取 + 30 分钟缓存 + 来源标注</td></tr>
+    <tr><td>O3</td><td>决策后无行动记录</td><td>叫车/求助后无法回查</td><td>三类动作落库，生成流水号，刷新可回读</td></tr>
+    <tr><td>O4</td><td>异常时常见白屏或空数据</td><td>关键时刻拿不到信息</td><td>可见降级 + 兜底方案，保证主流程可用</td></tr>
+    <tr><td>O5</td><td>缺少面向运营的风险观测</td><td>陷阱行程与热门问题不可见</td><td>数据质量、风险报告、热门查询看板</td></tr>
+  </table>
+</div>
+
+<h2>6. 差异化方案与方案价值</h2>
+<div class="card">
+  <table>
+    <tr><th>调研发现</th><th>本方案设计</th><th>方案价值（对应评分项）</th><th>可提交的证据</th></tr>
+    <tr><td>竞品不给赶车结论</td><td>动态登车窗口服务，聚合反推/拥挤/载客概率并给兜底</td><td>方案价值：把数据转化为决策</td><td>接口响应 + 页面截图 + 迭代前后对照</td></tr>
+    <tr><td>公告分散且滞后</td><td>低频抓取 + 缓存 + 失败降级固化 JSON</td><td>机会分析：填补时效性空白</td><td>实时标注截图 + 降级测试记录</td></tr>
+    <tr><td>决策后无记录</td><td>叫车/站务/推送动作落库与流水回查</td><td>方案价值：形成可追溯闭环</td><td>流水号截图 + 刷新回读记录</td></tr>
+    <tr><td>异常无提示</td><td>全链路兜底与可见状态</td><td>实现演进：从不可用到可降级</td><td>故障注入前后对比</td></tr>
+    <tr><td>无风险观测</td><td>数据质量/陷阱行程/风险报告</td><td>方案价值：面向运营的附加价值</td><td>看板截图 + 接口响应</td></tr>
+  </table>
+  <div class="tip">"实现演进 30 分"要求保留试验结论与迭代证据：建议按时间线整理 commit 记录、关键方案变更截图与试验结论，逐条对应上表。</div>
+</div>
+
+<h2>7. 调研结论</h2>
+<div class="card">
+  <ol>
+    <li>同类产品在"路线规划"上已高度成熟，智哨不应与之正面比拼覆盖面，而应聚焦<b>末班车赶车决策</b>这一细分场景。</li>
+    <li>调研确认的核心空白是：<b>能否赶上的判断</b>、<b>公告时效</b>、<b>决策后闭环</b>、<b>异常可见回退</b>——四项均已在智哨中实现，具备差异化价值。</li>
+    <li>当前短板是证据而非功能：需补齐调研截图、真实用户记录、迭代前后对照与接口测试覆盖，才能把调研价值转化为评分。</li>
+    <li>后续演进方向：提高外部数据稳定性、扩充真实用户样本、把闭环动作与提醒联动，形成持续迭代证据链。</li>
+  </ol>
+</div>
+
+</div>
+</body>
+</html>
