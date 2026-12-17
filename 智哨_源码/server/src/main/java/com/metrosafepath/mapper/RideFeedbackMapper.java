@@ -1,0 +1,42 @@
+package com.metrosafepath.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 乘车结果回流 Mapper。
+ */
+@Mapper
+public interface RideFeedbackMapper {
+
+    int insert(@Param("feedbackNo") String feedbackNo,
+               @Param("deviceId") String deviceId,
+               @Param("from") String from,
+               @Param("to") String to,
+               @Param("result") String result,
+               @Param("reason") String reason,
+               @Param("tripId") String tripId,
+               @Param("pBoard") Integer pBoard,
+               @Param("queryDate") String queryDate);
+
+    List<Map<String, Object>> listByDevice(@Param("deviceId") String deviceId,
+                                           @Param("limit") int limit);
+
+    /** 汇总统计：总数/赶上/没赶上/赶上率 */
+    Map<String, Object> summary();
+
+    /** 原因分布 */
+    List<Map<String, Object>> reasonBreakdown(@Param("limit") int limit);
+
+    /** 按预测概率分档的赶上率（用于模型校准） */
+    List<Map<String, Object>> calibrationByBucket();
+
+    /** 最近 N 天反馈趋势 */
+    List<Map<String, Object>> dailyTrend(@Param("days") int days);
+
+    /** 当天指定前缀的最大流水序号 */
+    Integer maxSeq(@Param("prefix") String prefix, @Param("day") String day);
+}
