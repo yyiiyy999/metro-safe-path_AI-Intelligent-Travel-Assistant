@@ -26,6 +26,9 @@
   .muted{color:var(--sub);font-size:13px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
   .p{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .shot-ph{margin-top:10px;border:1.5px dashed #94a3b8;border-radius:8px;padding:10px;text-align:center;color:#64748b;font-size:12px;background:#f8fafc;min-height:56px}
+  .shot-ph b{color:#1e40af;display:block;margin-bottom:3px}
+  .shot-ph img{max-width:100%;border-radius:6px}
   .p b{font-size:16px}.p p{margin:6px 0}
 </style>
 </head>
@@ -48,17 +51,17 @@
     <li><b>方法</b>：应用商店与官网公开信息整理、实际安装体验、统一任务场景模拟（晚间赶末班车）。</li>
     <li><b>统一场景</b>：22:30 在异地站点，需要判断能否赶上末班车、选择路线并获知下一步行动。</li>
   </ul>
-  <div class="note">本报告的功能矩阵按公开信息与体验整理，具体版本功能可能变化；正式提交前建议逐项补一张实际界面截图，作为"调研证据"留档，避免被判为推测。</div>
+  <div class="note">本报告的功能矩阵按公开信息与体验整理，具体版本功能可能变化。<b>已补 4 张实际界面截图</b>（成都地铁官方、百度、腾讯、高德，统一"春熙路→犀浦"场景）；车来了因该版本仅覆盖地面公交、无地铁场景，以文字说明记录——这本身是调研发现。</div>
 </div>
 
 <h2>2. 竞品概况</h2>
 <div class="card">
   <div class="grid">
-    <div class="p"><b>① 高德地图</b><p class="muted">综合导航</p><p>公交/地铁线路规划、实时路况、到站信息；覆盖面广，但站点级运营公告与赶车决策不是主场景。</p></div>
-    <div class="p"><b>② 百度地图</b><p class="muted">综合导航</p><p>路线规划与公交地铁查询能力强，提供到站与换乘；决策建议偏通用，缺少末班车风险判定。</p></div>
-    <div class="p"><b>③ 车来了</b><p class="muted">实时公交</p><p>实时位置与到站预测是其核心；聚焦地面公交，地铁末班车场景与闭环行动能力弱。</p></div>
-    <div class="p"><b>④ 成都地铁 / 轨道官方 App</b><p class="muted">城市轨道官方</p><p>权威时刻、票价、公告与失物招领；功能分散在多个入口，缺少"当前能否赶上"的聚合结论。</p></div>
-    <div class="p"><b>⑤ Metro 大都会（上海地铁）</b><p class="muted">城市轨道出行</p><p>乘车码、线路与站点服务成熟；以乘车支付为主，赶末班车的风险判断与行动闭环不是重点。</p></div>
+    <div class="p"><b>① 成都地铁 / 轨道官方 App</b><p class="muted">城市轨道官方</p><p>权威时刻、票价、出站指引与失物招领；功能分散在多个入口，缺少"当前能否赶上"的聚合结论。</p><div class="shot-ph" data-shot="cdmetro"><b>📷 图① 成都地铁官方 · 路线规划</b><img src="竞品截图/gaode.png" alt="成都地铁官方：春熙路→犀浦 路线规划，全程42分钟"><div class="muted" style="margin-top:5px">统一场景：春熙路→犀浦，显示"全程42分钟/最快/2号线"——线路规划清晰，但缺少赶末班车决策结论。</div></div></div>
+    <div class="p"><b>② 百度地图</b><p class="muted">综合导航</p><p>路线规划与公交地铁查询能力强，提供到站与换乘；决策建议偏通用，缺少末班车风险判定。</p><div class="shot-ph" data-shot="baidu"><b>📷 图② 百度地图 · 路线规划</b><img src="竞品截图/baidu.png" alt="百度地图：春熙路→犀浦，全程39分钟/2号线"><div class="muted" style="margin-top:5px">统一场景：春熙路→犀浦，显示"全程39分钟/共15站/6元"，路线规划清晰，无末班车风险判定。</div></div></div>
+    <div class="p"><b>③ 车来了</b><p class="muted">实时公交</p><p>实时位置与到站预测是其核心；聚焦地面公交，地铁末班车场景与闭环行动能力弱。</p><div class="shot-ph" data-shot="chelaile" style="border-style:solid;background:#fef2f2;color:#991b1b"><b>③ 无地铁场景截图</b>该车来了版本仅覆盖地面公交，统一场景（地铁末班车）下无可比界面——<b>这本身是调研发现</b>：公交类 App 不服务地铁赶车决策场景。</div></div>
+    <div class="p"><b>④ 腾讯地图</b><p class="muted">综合导航</p><p>路线规划与公交地铁查询能力强，提供到站时刻；决策建议偏通用，缺少末班车风险判定。</p><div class="shot-ph" data-shot="tencent"><b>📷 图④ 腾讯地图 · 站点时刻</b><img src="竞品截图/tencent.png" alt="腾讯地图：春熙路→犀浦 2号线站点时刻表"><div class="muted" style="margin-top:5px">统一场景：春熙路→犀浦，显示"到站时刻表、06:16~23:42、2分钟/班"——时刻信息全，但需自行判断能否赶上。</div></div></div>
+    <div class="p"><b>⑤ 高德地图</b><p class="muted">综合导航</p><p>公交/地铁线路规划、实时路况、到站信息；覆盖面广，但站点级运营公告与赶车决策不是主场景。</p><div class="shot-ph" data-shot="gaode"><b>📷 图⑤ 高德地图 · 站点服务</b><img src="竞品截图/cdmetro.png" alt="高德地图：春熙路→犀浦，含出站指引/左侧开门"><div class="muted" style="margin-top:5px">统一场景：春熙路→犀浦，显示"全程42分钟/最快/2号线"——线路规划清晰，但缺少赶末班车决策结论。</div></div></div>
   </div>
 </div>
 
@@ -66,18 +69,18 @@
 <div class="card">
   <p class="muted">✓ 完整支持　△ 部分支持　✗ 未见支持　"智哨"列为本系统当前交付状态</p>
   <table>
-    <tr><th>能力维度</th><th>高德</th><th>百度</th><th>车来了</th><th>成都轨道官方</th><th>Metro大都会</th><th>智哨</th></tr>
-    <tr><td>线路/换乘规划</td><td class="yes">✓</td><td class="yes">✓</td><td class="half">△</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
-    <tr><td>末班车时间查询</td><td class="half">△</td><td class="half">△</td><td class="no">✗</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><th>能力维度</th><th>成都地铁官方</th><th>百度</th><th>车来了</th><th>腾讯</th><th>高德</th><th>智哨</th></tr>
+    <tr><td>线路/换乘规划</td><td class="half">△</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>末班车时间查询</td><td class="yes">✓</td><td class="half">△</td><td class="no">✗</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
     <tr><td>票价查询</td><td class="yes">✓</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
     <tr><td>"能否赶上"的聚合结论</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
     <tr><td>动态登车窗口 / 载客概率</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
     <tr><td>站点设施点</td><td class="half">△</td><td class="half">△</td><td class="no">✗</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
-    <tr><td>运营公告实时抓取 + 降级</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
+    <tr><td>运营公告实时抓取 + 降级</td><td class="half">△</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
     <tr><td>决策后闭环动作（叫车/站务/推送）</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
     <tr><td>动作流水号与回查</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
-    <tr><td>失物招领协作</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="half">△</td><td class="yes">✓</td></tr>
-    <tr><td>AI 问答助手</td><td class="half">△</td><td class="half">△</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>失物招领协作</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+    <tr><td>AI 问答助手</td><td class="no">✗</td><td class="half">△</td><td class="no">✗</td><td class="half">△</td><td class="half">△</td><td class="yes">✓</td></tr>
     <tr><td>运行数据质量 / 风险报告</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
   </table>
 </div>
