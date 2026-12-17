@@ -622,7 +622,7 @@ footer a{cursor:pointer;font-weight:600}
     <div class="form-card">
       <div class="search-row">
         <div class="field station-pick" id="pick-from"><label>出发站</label><input id="from" placeholder="如：天府广场" autocomplete="off" /><div class="pick-list"></div></div>
-        <div class="swap" id="swap" title="交换起终点">⇄</div>
+        <div class="swap" id="swap" role="button" tabindex="0" aria-label="交换起终点" title="交换起终点">⇄</div>
         <div class="field station-pick" id="pick-to"><label>目的站</label><input id="to" placeholder="如：犀浦 / 宽窄巷子" autocomplete="off" /><div class="pick-list"></div></div>
         <button class="btn" id="searchBtn">规划路线</button>
       </div>
@@ -648,10 +648,10 @@ footer a{cursor:pointer;font-weight:600}
             <input id="planAtTime" type="text" inputmode="numeric" maxlength="5" placeholder="如 22:30" /></div>
         </div>
       </div>
-      <div class="adv-toggle"><a id="advToggle">更多选项（日期 / 运行图 / 步行速度）</a></div>
+      <div class="adv-toggle"><a id="advToggle" role="button" tabindex="0" aria-expanded="false">更多选项（日期 / 运行图 / 步行速度）</a></div>
       <datalist id="stationList"></datalist>
     </div>
-    <div id="planResult" style="margin-top:16px"></div>
+    <div id="planResult" role="region" aria-live="polite" aria-label="路线规划结果" style="margin-top:16px"></div>
   </div>
 </section>
 
@@ -696,7 +696,7 @@ footer a{cursor:pointer;font-weight:600}
         </div>
       </div>
     </div>
-    <div id="lastResult"></div>
+    <div id="lastResult" role="region" aria-live="polite" aria-label="最晚出门反推结果"></div>
     <div id="bwResult"></div>
   </div>
 </section>
@@ -735,6 +735,10 @@ footer a{cursor:pointer;font-weight:600}
     <div class="me-card">
       <h3>消息通知</h3>
       <div id="msgList"></div>
+    </div>
+    <div class="me-card">
+      <h3>预测效果与校准</h3>
+      <div id="fbBoard" class="note">正在加载反馈看板…</div>
     </div>
     <div class="me-card">
       <h3>出行偏好</h3>
@@ -820,7 +824,7 @@ footer a{cursor:pointer;font-weight:600}
   <a data-view="around"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.8"/></svg></b><span>周边</span></a>
   <a data-view="me"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-1.5A6.5 6.5 0 0111.5 13h1A6.5 6.5 0 0119 19.5V21"/></svg></b><span>我的</span></a>
 </nav>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -832,8 +836,66 @@ footer a{cursor:pointer;font-weight:600}
   const pct = (v,d=1) => (v==null||isNaN(v)) ? '—' : (Number(v)*100).toFixed(d)+'%';
   let stationLines = {}, lineById = {}, stationsLoaded = false;
   let ALL_STATIONS = [];
+  /* 站名容错：去掉常见后缀/别名，把"春熙路地铁站""春熙路站"映射到标准站名"春熙路" */
+  const STATION_ALIAS = {
+    '春熙路地铁站':'春熙路','天府广场地铁站':'天府广场','火车北站地铁站':'火车北站',
+    '犀浦地铁站':'犀浦','双流机场':'双流机场1航站楼','机场':'双流机场1航站楼',
+    '省体育馆':'省体育馆','骡马市':'骡马市'
+  };
+  function canonicalStation(raw){
+    let s=String(raw||'').replace(/[\u3000\s]/g,'').trim();
+    if(!s) return String(raw||'').trim();
+    if(STATION_ALIAS[s]) return STATION_ALIAS[s];
+    if(ALL_STATIONS.indexOf(s)>=0) return s;
+    // 去后缀再精确匹配
+    const stripped=s.replace(/(地铁站|轻轨站|站|地铁)$/,'');
+    if(stripped && stripped!==s){
+      if(STATION_ALIAS[stripped]) return STATION_ALIAS[stripped];
+      if(ALL_STATIONS.indexOf(stripped)>=0) return stripped;
+    }
+    // 别名或去后缀后作为子串唯一命中
+    const key=STATION_ALIAS[s]||STATION_ALIAS[stripped]||stripped||s;
+    const hits=ALL_STATIONS.filter(n=>n.indexOf(key)>=0 || key.indexOf(n)>=0);
+    if(hits.length===1) return hits[0];
+    return String(raw||'').trim(); // 无法确定则原样交后端判定
+  }
+  /* ===== 弱网/离线兜底：缓存站点表与最近查询结果，断网显示可用信息而非白屏 ===== */
+  const OFFLINE = {
+    keyStations:'zhishao.offline.stations',
+    keyQuery:'zhishao.offline.lastQuery',
+    saveStations(){ try{ localStorage.setItem(this.keyStations, JSON.stringify(ALL_STATIONS)); }catch(e){} },
+    loadStations(){ try{ return JSON.parse(localStorage.getItem(this.keyStations)||'[]'); }catch(e){ return []; } },
+    saveQuery(p, html){
+      try{ localStorage.setItem(this.keyQuery, JSON.stringify({p, html, at:Date.now()})); }catch(e){}
+    },
+    loadQuery(){ try{ return JSON.parse(localStorage.getItem(this.keyQuery)||'null'); }catch(e){ return null; } },
+    online(){ return navigator.onLine !== false; },
+    banner(){
+      let b=$('#offlineBanner');
+      if(!b){
+        b=document.createElement('div'); b.id='offlineBanner';
+        b.style.cssText='display:none;position:sticky;top:0;z-index:90;background:#fff7ed;color:#9a3412;border-bottom:1px solid #fed7aa;padding:8px 16px;font-size:13px;text-align:center';
+        document.body.insertBefore(b, document.body.firstChild);
+      }
+      return b;
+    },
+    show(){
+      const b=this.banner();
+      b.textContent = this.online() ? '' : '当前离线：显示的是上次缓存的结果，联网后可刷新';
+      b.style.display = this.online() ? 'none' : 'block';
+    }
+  };
+  function initOffline(){
+    OFFLINE.show();
+    window.addEventListener('online', ()=>OFFLINE.show());
+    window.addEventListener('offline', ()=>OFFLINE.show());
+    // 有缓存站点表但接口还没回来时先用缓存填充下拉
+    const cached=OFFLINE.loadStations();
+    if(cached.length && !ALL_STATIONS.length){ ALL_STATIONS=cached.slice(); }
+  }
   function setupStationPicker(names){
     ALL_STATIONS = names.slice();
+    OFFLINE.saveStations();
     [['pick-from','from'],['pick-to','to'],['pick-around','aroundStation']].forEach(([wrapId,inputId])=>{
       const wrap=document.getElementById(wrapId), input=document.getElementById(inputId), list=wrap.querySelector('.pick-list');
       if(!wrap||!input||!list) return;
@@ -1581,16 +1643,18 @@ footer a{cursor:pointer;font-weight:600}
       const hot = await get('/api/stats/hot-queries?limit=8', 8000);
       if(hot && hot.length){
         $('#hotSect').style.display='';
-        $('#hotChips').innerHTML = hot.map(h=>`<span class="chip" data-from="${esc(h.from)}" data-to="${esc(h.to)}">${esc(h.from)} → ${esc(h.to)} <span class="note">(${num(h.count)})</span></span>`).join('');
+        $('#hotChips').innerHTML = hot.map(h=>`<span class="chip" role="button" tabindex="0" data-from="${esc(h.from)}" data-to="${esc(h.to)}">${esc(h.from)} → ${esc(h.to)} <span class="note">(${num(h.count)})</span></span>`).join('');
         bindODChips('#hotChips');
       }
     }catch(e){ /* 静默 */ }
   }
   function bindODChips(sel){
-    $$(sel+' .chip').forEach(c=>c.addEventListener('click', ()=>{
-      $('#from').value=c.dataset.from; $('#to').value=c.dataset.to;
-      showView('plan'); setTimeout(search, 350);
-    }));
+    $$(sel+' .chip').forEach(c=>{
+      const act=()=>{ $('#from').value=c.dataset.from; $('#to').value=c.dataset.to;
+        showView('plan'); setTimeout(search, 350); };
+      c.addEventListener('click', act);
+      c.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+    });
   }
   function pushRecent(from,to){
     try{
@@ -1605,7 +1669,7 @@ footer a{cursor:pointer;font-weight:600}
     let arr=[]; try{ arr=JSON.parse(localStorage.getItem('zhishao.recents')||'[]'); }catch(e){}
     if(arr.length){
       $('#recentSect').style.display='';
-      $('#recentChips').innerHTML = arr.map(x=>`<span class="chip" data-from="${esc(x.from)}" data-to="${esc(x.to)}">${esc(x.from)} → ${esc(x.to)}</span>`).join('');
+      $('#recentChips').innerHTML = arr.map(x=>`<span class="chip" role="button" tabindex="0" data-from="${esc(x.from)}" data-to="${esc(x.to)}">${esc(x.from)} → ${esc(x.to)}</span>`).join('');
       bindODChips('#recentChips');
     }
   }
@@ -2128,6 +2192,23 @@ footer a{cursor:pointer;font-weight:600}
       ['','AI 问答已上线「追问」能力，试试「那十点半呢？」','功能上新'],
     ].map(([ic,t,d])=>`<div class="fav-row"><span>${ic} ${esc(t)}</span><span class="note">${esc(d)}</span></div>`).join('');
     refreshUserData();  // 异步用云端数据覆盖
+    loadFbBoard();
+  }
+  /* 预测效果看板：把回流的真实结果接回运营视角，形成预测→实际→校准闭环 */
+  async function loadFbBoard(){
+    const box=$('#fbBoard'); if(!box) return;
+    try{
+      const d=await get('/api/feedback/summary', 15000);
+      if(!d || !d.total){ box.textContent='还没有真实反馈。查完车后在结果页点「赶上了／没赶上」，这里会显示效果与校准建议。'; return; }
+      const rate=d.rate==null?'—':d.rate+'%';
+      const buckets=(d.calibration||[]).map(b=>`<div class="fav-row"><span>${esc(b.bucket)} · ${esc(b.cnt)} 条</span><span class="note">预测 ${esc(b.avgPredicted)}% / 实际 ${esc(b.actualRate)}%</span></div>`).join('');
+      box.innerHTML=`<div class="fav-row"><span>累计真实反馈</span><b>${num(d.total)} 条 · 赶上率 ${esc(rate)}</b></div>`
+        + (buckets?'<div style="margin-top:8px">'+buckets+'</div>':'')
+        + `<div class="note" style="margin-top:10px"><b>校准建议：</b>${esc(d.suggestion||'—')}</div>`
+        + `<div class="note" style="margin-top:6px">${esc(d.basisNote||'')}</div>`;
+    }catch(e){
+      box.textContent='反馈看板暂不可用：'+(e.message||'请稍后重试');
+    }
   }
   async function refreshUserData(){
     const dev = deviceId();
@@ -2161,7 +2242,43 @@ footer a{cursor:pointer;font-weight:600}
     let favs = localFavs().filter(x=>!((x.from||x.from_station)===f.from && (x.to||x.to_station)===f.to) && x.id!==f.id);
     saveLocalFavs(favs); renderFavList(favs);
   }
+  /* 主动提醒：优先用浏览器系统通知 + 提示音；不支持/被拒时降级为 alert */
+  function ensureNotifyPermission(){
+    try{
+      if(typeof Notification==='function' && Notification.permission==='default'){
+        Notification.requestPermission().catch(()=>{});
+      }
+    }catch(e){}
+  }
+  function fireReminder(title, message){
+    let shown=false;
+    try{
+      if(typeof Notification==='function' && Notification.permission==='granted'){
+        const n=new Notification(title,{body:message,tag:'zhishao-remind',requireInteraction:false});
+        n.onclick=()=>{ try{ window.focus(); }catch(e){} };
+        shown=true;
+      }
+    }catch(e){}
+    // 提示音（Web Audio，短促两声；浏览器需用户交互后才允许，失败静默）
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){
+        const ac=new AC();
+        [0,0.28].forEach(delay=>{
+          const o=ac.createOscillator(), g=ac.createGain();
+          o.type='sine'; o.frequency.value=880;
+          g.gain.setValueAtTime(0.0001, ac.currentTime+delay);
+          g.gain.exponentialRampToValueAtTime(0.18, ac.currentTime+delay+0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+delay+0.22);
+          o.connect(g); g.connect(ac.destination);
+          o.start(ac.currentTime+delay); o.stop(ac.currentTime+delay+0.24);
+        });
+      }
+    }catch(e){}
+    if(!shown) alert(title+'：'+message);
+  }
   async function addReminder(time,from,to,afterAuth){
+    ensureNotifyPermission();
     // 与收藏一致：未登录先弹注册/登录框，成功后自动补做
     if(!afterAuth && !isLogged()){
       $('#authMask').dataset.pendingAction = JSON.stringify({type:'reminder',time,from,to});
@@ -2207,7 +2324,7 @@ footer a{cursor:pointer;font-weight:600}
         const winStart = t-10;
         const inWindow = winStart <= 0 ? (cur >= 0 && cur < t) : (cur >= winStart && cur < t);
         if(inWindow){
-          alert(`出门提醒：${r.from} → ${r.to}，最晚 ${time} 出门，还有 10 分钟！`);
+          fireReminder('出门提醒', `${r.from} → ${r.to}，最晚 ${time} 出门，还有 10 分钟！`);
           r.firedDate = today; dirty = true;
           if(r.id){ const dev = deviceId(); post(`/api/user/reminders/${r.id}/fired?deviceId=${encodeURIComponent(dev)}`).catch(()=>{}); }
         }
@@ -2246,8 +2363,12 @@ footer a{cursor:pointer;font-weight:600}
     return la.filter(x=>lb.includes(x));
   }
   function collectParams(){
-    const from = $('#from').value.trim(), to = $('#to').value.trim();
+    let from = $('#from').value.trim(), to = $('#to').value.trim();
     if(!from || !to){ toast('请填写出发站和目的站'); return null; }
+    // 站名容错：别名/简称/后缀归一化，写回输入框让用户看到实际查询的站名
+    const cf=canonicalStation(from), ct=canonicalStation(to);
+    if(cf!==from){ $('#from').value=cf; from=cf; }
+    if(ct!==to){ $('#to').value=ct; to=ct; }
     if(from===to){ toast('出发站与目的站不能相同'); return null; }
     if(stationsLoaded && (!stationLines[from] || !stationLines[to])){ toast('站名不在当前线网数据中，请从下拉提示中选择'); return null; }
     try{ localStorage.setItem('zhishao.recentOD', JSON.stringify({from,to})); }catch(e){}
@@ -2294,9 +2415,19 @@ footer a{cursor:pointer;font-weight:600}
         if(p.date) u.searchParams.set('date', p.date); else u.searchParams.delete('date');
         history.replaceState(null,'',u.pathname+u.search);
       }catch(_e){}
+      // 缓存本次查询结果（离线兜底）
+      const host=$('#planResult'); if(host) OFFLINE.saveQuery(p, host.innerHTML);
       $('#planResult').scrollIntoView({behavior:'smooth', block:'start'});
     }catch(e){
-      toast(e.message || '查询失败');
+      // 离线兜底：网络失败时展示上次缓存的结果
+      const cached=OFFLINE.loadQuery();
+      if(!OFFLINE.online() && cached){
+        const host=$('#planResult');
+        if(host) host.innerHTML='<div class="alert warn"><div>当前无网络，显示上次查询结果（'+new Date(cached.at).toLocaleString('zh-CN')+'）</div></div>'+cached.html;
+        toast('已显示上次缓存结果');
+      }else{
+        toast(e.message || '查询失败');
+      }
     }finally{
       btn.disabled = false; btn.textContent = PLAN_MODE==='daily' ? '查日常路线' : '规划末班路线';
     }
@@ -2361,6 +2492,54 @@ footer a{cursor:pointer;font-weight:600}
       <button class="btn ghost sm" id="favBtn">收藏此路线</button>
       <button class="btn ghost sm" id="toLastBtn">反推最晚出门</button>
       <button class="btn ghost sm" id="shareBtn">复制分享链接</button></div>`;
+  }
+  /* ===== 乘车结果回流：把"赶上了/没赶上"的真实结果回传，用于效果验证与模型校准 ===== */
+  let FB_CTX = null;   // 当前可反馈的查询上下文 {from,to,result?,tripId?,pBoard?,queryDate?}
+  function feedbackBar(ctx){
+    if(!ctx || !ctx.from || !ctx.to) return '';
+    return `<div class="card pad" id="fbBar" style="margin-top:14px;border-left:3px solid var(--brand)">
+      <div class="sect-h" style="margin-bottom:6px"><h3>这次结论准吗？</h3><span>真实结果会让预测更准</span></div>
+      <div class="note" style="margin-bottom:10px">实际坐完这趟车后告诉我结果，用于校准"登车概率"与效果验证。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn ghost sm" id="fbCaught">赶上了</button>
+        <button class="btn ghost sm" id="fbMissed">没赶上</button>
+        <select id="fbReason" class="sel" style="max-width:210px" aria-label="原因（可选）">
+          <option value="">原因（可选）</option>
+          <option value="列车晚点">列车晚点</option>
+          <option value="进站排队久">进站排队久</option>
+          <option value="走错站台">走错站台</option>
+          <option value="换乘没接上">换乘没接上</option>
+          <option value="预测偏保守">预测偏保守</option>
+          <option value="其他">其他</option>
+        </select>
+        <span id="fbState" class="note"></span>
+      </div></div>`;
+  }
+  function attachFeedbackBar(containerSel, ctx){
+    const host=$(containerSel); if(!host) return;
+    const old=$('#fbBar'); if(old) old.remove();
+    FB_CTX = Object.assign({}, ctx||{});
+    host.insertAdjacentHTML('beforeend', feedbackBar(FB_CTX));
+    const reason=$('#fbReason'); if(reason) reason.value='';
+    const send=async result=>{
+      const btn=$(result==='caught'?'#fbCaught':'#fbMissed'); if(!btn) return;
+      btn.disabled=true;
+      try{
+        await postJson('/api/feedback', Object.assign({
+          deviceId: deviceId(), from:FB_CTX.from, to:FB_CTX.to, result,
+          reason: reason?reason.value:''
+        }, FB_CTX.tripId?{tripId:FB_CTX.tripId}:{}, FB_CTX.pBoard!=null?{pBoard:FB_CTX.pBoard}:{},
+           FB_CTX.queryDate?{queryDate:FB_CTX.queryDate}:{}), 15000);
+        const st=$('#fbState'); if(st) st.textContent='✓ 已收到，谢谢！';
+        toast('已记录真实结果，用于校准预测');
+        ['#fbCaught','#fbMissed'].forEach(s=>{const b=$(s); if(b) b.disabled=false;});
+      }catch(e){
+        btn.disabled=false;
+        const st=$('#fbState'); if(st) st.textContent='提交失败：'+(e.message||'请重试');
+      }
+    };
+    const c=$('#fbCaught'); if(c) c.addEventListener('click', ()=>send('caught'));
+    const m=$('#fbMissed'); if(m) m.addEventListener('click', ()=>send('missed'));
   }
   function bindPlanExtras(){
     const f=$('#favBtn'); if(f) f.addEventListener('click', ()=>addFavorite(currentPlan.from,currentPlan.to));
@@ -2487,6 +2666,15 @@ footer a{cursor:pointer;font-weight:600}
       (hasResult ? favBar() : '') + fb + confFooter(detail);
     bindPlanExtras();
     bindOptionRows();
+    if(hasResult){
+      const lt=(detail.last)||(detail.best&&detail.best.trip)||{};
+      attachFeedbackBar('#planResult', {
+        from:p.from, to:p.to,
+        tripId: lt.tripId || detail.tripId || null,
+        pBoard: lt.pBoard != null ? lt.pBoard : null,
+        queryDate: (res.calendarInfo && res.calendarInfo.date) || p.date || null
+      });
+    }
     hydrateFare('#planResult', p.from, p.to);
     if(hasResult){
       const selOpt=(res.options||[]).find(o=>o.id===CUR.sel)||{};
@@ -2676,6 +2864,14 @@ footer a{cursor:pointer;font-weight:600}
       startLeaveTimer(d && d.times && d.times.latestLeaveHome, d && d.calendarInfo && d.calendarInfo.date);
       bindPlanExtras();
       bindLastExtras();
+      if(d && d.lastTrip){
+        attachFeedbackBar('#lastResult', {
+          from: from, to: to,
+          tripId: d.lastTrip.tripId || null,
+          pBoard: (d.times && d.times.pBoard) != null ? d.times.pBoard : null,
+          queryDate: (d.calendarInfo && d.calendarInfo.date) || $('#date').value || null
+        });
+      }
       $('#lastResult').scrollIntoView({behavior:'smooth', block:'start'});
     }catch(e){
       toast(e.message||'反推失败');
@@ -3668,6 +3864,7 @@ footer a{cursor:pointer;font-weight:600}
   /* ================= 启动 ================= */
   async function boot(){
     initTheme();
+    initOffline();   // 弱网兜底：横幅+离线监听+缓存站点表
     applyPref(PREF, false);
     applyPlanMode(PLAN_MODE, false);
     loadCurrentUser();   // 恢复登录态（异步）
@@ -3722,17 +3919,22 @@ footer a{cursor:pointer;font-weight:600}
   ['from','to'].forEach(id=>onEnter($('#'+id), search));
   $('#from').addEventListener('change', updateLastOD);
   $('#to').addEventListener('change', updateLastOD);
-  $('#swap').addEventListener('click', ()=>{ const a=$('#from').value,b=$('#to').value; $('#from').value=b; $('#to').value=a; updateLastOD(); });
+  const swapAct=()=>{ const a=$('#from').value,b=$('#to').value; $('#from').value=b; $('#to').value=a; updateLastOD(); };
+  $('#swap').addEventListener('click', swapAct);
+  $('#swap').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); swapAct(); } });
   $('#latestBtn').addEventListener('click', latest);
   $('#bwBtn').addEventListener('click', boardWindow);
   $$('#prefRow .pref').forEach(p=>p.addEventListener('click', ()=>applyPref(p.dataset.p, true)));
-  $('#advToggle').addEventListener('click', ()=>{
+  const advAct=()=>{
     const row=$('#advRow'), link=$('#advToggle');
     const willShow=row.classList.contains('hidden');
     row.classList.toggle('hidden',!willShow);
     link.textContent=willShow?'收起更多选项（日期 / 运行图 / 步行速度）':'更多选项（日期 / 运行图 / 步行速度）';
+    link.setAttribute('aria-expanded', willShow?'true':'false');
     localStorage.setItem('zhishao.adv', willShow?'1':'0');
-  });
+  };
+  $('#advToggle').addEventListener('click', advAct);
+  $('#advToggle').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); advAct(); } });
   if(localStorage.getItem('zhishao.adv')==='1'){ $('#advRow').classList.remove('hidden'); $('#advToggle').textContent='收起更多选项（日期 / 运行图 / 步行速度）'; }
   $('#fab').addEventListener('click', ()=>openChat($('#chat').classList.contains('hidden')));
   $('#chatClose').addEventListener('click', ()=>openChat(false));
