@@ -942,6 +942,38 @@ footer a{cursor:pointer;font-weight:600}
   }
   const post = (url, t=10000)=>send('POST', url, t);
   const del  = (url, t=10000)=>send('DELETE', url, t);
+  /* F1 修复：本地时区的 YYYY-MM-DD（不用 toISOString，避免跨日归属错误） */
+  function localDateStr(d=new Date()){
+    const p=n=>String(n).padStart(2,'0');
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+  /* F3 修复：Enter 触发前先判断输入法组合态，避免中文选词把半截拼音发出去 */
+  function onEnter(el, fn){
+    if(!el) return;
+    el.addEventListener('keydown', e=>{
+      if(e.key!=='Enter') return;
+      if(e.isComposing || e.keyCode===229) return; // 候选词尚未上屏
+      e.preventDefault(); fn(e);
+    });
+  }
+  /* F12 修复：AI 对话改 POST，问题文本不进 URL/日志；后端字段名为 question */
+  async function chatPost(p, t=45000){
+    const body={};
+    body.question = p.q != null ? p.q : p.question;
+    ['from','to','date','calendar','sid'].forEach(k=>{ if(p[k]!=null) body[k]=p[k]; });
+    return await postJson('/api/ai/chat', body, t);
+  }
+  async function postJson(url, body, t=10000){
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(), t);
+    try{
+      const r=await fetch(url,{method:'POST',signal:ctl.signal,
+        headers:Object.assign({'Content-Type':'application/json'}, authHeaders()),
+        body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok || (j.code!=null && j.code!==0)) throw new Error(j.msg||('请求失败 HTTP '+r.status));
+      return j.data!==undefined ? j.data : j;
+    }finally{ clearTimeout(to); }
+  }
   /* 设备 ID：持久化在 localStorage，作为云端个人数据的分区键（无需登录） */
   function deviceId(){
     let id = null;
@@ -1204,9 +1236,7 @@ footer a{cursor:pointer;font-weight:600}
       PENDING_AVATAR=dataUrl; showAvatarPreview(dataUrl);
     });
   });
-  ['authId','authPwd','authNick'].forEach(id=>$('#'+id).addEventListener('keydown', e=>{
-    if(e.key==='Enter') submitAuth();
-  }));
+  ['authId','authPwd','authNick'].forEach(id=>onEnter($('#'+id), submitAuth));
   $('#aboutMore').addEventListener('click', ()=>openModal('技术架构与数据说明', `
     <div class="note" style="font-size:13px">
       <b style="color:var(--ink)">真实能力（后端接口驱动）</b><br/>
@@ -1538,7 +1568,7 @@ footer a{cursor:pointer;font-weight:600}
       finally{ btn.disabled=false; }
     };
     $('#rpSend').addEventListener('click',send);
-    $('#rpContent').addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+    onEnter($('#rpContent'), send);
   }
 
   function renderTips(){
@@ -1910,7 +1940,7 @@ footer a{cursor:pointer;font-weight:600}
     if(stationsLoaded && !stationLines[st]) return toast('站名不在当前线网数据中，请从提示中选择');
     renderAround(st);
   });
-  $('#aroundStation').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#aroundBtn').click(); });
+  onEnter($('#aroundStation'), ()=>$('#aroundBtn').click());
 
   /* 点击服务名称 → 高德地图上打点（复用项目已配置的 Key 与站点坐标） */
   const SVC_STYLE = [
@@ -2106,7 +2136,7 @@ footer a{cursor:pointer;font-weight:600}
       saveLocalFavs(norm); renderFavList(norm);
     }catch(e){}
     try{ const list = await get('/api/user/reminders?deviceId='+encodeURIComponent(dev), 8000);
-      const norm = (list||[]).map(x=>({id:x.id, from:x.from, to:x.to, time:x.leaveTime, firedDate:x.firedDate, _fired: x.firedDate===new Date().toISOString().slice(0,10)}));
+      const norm = (list||[]).map(x=>({id:x.id, from:x.from, to:x.to, time:x.leaveTime, firedDate:x.firedDate, _fired: x.firedDate===localDateStr()}));
       saveLocalRems(norm); renderRemList(norm);
     }catch(e){}
   }
@@ -2257,6 +2287,13 @@ footer a{cursor:pointer;font-weight:600}
         const res = await get('/api/plan/options?'+new URLSearchParams(q), 90000);
         renderPlan(res, p);
       }
+      // F13 修复：查询成功后把 OD/日期写回地址栏，结果可分享、刷新可复现
+      try{
+        const u=new URL(location.href);
+        u.searchParams.set('from', p.from); u.searchParams.set('to', p.to);
+        if(p.date) u.searchParams.set('date', p.date); else u.searchParams.delete('date');
+        history.replaceState(null,'',u.pathname+u.search);
+      }catch(_e){}
       $('#planResult').scrollIntoView({behavior:'smooth', block:'start'});
     }catch(e){
       toast(e.message || '查询失败');
@@ -2636,7 +2673,7 @@ footer a{cursor:pointer;font-weight:600}
       const d = await get('/api/latest-departure?'+new URLSearchParams(p), 90000);
       $('#lastResult').innerHTML = renderLatest(d, from, to);
       hydrateFare('#lastResult', from, to);
-      startLeaveTimer(d && d.times && d.times.latestLeaveHome);
+      startLeaveTimer(d && d.times && d.times.latestLeaveHome, d && d.calendarInfo && d.calendarInfo.date);
       bindPlanExtras();
       bindLastExtras();
       $('#lastResult').scrollIntoView({behavior:'smooth', block:'start'});
@@ -2646,22 +2683,38 @@ footer a{cursor:pointer;font-weight:600}
   }
 
   let leaveTimerH=null;
-  function startLeaveTimer(timeStr){
+  // F2 修复：倒计时必须认乘车日期；非当天不演倒计时，跨日由 Date 相减处理
+  function startLeaveTimer(timeStr, dateStr){
     if(leaveTimerH){ clearInterval(leaveTimerH); leaveTimerH=null; }
     const el=$('#leaveTimer'); if(!el||!timeStr||!/^\d{1,2}:\d{2}$/.test(timeStr)) return;
-    const target = parseInt(timeStr.split(':')[0],10)*60 + parseInt(timeStr.split(':')[1],10);
-    const tick = ()=>{
-      const now=new Date(); const cur=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-      let diff=target-cur;
-      if(diff<-720) diff+=1440;
-      if(diff<=0){
+    const m=/^(\d{1,2}):(\d{2})$/.exec(timeStr);
+    const hh=+m[1], mm=+m[2];
+    if(hh>23||mm>59){ el.textContent='建议出门时间格式异常：'+timeStr; return; }
+    // 有日期：以该日期为基准构造目标时刻；无日期则退化为今天
+    let base;
+    if(dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)){
+      const [y,mo,da]=dateStr.split('-').map(Number);
+      base=new Date(y, mo-1, da);
+    }else{
+      base=new Date();
+    }
+    // 非乘车当天：明确不演倒计时，避免制造毫无意义的紧迫感
+    if(localDateStr(base)!==localDateStr(new Date())){
+      el.classList.remove('over');
+      el.textContent='查询日期为 '+dateStr+'，倒计时仅在乘车当天显示';
+      return;
+    }
+    const target=new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm);
+    const tick=()=>{
+      const rest=target - new Date(); // 毫秒差，跨日由 Date 自动处理
+      if(rest<=0){
         el.classList.add('over');
         el.textContent='已过建议出门时间——若仍在途中，请看下方「赶不上怎么办」';
         clearInterval(leaveTimerH); leaveTimerH=null; return;
       }
-      const mm=Math.floor(diff), ss=Math.max(0,Math.round((diff-mm)*60));
+      const mins=Math.floor(rest/60000), secs=Math.floor((rest%60000)/1000);
       el.classList.remove('over');
-      el.textContent='⏳ 距最晚出门 '+timeStr+' 还有 '+mm+' 分 '+String(ss).padStart(2,'0')+' 秒';
+      el.textContent='⏳ 距最晚出门 '+timeStr+' 还有 '+mins+' 分 '+String(secs).padStart(2,'0')+' 秒';
     };
     tick(); leaveTimerH=setInterval(tick,1000);
   }
@@ -3534,7 +3587,7 @@ footer a{cursor:pointer;font-weight:600}
           }
         }catch(le){ /* 自定义模型失败，回退系统默认 */ }
       }
-      const d = await get('/api/ai/chat?'+new URLSearchParams(p), 45000);
+      const d = await chatPost(p, 45000);
       const c=d.context||{};
       if(c.sessionId){ SID=c.sessionId; sessionStorage.setItem('zhishao.chat.sid',SID); }
       const tags=[];
@@ -3589,7 +3642,7 @@ footer a{cursor:pointer;font-weight:600}
           addMsg('（自定义大模型未响应，已自动回退系统默认解析：'+(le.message||'')+'）','bot');
         }
       }
-      const d=await get('/api/ai/chat?'+new URLSearchParams(p),45000);
+      const d=await chatPost(p,45000);
       loading.remove();
       const c=d.context||{};
       if(c.sessionId){ SID=c.sessionId; sessionStorage.setItem('zhishao.chat.sid',SID); }
@@ -3619,7 +3672,8 @@ footer a{cursor:pointer;font-weight:600}
     applyPlanMode(PLAN_MODE, false);
     loadCurrentUser();   // 恢复登录态（异步）
     renderGreet(); renderNotices(); renderTips(); renderRecents();
-    $('#date').value = new Date().toISOString().slice(0,10);
+    // F1 修复：按本地时区取今天，避免 toISOString() 在 UTC+8 的 00:00-07:59 回退一天
+    $('#date').value = localDateStr(new Date());
     try{
       const saved = JSON.parse(localStorage.getItem('zhishao.recentOD')||'null');
       if(saved&&saved.from&&saved.to){ $('#from').value=saved.from; $('#to').value=saved.to; }
@@ -3648,9 +3702,10 @@ footer a{cursor:pointer;font-weight:600}
       const s=await get('/api/stops');
       stationsLoaded=true;
       const dl=$('#stationList');
-      dl.innerHTML=(s.stations||[]).map(x=>`<option value="${esc(x.name)}"></option>`).join('');
+      // F5 修复：索引必须先于渲染建立，否则渲染时查 lineById 全是 undefined
       (s.lines||[]).forEach(l=>{ lineById[l.id]=l; });
       (s.stations||[]).forEach(x=>{ stationLines[x.name]=x.lines||[]; });
+      dl.innerHTML=(s.stations||[]).map(x=>`<option value="${esc(x.name)}"></option>`).join('');
       setupStationPicker((s.stations||[]).map(x=>x.name));
     }catch(e){ console.warn('stops failed',e); }
     loadHot();
@@ -3664,7 +3719,7 @@ footer a{cursor:pointer;font-weight:600}
 
   /* ================= 事件 ================= */
   $('#searchBtn').addEventListener('click', search);
-  ['from','to'].forEach(id=>$('#'+id).addEventListener('keydown', e=>{ if(e.key==='Enter') search(); }));
+  ['from','to'].forEach(id=>onEnter($('#'+id), search));
   $('#from').addEventListener('change', updateLastOD);
   $('#to').addEventListener('change', updateLastOD);
   $('#swap').addEventListener('click', ()=>{ const a=$('#from').value,b=$('#to').value; $('#from').value=b; $('#to').value=a; updateLastOD(); });
@@ -3685,9 +3740,9 @@ footer a{cursor:pointer;font-weight:600}
   $('#chatModelBtn').addEventListener('click',openLlmSetting);
   refreshEngineLabel();
   $('#chatSend').addEventListener('click', sendChat);
-  $('#chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+  onEnter($('#chatInput'), sendChat);
   $('#askBtn').addEventListener('click', askOne);
-  $('#askInput').addEventListener('keydown', e=>{ if(e.key==='Enter') askOne(); });
+  onEnter($('#askInput'), askOne);
   $('#prefSlow').addEventListener('change', e=>{ $('#walkSlow').checked=e.target.checked; localStorage.setItem('zhishao.pref.slow', e.target.checked?'1':'0'); });
   $('#footAbout').addEventListener('click', ()=>{ showView('me'); });
   bindLastExtras();
