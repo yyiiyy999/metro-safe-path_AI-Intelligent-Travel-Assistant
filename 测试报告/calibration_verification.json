@@ -1,0 +1,49 @@
+{
+  "验证时间": "2026-12-17 17:19:50",
+  "项目": "反馈看板与模型校准闭环接口验证",
+  "接口": "GET /api/feedback/summary",
+  "字段检查": {
+    "接口连通": true,
+    "累计统计(total/caught/missed/rate)": true,
+    "原因分布(reasons)": true,
+    "概率分档校准(calibration)": true,
+    "7日趋势(trend)": true,
+    "校准建议(suggestion)": true,
+    "样本量提示(basisNote)": true
+  },
+  "全部通过": true,
+  "实际数据": {
+    "total": 5,
+    "caught": 4,
+    "missed": 1,
+    "rate": 80.0,
+    "reasons": [
+      {
+        "reason": "预测准确",
+        "cnt": 3
+      },
+      {
+        "reason": "进站排队久",
+        "cnt": 1
+      }
+    ],
+    "calibration": [
+      {
+        "bucket": "mid(50-79)",
+        "cnt": 4,
+        "caught": 3,
+        "avgPredicted": 78.0,
+        "actualRate": 75.0
+      }
+    ],
+    "trend": [
+      {
+        "day": "2026-12-17",
+        "cnt": 5,
+        "caught": 4
+      }
+    ],
+    "suggestion": "各档预测与实际基本吻合，暂不需要调整概率模型。",
+    "basisNote": "基于用户主动回传的真实结果；样本量小于20时仅供参考，不作为模型参数调整依据。"
+  }
+}

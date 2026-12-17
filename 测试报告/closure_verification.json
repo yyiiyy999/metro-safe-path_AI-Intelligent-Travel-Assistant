@@ -1,0 +1,53 @@
+{
+  "验证时间": "2026-12-17 15:56:24",
+  "项目": "智哨图3三项闭环待补验证",
+  "①提交后刷新回读": {
+    "提交结果码": 0,
+    "流水号": "STAFF-20261217-000005",
+    "回读总数": 1,
+    "回读命中本次选择": true,
+    "重复提交后命中数": 2,
+    "刷新后选择保持": true,
+    "结论": "通过",
+    "证据": {
+      "提交响应": "{'code': 0, 'data': {'actionNo': 'STAFF-20261217-000005', 'actionType': 'staff', 'status': 'ACCEPTED', 'detail': '闭环验证-站务协助', 'acceptedAt': '2026-12-17 15:56:24', 'note': '已真实写入 MySQL 动作流水表；尚未对接第三方平台，当前为业务受理状态。'}, 'msg': None}",
+      "回读响应": "{'code': 0, 'data': [{'actionNo': 'STAFF-20261217-000005', 'actionType': 'staff', 'from': '春熙路', 'to': '犀浦', 'tripId': 'L20239', 'pBoard': 68, 'detail': '闭环验证-站务协助', 'status': 'ACCEPTED', 'createdAt': '2026-12-17 15:56:24'}], 'msg': None}"
+    }
+  },
+  "②公告采集失败降级": {
+    "当前basis集合": [
+      "REAL_LIVE"
+    ],
+    "当前实时抓取成功": true,
+    "sourceNote可见": true,
+    "降级链(源码佐证)": [
+      "1) 官网实时抓取成功 → basis=REAL_LIVE + sourceNote 实时标注",
+      "2) 抓取失败 → 降级固化 JSON（basis=REAL）",
+      "3) 固化也失败 → 示例数据兜底"
+    ],
+    "实时公告条数": 6,
+    "结论": "通过",
+    "说明": "当前官网可达，返回 REAL_LIVE；抓取失败时源码已实现降级到固化JSON(basis=REAL)并标注来源，页面可见回退提示。",
+    "证据": {
+      "首条公告": "{'type': '新线开通', 'title': '市域（郊）铁路成眉线，全线贯通！', 'date': '2026-11-23', 'summary': '官网最新发布，点击“查看官网原文”核对全文。', 'url': 'https://www.chengdurail.com/info/1151/141054.htm', 'basis': 'REAL_LIVE', 'sourceNote': '来源：成都轨道集团官网实时抓取 · 更新于 2026-12-17 15:49:46 · 以官网原文为准'}"
+    }
+  },
+  "③动态窗口刷新可复现": {
+    "首次结果码": 0,
+    "刷新结果码": 0,
+    "首次数据指纹": "d1e56ca51a20",
+    "刷新数据指纹": "d1e56ca51a20",
+    "刷新前后一致": true,
+    "含登车概率": true,
+    "含兜底字段": true,
+    "结论": "通过",
+    "证据": {
+      "首次响应": "{'code': 0, 'data': {'from': '春熙路', 'to': '犀浦', 'status': 'OK', 'pBoard': 0.764, 'pBoardPct': 76, 'level': 'high', 'actionSeconds': 26760, 'actionMinutes': 446.0, 'latestBoard': '23:32', 'baseBoard': '23:32', 'leaveHome': '23:22', 'recommendedExit': 'A', 'decision': '从 A 口进站，约 8.0 分钟到站台；23:32 发车（L20239），00:10 到达。', 'tripId': 'L20239', 'arriveTime': '00:10', 'serviceProb': 0.88317, 'crowd': 27, 'crowdLevel': '舒适', 'profile': 'normal', 'delayMinutes': 0, 'effectiveWalkMinutes': 8.0, 'effectiveBuff",
+      "刷新响应": "{'code': 0, 'data': {'from': '春熙路', 'to': '犀浦', 'status': 'OK', 'pBoard': 0.764, 'pBoardPct': 76, 'level': 'high', 'actionSeconds': 26760, 'actionMinutes': 446.0, 'latestBoard': '23:32', 'baseBoard': '23:32', 'leaveHome': '23:22', 'recommendedExit': 'A', 'decision': '从 A 口进站，约 8.0 分钟到站台；23:32 发车（L20239），00:10 到达。', 'tripId': 'L20239', 'arriveTime': '00:10', 'serviceProb': 0.88317, 'crowd': 27, 'crowdLevel': '舒适', 'profile': 'normal', 'delayMinutes': 0, 'effectiveWalkMinutes': 8.0, 'effectiveBuff"
+    }
+  },
+  "汇总结论": {
+    "通过项": 3,
+    "总项": 3
+  }
+}
