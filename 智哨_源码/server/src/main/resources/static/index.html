@@ -413,6 +413,22 @@ body.dark .ask-result{background:#141B29;color:var(--ink);border:1px solid var(-
 .chat-foot input{flex:1;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 13px;font-size:13.5px;background:var(--card);color:var(--ink);outline:none}
 .chat-foot input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .chat-foot button{height:42px;padding:0 20px;border:none;border-radius:10px;background:var(--brand-grad);color:#fff;font-weight:700;cursor:pointer}
+/* 自定义大模型配置面板 */
+.llm-presets{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 14px}
+.llm-presets .pst{border:1.5px solid var(--line);background:var(--card);color:var(--ink2);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.llm-presets .pst.on{border-color:var(--brand);color:var(--brand);background:var(--info-bg)}
+.llm-field{margin-bottom:12px}
+.llm-field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.llm-field input{width:100%;height:40px;border:1.5px solid var(--line);border-radius:9px;padding:0 11px;font-size:13px;background:var(--card);color:var(--ink);outline:none}
+.llm-field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.llm-field small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.llm-row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.llm-row .btn{height:38px}
+.llm-status{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;display:none}
+.llm-status.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+.llm-status.err{display:block;background:var(--risk-bg);color:var(--risk)}
+.engine-tag{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;margin-left:6px;background:var(--info-bg);color:var(--brand);vertical-align:middle}
+.engine-tag.custom{background:var(--ok-bg);color:var(--ok)}
 
 /* ============ 弹窗 ============ */
 .modal-mask{position:fixed;inset:0;background:rgba(16,20,36,.55);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -748,8 +764,9 @@ footer a{cursor:pointer;font-weight:600}
 <!-- AI 对话抽屉 -->
 <div class="drawer hidden" id="chat">
   <header>
-    <div><b>AI 出行助手</b><small>记住最近 8 轮对话 · 会追问</small></div>
-    <div style="display:flex;gap:8px">
+    <div><b>AI 出行助手</b><small id="chatEngineLabel">记住最近 8 轮对话 · 会追问</small></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn ghost sm" id="chatModelBtn" title="接入自己的云端大模型">⚙ 模型</button>
       <button class="btn ghost sm" id="chatNew">新对话</button>
       <button class="btn ghost sm" id="chatClose">收起</button>
     </div>
@@ -1221,24 +1238,44 @@ footer a{cursor:pointer;font-weight:600}
     $('#greetText').textContent = hello + '，要回家还是出门？';
     const wd = '日一二三四五六'[now.getDay()];
     $('#greetDate').textContent = `${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日　星期${wd}`;
-    $('#wxChip').textContent = MOCK.weather.text;   // 先占位，随后用真实天气覆盖
+    $('#wxChip').textContent = '成都 · ' + MOCK.weather.text;   // 先占位，随后用真实天气覆盖
     $('#wxChip').title = MOCK.weather.tip;
     loadWeather();
     if($('#prefNight').checked && h>=23 && !document.body.classList.contains('dark')) applyTheme(true);
   }
-  /* 真实天气：后端接口（零Key，带缓存/降级），失败保留本地占位 */
+  /* 真实天气：后端接口（零Key，带缓存/降级），按用户定位查询，失败回退成都 */
   let weatherLoaded = false;
-  async function loadWeather(){
+  function paintWeather(w){
+    if(!w || !w.text) return false;
+    const city = w.located ? (w.city||'当前位置') : (w.city||'成都');
+    // 城市名直接显示在标签上（定位到北京时显示「北京 · xxx」）
+    $('#wxChip').textContent = city + ' · ' + w.text;
+    $('#wxChip').title = city + ' · ' + (w.tip||'')
+      + (w.tempRange?`（今日 ${w.tempRange}）`:'') + (w.stale?'\n（缓存数据）':'');
+    $('#wxChip').dataset.city = city;
+    if(w.basisNote) $('#wxChip').dataset.basis = w.basisNote;
+    weatherLoaded = true;
+    return true;
+  }
+  function loadWeather(){
     if(weatherLoaded) return;
-    try{
-      const w = await get('/api/weather', 10000);
-      if(w && w.text){
-        $('#wxChip').textContent = w.text;
-        $('#wxChip').title = (w.tip||'') + (w.tempRange?`（今日 ${w.tempRange}）`:'') + (w.stale?'\n（缓存数据）':'');
-        if(w.basisNote) $('#wxChip').dataset.basis = w.basisNote;
-        weatherLoaded = true;
-      }
-    }catch(e){ /* 保留占位文案 */ }
+    // 先尝试浏览器定位（仅 HTTPS / localhost 可用）；拿到坐标按位置查询
+    let done = false;
+    const finish = (w)=>{ if(!done && paintWeather(w)) done = true; };
+    const fallback = async ()=>{ try{ finish(await get('/api/weather', 10000)); }catch(e){ /* 保留占位 */ } };
+    if(navigator.geolocation && navigator.geolocation.getCurrentPosition){
+      try{
+        navigator.geolocation.getCurrentPosition(async (pos)=>{
+          const lat = pos.coords.latitude, lon = pos.coords.longitude;
+          try{ finish(await get('/api/weather?lat='+lat+'&lon='+lon, 12000)); }
+          catch(e){ await fallback(); }
+        }, ()=>{ fallback(); }, {enableHighAccuracy:false, timeout:6000, maximumAge:10*60*1000});
+      }catch(e){ fallback(); }
+      // 定位超时/拒绝时兜底：8 秒内若还没结果，用默认城市
+      setTimeout(()=>{ if(!done) fallback(); }, 8000);
+    } else {
+      fallback();
+    }
   }
   let NOTICE_CACHE = null;
   async function renderNotices(){
@@ -1260,15 +1297,18 @@ footer a{cursor:pointer;font-weight:600}
     let list = NOTICE_CACHE;
     if(!list){ try{ list = await get('/api/announcements', 8000); NOTICE_CACHE=list||[]; }catch(e){} }
     if(list && list.length){
-      const rows = list.map(n=>`
+      const isLive = list[0] && list[0].basis==='REAL_LIVE';
+      const sorted = list.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+      const rows = sorted.map(n=>`
         <div class="notice-card">
-          <div class="notice-meta"><span class="tag">${esc(n.type||'公告')}</span>${n.date?`<span class="date">${esc(n.date)}</span>`:''}${n.basis==='REAL'?'<span class="badge ok" style="font-size:10px">官方</span>':''}</div>
+          <div class="notice-meta"><span class="tag">${esc(n.type||'公告')}</span>${n.date?`<span class="date">${esc(n.date)}</span>`:''}${n.basis==='REAL_LIVE'?'<span class="badge ok" style="font-size:10px">实时</span>':n.basis==='REAL'?'<span class="badge ok" style="font-size:10px">官方</span>':''}</div>
           <div class="notice-title">${esc(n.title||'')}</div>
           ${n.summary?`<div class="notice-summary">${esc(n.summary)}</div>`:''}
           ${n.url?`<a class="notice-link" href="${esc(n.url)}" target="_blank" rel="noopener">查看官网原文 ›</a>`:''}
         </div>`).join('');
+      const note = (list[0]&&list[0].sourceNote) || '公告来自成都轨道交通集团官网（chengdurail.com），点击「查看官网原文」核对最新发布内容。';
       openModal('运营公告', `<div class="notice-list">${rows}</div>
-        <div class="note" style="margin-top:12px"><span class="badge ok" style="font-size:10px">官方消息</span> 公告来自成都轨道交通集团官网（chengdurail.com），点击「查看官网原文」可核对最新发布内容。</div>`);
+        <div class="note" style="margin-top:12px"><span class="badge ${isLive?'ok':'muted'}" style="font-size:10px">${isLive?'实时抓取':'官方消息'}</span> ${esc(note)}</div>`);
     }else{
       openModal('运营公告', MOCK.notices.map(n=>`
         <div class="hot-row"><div><b>${esc(n.t)}</b><div class="note" style="margin-top:2px">${esc(n.d)} · ${esc(n.tag)}</div></div></div>`).join('')
@@ -1541,6 +1581,69 @@ footer a{cursor:pointer;font-weight:600}
   }
   $('#recentClear').addEventListener('click', ()=>{ localStorage.removeItem('zhishao.recents'); renderRecents(); });
 
+  /* ---- 票价：先选站点再查（不套用历史/默认站点）---- */
+  function fareStationInput(id,label,placeholder){
+    return `<div class="field station-pick" id="${id}" style="margin-bottom:12px">
+      <label>${label}</label>
+      <input id="${id}-input" placeholder="${placeholder}" autocomplete="off" style="width:100%;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:13.5px;outline:none"/>
+      <div class="pick-list"></div>
+    </div>`;
+  }
+  function bindFarePicker(wrapId,inputId){
+    const wrap=document.getElementById(wrapId), input=document.getElementById(inputId), list=wrap&&wrap.querySelector('.pick-list');
+    if(!wrap||!input||!list) return;
+    const render=(kw)=>{
+      const q=(kw||'').trim();
+      const arr=q ? ALL_STATIONS.filter(n=>n.indexOf(q)>=0) : ALL_STATIONS.slice(0,40);
+      list.innerHTML='<div class="pick-tip">'+(q?'匹配 '+arr.length+' 站':'输入关键字筛选站点（共 '+ALL_STATIONS.length+' 站）')+'</div>'
+        + (arr.length? arr.map(n=>`<div>${esc(n)}</div>`).join('') : '<div class="pick-tip">无匹配站点</div>');
+    };
+    input.addEventListener('focus',()=>{render(input.value);wrap.classList.add('open')});
+    input.addEventListener('input',()=>{render(input.value);wrap.classList.add('open')});
+    input.addEventListener('blur',()=>setTimeout(()=>wrap.classList.remove('open'),150));
+    list.addEventListener('mousedown',e=>{
+      const it=e.target.closest('div'); if(!it||it.classList.contains('pick-tip'))return;
+      e.preventDefault(); input.value=it.textContent; wrap.classList.remove('open');
+    });
+  }
+  function openFarePicker(){
+    openModal('票价查询 · 选择站点',
+      '<div class="note" style="margin-bottom:14px">请先选择出发站和目的站，再查询票价（不会自动使用之前的查询记录）。</div>'
+      + fareStationInput('fare-pick-from','出发站','如：天府广场')
+      + fareStationInput('fare-pick-to','目的站','如：犀浦 / 宽窄巷子')
+      + '<button class="btn" id="farePickerBtn" style="width:100%;margin-top:4px">查询票价</button>'
+    );
+    bindFarePicker('fare-pick-from','fare-pick-from-input');
+    bindFarePicker('fare-pick-to','fare-pick-to-input');
+    $('#farePickerBtn').addEventListener('click',()=>{
+      const from=$('#fare-pick-from-input').value.trim(), to=$('#fare-pick-to-input').value.trim();
+      if(!from||!to){ toast('请先选择出发站和目的站'); return; }
+      queryFare(from,to);
+    });
+  }
+  async function queryFare(from,to){
+    openModal('票价估算', '<div class="note">查询中…</div>');
+    try{
+      const f = await get(`/api/fare?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, 8000);
+      const isReal = f.basis==='REAL';
+      const badge = isReal
+        ? '<span class="badge ok" style="font-size:10px">真实票价 · 高德</span>'
+        : '<span class="badge" style="font-size:10px">估算</span>';
+      const fallbackNote = f.estimatedFallback
+        ? `<div class="note" style="margin-top:6px">站序估算对照：${f.estimatedFallback.fee} 元 · 约 ${f.estimatedFallback.km} km</div>` : '';
+      openModal(isReal?'票价查询':'票价估算', `<div style="margin-bottom:8px">${badge}</div>
+        <div style="font-size:26px;font-weight:800;margin:6px 0">${f.fee} 元
+        <span style="font-size:13px;color:var(--muted);font-weight:500">约 ${f.km} km · ${f.stations} 站${f.viaStation?` · 经 ${esc(f.viaStation)} 换乘`:''}${f.durationMin?` · 约 ${f.durationMin} 分钟`:''}</span></div>
+        <div class="note">${esc(f.note)}</div>
+        ${fallbackNote}
+        <div class="note" style="margin-top:6px">查询区间：${esc(from)} → ${esc(to)}。如需改站点，请重新点票价查询。</div>`);
+    }catch(e){
+      const f = MOCK.fareOf(from,to);
+      openModal('票价估算', `<div style="font-size:26px;font-weight:800;margin:6px 0">${f.fee} 元 <span style="font-size:13px;color:var(--muted);font-weight:500">约 ${f.km} km</span></div>
+        <div class="note">${esc(e.message||'')} ${esc(f.note)}</div>`);
+    }
+  }
+
   /* 快捷宫格动作（首末班/票价/失物已接后端接口，失败时降级本地模拟） */
   $$('#quickGrid [data-act]').forEach(a=>a.addEventListener('click', async ()=>{
     const act = a.dataset.act;
@@ -1549,26 +1652,12 @@ footer a{cursor:pointer;font-weight:600}
       // 默认展示全网首末班时刻表（17 线 / 37 方向）；弹窗内可切回按站查询
       openFirstLastAll();
     }else if(act==='fare'){
-      const from=$('#from').value.trim()||(rec&&rec.from)||'天府广场', to=$('#to').value.trim()||(rec&&rec.to)||'犀浦';
-      openModal('票价估算', '<div class="note">查询中…</div>');
-      try{
-        const f = await get(`/api/fare?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, 8000);
-        const isReal = f.basis==='REAL';
-        const badge = isReal
-          ? '<span class="badge ok" style="font-size:10px">真实票价 · 高德</span>'
-          : '<span class="badge" style="font-size:10px">估算</span>';
-        const fallbackNote = f.estimatedFallback
-          ? `<div class="note" style="margin-top:6px">站序估算对照：${f.estimatedFallback.fee} 元 · 约 ${f.estimatedFallback.km} km</div>` : '';
-        openModal(isReal?'票价查询':'票价估算', `<div style="margin-bottom:8px">${badge}</div>
-          <div style="font-size:26px;font-weight:800;margin:6px 0">${f.fee} 元
-          <span style="font-size:13px;color:var(--muted);font-weight:500">约 ${f.km} km · ${f.stations} 站${f.viaStation?` · 经 ${esc(f.viaStation)} 换乘`:''}${f.durationMin?` · 约 ${f.durationMin} 分钟`:''}</span></div>
-          <div class="note">${esc(f.note)}</div>
-          ${fallbackNote}
-          <div class="note" style="margin-top:6px">当前按「${esc(from)} → ${esc(to)}」查询，可在路线规划页修改站点后重新查询。</div>`);
-      }catch(e){
-        const f = MOCK.fareOf(from,to);
-        openModal('票价估算', `<div style="font-size:26px;font-weight:800;margin:6px 0">${f.fee} 元 <span style="font-size:13px;color:var(--muted);font-weight:500">约 ${f.km} km</span></div>
-          <div class="note">${esc(e.message||'')} ${esc(f.note)}</div>`);
+      const curFrom=$('#from').value.trim(), curTo=$('#to').value.trim();
+      if(!curFrom || !curTo){
+        // 没填起终点：弹窗内先选站点，不套用历史/默认，选好后再查
+        openFarePicker();
+      }else{
+        queryFare(curFrom,curTo);
       }
     }else if(act==='lost'){
       openModal('失物招领', '<div class="note">加载中…</div>');
@@ -3318,6 +3407,115 @@ footer a{cursor:pointer;font-weight:600}
 
   /* ================= AI 问答 ================= */
   let SID = sessionStorage.getItem('zhishao.chat.sid')||'';
+
+  /* ---- 自定义云端大模型（OpenAI 兼容 /chat/completions）----
+     设计边界：默认不配置时，系统行为与原来完全一致（后端规则解析）。
+     配置后，前端先让自定义模型做「意图解析」得到 from/to/time 等槽位，
+     再把这些槽位作为表单参数交给后端 /api/ai/chat —— 可达性结论仍由
+     后端列车级算法给出，语言模型只负责听懂人话，不编造车次时刻。 */
+  var LLM_KEY='zhishao.chat.llm.v1';
+  var LLM_PRESETS={
+    deepseek:{name:'DeepSeek',endpoint:'https://api.deepseek.com/chat/completions',model:'deepseek-chat'},
+    zhipu:{name:'智谱 GLM',endpoint:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4-flash'},
+    qwen:{name:'通义千问',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-plus'},
+    kimi:{name:'Kimi',endpoint:'https://api.moonshot.cn/v1/chat/completions',model:'moonshot-v1-8k'},
+    openai:{name:'OpenAI',endpoint:'https://api.openai.com/v1/chat/completions',model:'gpt-4o-mini'},
+    custom:{name:'自定义',endpoint:'',model:''}
+  };
+  var LLM_SYS='你是城市轨道交通出行问答的意图解析器。只输出一个 JSON，字段 kind/from/to/time。'
+    +'kind 取值 LAST_TRAIN(末班车)、JOURNEY(换乘)、TRAP(坑人车次)、TRIP_DETAIL(车次明细)、RISK_REPORT(运营风险周报)、MODEL_INFO(模型指标)、HELP、UNKNOWN。'
+    +'from/to 填成都地铁正式站名（去掉「站」「地铁站」后缀），time 用 HH:MM。'
+    +'多轮对话中若本句省略站名或时间，可从历史继承，但不要编造历史里没出现过的站名。'
+    +'不要输出解释文字，不要判断可达性，只输出 JSON。';
+  function llmCfg(){
+    try{var c=JSON.parse(localStorage.getItem(LLM_KEY)||'null');return c&&c.enabled?c:null}catch(e){return null}
+  }
+  function llmSave(c){localStorage.setItem(LLM_KEY,JSON.stringify(c));refreshEngineLabel()}
+  function llmClear(){localStorage.removeItem(LLM_KEY);refreshEngineLabel()}
+  function refreshEngineLabel(){
+    var el=$('#chatEngineLabel'); if(!el) return;
+    var c=llmCfg();
+    el.innerHTML='记住最近 8 轮对话 · 会追问'
+      +(c?'<span class="engine-tag custom">⚙ '+esc(c.label||'自定义大模型')+'</span>'
+         :'<span class="engine-tag">系统默认</span>');
+  }
+  function openLlmSetting(){
+    var c=llmCfg()||{enabled:false,preset:'deepseek',endpoint:'',model:'',key:'',label:''};
+    var presets=Object.keys(LLM_PRESETS).map(function(k){
+      return '<button type="button" class="pst'+((c.preset||'deepseek')===k?' on':'')+'" data-p="'+k+'">'+LLM_PRESETS[k].name+'</button>';
+    }).join('');
+    openModal('接入云端大模型',
+      '<div class="note" style="margin-bottom:12px">默认不用配置，系统走内置规则解析。填入你自己的云端大模型后，它会负责<b>听懂提问</b>（意图解析）；末班车可达性等结论仍由智哨的真实算法给出，模型不会编造车次。密钥只保存在本浏览器，不上传服务器。</div>'
+      +'<div class="llm-presets" id="llmPresets">'+presets+'</div>'
+      +'<div class="llm-field"><label>接口地址（OpenAI 兼容 /chat/completions）</label><input id="llmEndpoint" placeholder="https://api.deepseek.com/chat/completions" value="'+esc(c.endpoint||'')+'"/></div>'
+      +'<div class="llm-field"><label>模型名称</label><input id="llmModel" placeholder="deepseek-chat" value="'+esc(c.model||'')+'"/></div>'
+      +'<div class="llm-field"><label>API Key</label><input id="llmKey" type="password" placeholder="sk-..." value="'+esc(c.key||'')+'"/><small>仅存于本机浏览器 localStorage，不会写入代码或服务器。</small></div>'
+      +'<div class="llm-row">'
+      +'  <button class="btn sm" id="llmTest">测试连接</button>'
+      +'  <button class="btn ghost sm" id="llmSave">保存并启用</button>'
+      +'  <button class="btn ghost sm" id="llmDisable">恢复默认</button>'
+      +'  <span class="llm-status" id="llmStatus"></span>'
+      +'</div>'
+      +'<div class="note" style="margin-top:14px">支持任何提供 OpenAI 兼容 Chat Completions 接口的服务：DeepSeek、智谱、通义、Kimi、OpenAI、本地 Ollama、自建网关等。响应需兼容 <span class="mono">choices[0].message.content</span>。</div>'
+    );
+    var box=$('#modalMask .modal'); if(box) box.classList.add('lf-modal');
+    function setStatus(msg,ok){var s=$('#llmStatus');s.textContent=msg;s.className='llm-status '+(ok?'ok':'err')}
+    $$('#llmPresets .pst').forEach(function(b){b.addEventListener('click',function(){
+      $$('#llmPresets .pst').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+      var p=LLM_PRESETS[b.dataset.p];
+      $('#llmEndpoint').value=p.endpoint; $('#llmModel').value=p.model;
+      if(b.dataset.p!=='custom'){ $('#llmEndpoint').readOnly=true; } else { $('#llmEndpoint').readOnly=false; }
+    })});
+    // 初始只读状态跟随已有预设
+    if(c.preset&&c.preset!=='custom') $('#llmEndpoint').readOnly=true;
+    function collect(){
+      var preset=($('#llmPresets .pst.on')||{}).dataset?($('#llmPresets .pst.on').dataset.p):'custom';
+      return {enabled:true,preset:preset,endpoint:$('#llmEndpoint').value.trim(),model:$('#llmModel').value.trim(),key:$('#llmKey').value.trim(),label:(LLM_PRESETS[preset]||{}).name||'自定义'};
+    }
+    $('#llmSave').addEventListener('click',function(){
+      var v=collect();
+      if(!v.endpoint||!v.model){setStatus('请填写接口地址和模型名称',false);return}
+      llmSave(v);setStatus('已启用：'+v.label,true);
+      addMsg('已接入 '+(v.label||'自定义大模型')+'（'+v.model+'）。你的提问会先由它听懂，再由智哨真实算法核对可达性。','bot');
+      $('#modalMask').classList.add('hidden');
+    });
+    $('#llmDisable').addEventListener('click',function(){
+      llmClear();setStatus('已恢复系统默认（规则解析）',true);refreshEngineLabel();
+    });
+    $('#llmTest').addEventListener('click',async function(){
+      var v=collect(),btn=this;
+      if(!v.endpoint||!v.model){setStatus('请先填接口地址和模型名称',false);return}
+      btn.disabled=true;setStatus('测试中…',true);
+      try{
+        var r=await fetch(v.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+v.key},
+          body:JSON.stringify({model:v.model,messages:[{role:'user',content:'只回复 OK 两个字母'}],temperature:0,max_tokens:8})});
+        var t=await r.text();
+        if(!r.ok) throw new Error('HTTP '+r.status+' '+t.slice(0,120));
+        setStatus('连接成功（'+r.status+'），可以保存',true);
+      }catch(e){ setStatus('连接失败：'+(e.message||'请检查地址/密钥/网络/CORS'),false); }
+      finally{ btn.disabled=false; }
+    });
+  }
+
+  /** 用自定义大模型把自然语言解析成槽位；失败返回 null（调用方回退原路径） */
+  async function parseWithLlm(question,history){
+    var c=llmCfg(); if(!c) return null;
+    var msgs=[{role:'system',content:LLM_SYS}];
+    (history||[]).slice(-6).forEach(function(t){
+      msgs.push({role:'user',content:t.q||''});
+      msgs.push({role:'assistant',content:JSON.stringify({kind:t.kind||'UNKNOWN',from:t.from||null,to:t.to||null,time:t.time||null})});
+    });
+    msgs.push({role:'user',content:question});
+    var r=await fetch(c.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(c.key||'')},
+      body:JSON.stringify({model:c.model,messages:msgs,temperature:0,response_format:{type:'json_object'}})});
+    if(!r.ok) throw new Error('大模型 HTTP '+r.status);
+    var j=await r.json();
+    var txt=(((j.choices||[])[0]||{}).message||{}).content||'';
+    txt=String(txt).replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+    var s=JSON.parse(txt);
+    return s&&typeof s==='object'?s:null;
+  }
+
   async function askOne(){
     const q=$('#askInput').value.trim();
     const box=$('#askResult'), btn=$('#askBtn');
@@ -3325,11 +3523,23 @@ footer a{cursor:pointer;font-weight:600}
     btn.disabled=true;
     box.innerHTML='<div class="ask-result">想一下…正在解析你的问题</div>';
     const p={q}; if(SID) p.sid=SID;
+    var usedCustom=false;
     try{
+      if(llmCfg()){
+        try{
+          var slots=await parseWithLlm(q,CHAT_HISTORY);
+          if(slots){ usedCustom=true;
+            if(slots.from) p.from=slots.from; if(slots.to) p.to=slots.to;
+            if(slots.date) p.date=slots.date; if(slots.calendar) p.calendar=slots.calendar;
+          }
+        }catch(le){ /* 自定义模型失败，回退系统默认 */ }
+      }
       const d = await get('/api/ai/chat?'+new URLSearchParams(p), 45000);
       const c=d.context||{};
       if(c.sessionId){ SID=c.sessionId; sessionStorage.setItem('zhishao.chat.sid',SID); }
       const tags=[];
+      if(usedCustom) tags.push('⚙ 自定义模型解析');
+      else if(d.engine) tags.push(d.engine);
       if(d.intent&&d.intent.kind&&d.intent.kind!=='UNKNOWN') tags.push('意图 '+d.intent.kind);
       (d.interfacesUsed||[]).forEach(x=>tags.push(x));
       const answer=(d.needClarify&&d.intent&&d.intent.clarify)?d.intent.clarify:(d.answer||'暂时无法给出结论，可去「路线规划」按站名精确查询。');
@@ -3355,18 +3565,37 @@ footer a{cursor:pointer;font-weight:600}
     $('#chatBody').appendChild(div); $('#chatBody').scrollTop=$('#chatBody').scrollHeight;
     return div;
   }
+  var CHAT_HISTORY=[];
   async function sendChat(){
     const q=$('#chatInput').value.trim(); if(!q) return;
     $('#chatInput').value='';
     addMsg(q,'me');
     const loading=addMsg('想一下…','bot');
     const p={q}; if(SID) p.sid=SID;
+    var usedCustom=false;
     try{
+      // 若已接入自定义云端模型：先让它听懂提问、提取槽位，再交给后端真实算法核对
+      if(llmCfg()){
+        try{
+          var slots=await parseWithLlm(q,CHAT_HISTORY);
+          if(slots){
+            usedCustom=true;
+            if(slots.from) p.from=slots.from;
+            if(slots.to) p.to=slots.to;
+            if(slots.date) p.date=slots.date;
+            if(slots.calendar) p.calendar=slots.calendar;
+          }
+        }catch(le){
+          addMsg('（自定义大模型未响应，已自动回退系统默认解析：'+(le.message||'')+'）','bot');
+        }
+      }
       const d=await get('/api/ai/chat?'+new URLSearchParams(p),45000);
       loading.remove();
       const c=d.context||{};
       if(c.sessionId){ SID=c.sessionId; sessionStorage.setItem('zhishao.chat.sid',SID); }
       const tags=[];
+      if(usedCustom) tags.push('⚙ 自定义模型解析');
+      else if(d.engine) tags.push(d.engine);
       if(d.intent&&d.intent.kind) tags.push('意图 '+d.intent.kind);
       if(d.intent&&d.intent.confidence!=null) tags.push('置信度 '+(d.intent.confidence*100).toFixed(0)+'%');
       (d.interfacesUsed||[]).forEach(x=>tags.push(x));
@@ -3374,6 +3603,9 @@ footer a{cursor:pointer;font-weight:600}
       const note=(c.mode&&c.mode!=='NEW'&&c.note)?c.note:'';
       if(d.needClarify&&d.intent&&d.intent.clarify) addMsg(d.intent.clarify,'bot',tags,note);
       else addMsg(d.answer||'暂时无法给出结论，可去路线规划精确查询。','bot',tags,note);
+      // 记录本轮供多轮解析继承（槽位以后端回显为准，更可靠）
+      var u=d.understood||{};
+      CHAT_HISTORY.push({q:q,kind:(d.intent&&d.intent.kind)||'',from:u.from||'',to:u.to||'',time:u.time||''});
     }catch(e){
       loading.remove();
       addMsg('问答服务暂不可用：'+e.message,'bot');
@@ -3449,7 +3681,9 @@ footer a{cursor:pointer;font-weight:600}
   if(localStorage.getItem('zhishao.adv')==='1'){ $('#advRow').classList.remove('hidden'); $('#advToggle').textContent='收起更多选项（日期 / 运行图 / 步行速度）'; }
   $('#fab').addEventListener('click', ()=>openChat($('#chat').classList.contains('hidden')));
   $('#chatClose').addEventListener('click', ()=>openChat(false));
-  $('#chatNew').addEventListener('click', ()=>{ SID=''; sessionStorage.removeItem('zhishao.chat.sid'); $('#chatBody').innerHTML='<div class="msg bot">已开始新对话。</div>'; $('#chatInput').focus(); });
+  $('#chatNew').addEventListener('click', ()=>{ SID=''; CHAT_HISTORY=[]; sessionStorage.removeItem('zhishao.chat.sid'); $('#chatBody').innerHTML='<div class="msg bot">已开始新对话。</div>'; $('#chatInput').focus(); });
+  $('#chatModelBtn').addEventListener('click',openLlmSetting);
+  refreshEngineLabel();
   $('#chatSend').addEventListener('click', sendChat);
   $('#chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
   $('#askBtn').addEventListener('click', askOne);
