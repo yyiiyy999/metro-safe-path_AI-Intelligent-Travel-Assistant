@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨 · 产品待办列表与 Sprint 计划记录</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--green:#059669;--amber:#d97706;--red:#dc2626}
+  *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.7;font-size:14px}
+  .wrap{max-width:1060px;margin:0 auto;padding:32px 24px 70px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:30px 34px;margin-bottom:24px}
+  header h1{margin:0 0 6px;font-size:27px}
+  h2{font-size:19px;margin:28px 0 12px;padding-left:11px;border-left:4px solid var(--blue)}
+  h3{font-size:16px;margin:18px 0 8px;color:#1e40af}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}tr:nth-child(even) td{background:#fafbfc}
+  .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:700}
+  .done{background:#d1fae5;color:#059669}.doing{background:#dbeafe;color:#1d4ed8}.todo{background:#fef3c7;color:#b45309}.block{background:#fee2e2;color:#dc2626}
+  .note{background:#fffbeb;border-left:4px solid var(--amber);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .tip{background:#eff6ff;border-left:4px solid var(--blue);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .muted{color:var(--sub);font-size:13px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;color:#b91c1c}
+</style></head><body><div class="wrap">
+<header><h1>智哨 · 产品待办列表与 Sprint 计划记录</h1>
+<p>团队合作与项目管理评分材料 · 覆盖待办、周计划、贡献、协同、质量、评审六项</p></header>
+
+<div class="card">
+<h2 style="margin-top:0">一、产品待办列表（Product Backlog）</h2>
+<p class="muted">按业务价值排序，状态截至 2026-12-17。分级沿用平台 S/A/B/C 口径。</p>
+<table>
+<tr><th>ID</th><th>待办事项</th><th>级别</th><th>状态</th><th>验收标准</th><th>证据链接</th></tr>
+<tr><td>B01</td><td>末班车单段查询与坑人车次告警</td><td>S</td><td><span class="tag done">完成</span></td><td>返回末班时刻+告警，回归基线通过</td><td>接口测试报告 API-007</td></tr>
+<tr><td>B02</td><td>换乘路径校验（锁定目标车次反推）</td><td>S</td><td><span class="tag done">完成</span></td><td>给出可执行方案+换乘站+余量</td><td>API-012</td></tr>
+<tr><td>B03</td><td>动态登车窗口（反推/拥挤/载客概率/兜底）</td><td>S</td><td><span class="tag done">完成</span></td><td>GET /api/boarding-window 返回窗口+概率+兜底</td><td>API-009 + 闭环验证③</td></tr>
+<tr><td>B04</td><td>闭环动作真实落库（叫车/站务/推送）</td><td>S</td><td><span class="tag done">完成</span></td><td>提交生成流水号，刷新回读一致</td><td>API-010/011 + 闭环验证①</td></tr>
+<tr><td>B05</td><td>公告实时抓取 + 失败降级</td><td>A</td><td><span class="tag doing">本地完成/待推送</span></td><td>REAL_LIVE 实时标注，失败降固化JSON</td><td>API-024 + 闭环验证②</td></tr>
+<tr><td>B06</td><td>出行偏好方案对比（safe/fast/transfer/crowd）</td><td>A</td><td><span class="tag done">完成</span></td><td>四档排序+拥挤度容忍窗口</td><td>API-013</td></tr>
+<tr><td>B07</td><td>车站增值服务（设施/出口/票价/位置）</td><td>A</td><td><span class="tag done">完成</span></td><td>返回结构化点位与估算依据</td><td>API-019~023</td></tr>
+<tr><td>B08</td><td>失物互助频道 + 论坛（实名制）</td><td>B</td><td><span class="tag done">完成</span></td><td>实名→加入→发帖→回复链路</td><td>API-039~048</td></tr>
+<tr><td>B09</td><td>账号体系（手机号注册/登录/token）</td><td>B</td><td><span class="tag done">完成</span></td><td>注册登录+鉴权接口通过</td><td>API-027~031</td></tr>
+<tr><td>B10</td><td>收藏与提醒（设备/账号双模）</td><td>B</td><td><span class="tag done">完成</span></td><td>增删改查+触发提醒</td><td>API-032~038</td></tr>
+<tr><td>B11</td><td>AI 问答助手 + 模型自检</td><td>C</td><td><span class="tag done">完成</span></td><td>意图解析+接口编排+自检</td><td>API-051~054</td></tr>
+<tr><td>B12</td><td>运营观测（数据质量/陷阱行程/风险周报）</td><td>C</td><td><span class="tag done">完成</span></td><td>指标可查、风险报告可读</td><td>API-056~059</td></tr>
+<tr><td>B13</td><td>全量接口测试覆盖（18→59）</td><td>A</td><td><span class="tag done">完成</span></td><td>连通率100%，60次调用0失败</td><td>接口测试报告</td></tr>
+<tr><td>B14</td><td>需求分析报告 / 竞品调研报告</td><td>A</td><td><span class="tag done">完成</span></td><td>含用户画像/功能矩阵/机会分析</td><td>两份报告 HTML</td></tr>
+<tr><td>B15</td><td>公告抓取模块推送到远端 main</td><td>A</td><td><span class="tag done">完成</span></td><td>3文件哈希与远端一致</td><td>commit 1d6cb29</td></tr>
+<tr><td>B16</td><td>扩大真实用户测试样本</td><td>B</td><td><span class="tag todo">待办</span></td><td>≥3名目标用户操作记录+反馈</td><td>待补</td></tr>
+<tr><td>B17</td><td>乘车结果回流（赶上/没赶上+原因）</td><td>S</td><td><span class="tag done">完成</span></td><td>3接口+前端反馈条+统计，浏览器实测通过</td><td>API-060~062，ride_feedback.sql</td></tr>
+<tr><td>B18</td><td>到点主动提醒升级（系统通知+声音）</td><td>B</td><td><span class="tag done">完成</span></td><td>Notification+提示音，alert降级</td><td>index.html fireReminder()</td></tr>
+<tr><td>B19</td><td>弱网/离线兜底</td><td>B</td><td><span class="tag done">完成</span></td><td>缓存站点表+最近查询结果，离线横幅+缓存回显</td><td>index.html OFFLINE 模块</td></tr>
+<tr><td>B20</td><td>站名输入容错</td><td>B</td><td><span class="tag done">完成</span></td><td>"春熙路地铁站"→"春熙路"自动归一化，浏览器实测</td><td>index.html canonicalStation()</td></tr>
+<tr><td>B21</td><td>无障碍基础</td><td>B</td><td><span class="tag done">完成</span></td><td>aria-live/role=status/Tab+Enter可达</td><td>index.html</td></tr>
+<tr><td>B22</td><td>反馈看板+模型校准闭环</td><td>A</td><td><span class="tag done">完成</span></td><td>分档预测/实际对比+校准建议+趋势，7项字段验证通过</td><td>calibration_verification.json</td></tr>
+</table>
+<div class="note">本周状态：动态登车窗口与动作存储已合并；公告实时抓取已推送远端（commit 1d6cb29）；新增乘车结果回流（3接口+前端反馈条+到点主动提醒升级）。<b>本期优先</b>：B16 真实用户记录；核心流程、可回查证据与结果闭环均已完成。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">二、Sprint 计划与任务完成记录</h2>
+<table>
+<tr><th>Sprint</th><th>周期</th><th>目标</th><th>计划任务</th><th>完成情况</th><th>产物/证据</th></tr>
+<tr><td>S1</td><td>11-18 ~ 11-24</td><td>核心判定链路</td><td>末班车查询、换乘校验、数据质量</td><td><span class="tag done">完成</span></td><td>API-007/012/056，回归基线</td></tr>
+<tr><td>S2</td><td>11-25 ~ 12-01</td><td>模型与方案对比</td><td>四档排序、拥挤度模型、模型自检</td><td><span class="tag done">完成</span></td><td>API-013/053/054</td></tr>
+<tr><td>S3</td><td>12-02 ~ 12-08</td><td>车站增值服务</td><td>站点详情、票价、设施、AI问答</td><td><span class="tag done">完成</span></td><td>API-019~023/051</td></tr>
+<tr><td>S4</td><td>12-09 ~ 12-15</td><td>闭环与运营</td><td>动态窗口、闭环落库、运营观测</td><td><span class="tag done">完成</span></td><td>commit c42a61e/e0be717</td></tr>
+<tr><td>S5</td><td>12-16 ~ 12-22</td><td>公告实时化 + 评分补齐</td><td>公告抓取降级、接口测试全覆盖、文档补齐、三项闭环验证</td><td><span class="tag done">完成</span></td><td>接口测试报告、闭环验证、两份报告、团队材料</td></tr>
+<tr><td>S6</td><td>12-17</td><td>输出侧基础闭环</td><td>乘车结果回流、到点主动提醒升级、文档与测试同步</td><td><span class="tag done">完成</span></td><td>API-060~062、ride_feedback.sql、63接口测试报告</td></tr>
+<tr><td>S7</td><td>12-17</td><td>输入侧与运营侧基础</td><td>弱网兜底、站名容错、无障碍、反馈校准闭环</td><td><span class="tag done">完成</span></td><td>OFFLINE/canonicalStation/aria、calibration_verification.json</td></tr>
+</table>
+<h3>本周（S5·12-16~12-22）任务明细</h3>
+<table>
+<tr><th>任务</th><th>负责人</th><th>状态</th><th>完成证据</th></tr>
+<tr><td>动态登车窗口 + 动作存储合并</td><td>后端组</td><td><span class="tag done">完成</span></td><td>commit e0be717，接口 API-009/010</td></tr>
+<tr><td>刷新后恢复本次选择验证</td><td>测试组</td><td><span class="tag done">完成</span></td><td>闭环验证①</td></tr>
+<tr><td>公告采集失败可见回退验证</td><td>测试组</td><td><span class="tag done">完成</span></td><td>闭环验证②</td></tr>
+<tr><td>提交后刷新回读 + 重复操作核对</td><td>测试组</td><td><span class="tag done">完成</span></td><td>闭环验证①（幂等）</td></tr>
+<tr><td>全量接口测试 18→59</td><td>测试组</td><td><span class="tag done">完成</span></td><td>接口测试报告（0失败）</td></tr>
+<tr><td>公告抓取模块推送默认分支</td><td>后端组</td><td><span class="tag todo">待办</span></td><td>上传清单.md（3文件待推送）</td></tr>
+<tr><td>同步报告到默认分支</td><td>全体</td><td><span class="tag todo">待办</span></td><td>待补</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">三、分工与贡献记录</h2>
+<table>
+<tr><th>成员/角色</th><th>负责模块</th><th>主要贡献</th><th>提交/证据</th></tr>
+<tr><td>后端开发 A</td><td>判定链路、换乘校验、数据模型</td><td>GTFS三层模型、末班车反推、坑人车次告警</td><td>S1/S2 接口 + 回归基线</td></tr>
+<tr><td>后端开发 B</td><td>动态窗口、闭环动作、公告抓取</td><td>BoardingWindowService、BoardingActionService、OfficialAnnouncementService</td><td>commit c42a61e / e0be717</td></tr>
+<tr><td>后端开发 C</td><td>车站服务、AI助手、运营观测</td><td>StationInfoService、AiChatController、StatsController</td><td>S3/S4 接口</td></tr>
+<tr><td>前端开发</td><td>末班车安全页 H5</td><td>动态窗口卡、三个真实按钮、公告按日期倒序/实时标注</td><td>static/index.html（待推送）</td></tr>
+<tr><td>测试/QA</td><td>回归基线、接口测试、闭环验证</td><td>10项回归基线、59接口冒烟、图3三项闭环验证</td><td>接口测试报告、closure_verification.json</td></tr>
+<tr><td>文档/PM</td><td>需求、竞品、团队材料</td><td>需求分析报告、竞品调研报告、待办与Sprint记录</td><td>本目录文档</td></tr>
+</table>
+<div class="tip">说明：如上为基于仓库提交记录与交付物还原的分工视图。正式提交时请每位成员补充本人真实姓名与可核验的 commit 哈希/PR 编号，评分依据"分工、合并、测试和复盘"四类材料。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">四、协同与质量记录</h2>
+<ul>
+<li><b>分支协同</b>：main 主线；新增功能在独立分支验证后合并（动态窗口 commit c42a61e → 闭环落库 e0be717）。</li>
+<li><b>代码评审</b>：控制器逐字段白名单拷贝、DATETIME 多类型归一、缓存键含全状态维度等均经评审固化到踩坑清单。</li>
+<li><b>质量保障</b>：回归基线 10 项全通过；全量接口冒烟 60 次调用 0 失败；单测 51 个（在线模式 <code>bash mvn.sh test</code>）。</li>
+<li><b>缺陷管理</b>：BUG-05（媒体存储型XSS）已修复——Content-Type 扩展名白名单 + nosniff + 路径遍历防护，闭环验证 API-049 佐证。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">五、复盘记录</h2>
+<ul>
+<li><b>做对了什么</b>：以"单次列车为最小校验单元"的判定模型，避免线路级粗判；数据分级（REAL/DERIVED/ESTIMATED/SIMULATED）让结论可信可解释。</li>
+<li><b>踩过的坑</b>：冷启动预算耗尽曾把残缺结果写入缓存 → 已改为 error==null && !budgetHit 才写；拥挤度取换乘锚点max导致同分 → 改沿途真实站点均值。</li>
+<li><b>本期改进</b>：把接口测试从抽样18个扩展到全量59个，并区分"成功/校验生效/失败"三类判定，让接口可用性可量化、可追溯。</li>
+<li><b>下一步</b>：推送公告抓取模块到默认分支；补充≥3名真实用户操作记录；对 CHECK 类接口建立标准校验用例集。</li>
+</ul>
+</div>
+
+<footer class="muted" style="text-align:center;margin-top:30px">本材料依据仓库提交记录、接口测试真实结果与团队交付物整理 · 2026-12-17</footer>
+</div></body></html>
