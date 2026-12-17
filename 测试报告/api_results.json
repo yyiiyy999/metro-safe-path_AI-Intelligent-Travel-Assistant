@@ -1,0 +1,530 @@
+[
+  {
+    "name": "健康检查",
+    "module": "系统基础",
+    "method": "GET",
+    "path": "/api/health",
+    "params": {},
+    "status": 200,
+    "ms": 69,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"ok\":true,\"service\":\"智哨 MetroSafePath API\",\"version\":\"1.0.0\",\"statusText\":\"Spring Boot 3.3.5 · MySQL 8（GTFS 三层数据模型）· MongoDB（查询日志）· 机器学习在线推理\",\"time\":\"2026-12-15T0"
+  },
+  {
+    "name": "服务状态",
+    "module": "系统基础",
+    "method": "GET",
+    "path": "/api/service/status",
+    "params": {},
+    "status": 200,
+    "ms": 26,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"chip\":\"地铁运营中 · 末班车服务在线\",\"detail\":\"当前处于常规运营时段（06:00–23:30），距全网参考收车约 502 分钟。具体线路末班时刻请以查询结果为准。\",\"inService\":true,\"now\":\"15:07\",\"date\":\"2026-12-15\",\"open\":\"06:00\",\"c"
+  },
+  {
+    "name": "站点列表(17线)",
+    "module": "线路站点",
+    "method": "GET",
+    "path": "/api/stops",
+    "params": {},
+    "status": 200,
+    "ms": 27,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"lines\":[{\"id\":\"l1\",\"num\":\"1号线\",\"color\":\"#1E6FC4\",\"note\":\"\",\"timetableSource\":\"real\",\"stationCount\":35,\"stations\":[{\"stopId\":\"L1_M01\",\"name\":\"韦家碾\",\"seq\":1,\"branch"
+  },
+  {
+    "name": "线路列表",
+    "module": "线路站点",
+    "method": "GET",
+    "path": "/api/routes",
+    "params": {},
+    "status": 200,
+    "ms": 70,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"lines\":[{\"id\":\"l1\",\"num\":\"1号线\",\"color\":\"#1E6FC4\",\"note\":\"\",\"timetableSource\":\"real\",\"start\":\"韦家碾\",\"end\":\"五根松\",\"terminals\":[\"韦家碾\",\"科学城\",\"五根松\"],\"stationCount\":35,\""
+  },
+  {
+    "name": "车次列表",
+    "module": "线路站点",
+    "method": "GET",
+    "path": "/api/trips",
+    "params": {},
+    "status": 200,
+    "ms": 250,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"trips\":[{\"id\":\"L10119\",\"lineId\":\"l1\",\"lineNum\":\"1号线\",\"color\":\"#1E6FC4\",\"start\":\"韦家碾\",\"end\":\"华阳\",\"depTime\":\"06:02\",\"arrTime\":\"06:49\",\"type\":\"short\",\"typeText\":\"区间"
+  },
+  {
+    "name": "规划选项",
+    "module": "线路站点",
+    "method": "GET",
+    "path": "/api/plan/options",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 33,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"date\":\"2026-12-15\",\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"2026-12-15\",\"pref\":\"auto\",\"serviceIds\""
+  },
+  {
+    "name": "末班车查询(同线)",
+    "module": "末班车与换乘",
+    "method": "GET",
+    "path": "/api/last-train",
+    "params": {
+      "from": "省体育馆",
+      "to": "韦家碾"
+    },
+    "status": 200,
+    "ms": 682,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"from\":\"省体育馆\",\"to\":\"韦家碾\",\"date\":null,\"time\":null,\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"2026-12-15\",\"pref\":\"auto\",\"serviceI"
+  },
+  {
+    "name": "末班车跨线-正确拒绝",
+    "module": "末班车与换乘",
+    "method": "GET",
+    "path": "/api/last-train",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 400,
+    "ms": 18,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":400,\"data\":null,\"msg\":\"跨线路出行，请使用换乘校验接口 /api/journey\"}"
+  },
+  {
+    "name": "换乘规划",
+    "module": "末班车与换乘",
+    "method": "GET",
+    "path": "/api/journey",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 4,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"transferWalk\":\"normal\",\"date\":null,\"calendar\":\"按日期自动判定为工作日图定（含高峰加密车次）；生效服务 [DAILY, WKD]\",\"calendarInfo\":{\"date\":\"2026-12-15\",\"pref\":\"au"
+  },
+  {
+    "name": "最晚发车反推",
+    "module": "末班车与换乘",
+    "method": "GET",
+    "path": "/api/latest-departure",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 28,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"feasibleNow\":true,\"slackMinutes\":477,\"lastTrip\":{\"tripId\":\"L10246\",\"routeId\":\"l1\",\"routeNum\":\"1号线\",\"secondTripId\":\"L40254\",\"secondRouteNum\":\"4号线\",\"thirdTripId\":n"
+  },
+  {
+    "name": "日常出行计划",
+    "module": "末班车与换乘",
+    "method": "GET",
+    "path": "/api/daily/plan",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 1918,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"date\":\"2026-12-15\",\"atTime\":\"15:07\",\"mode\":\"daily\",\"basis\":\"SCHEDULE\",\"note\":\"日常出行方案：按指定时刻（默认当前）推荐首班车与最近一班，车次来自全天时刻表并经载客判定过滤；末班车安全请用「末班"
+  },
+  {
+    "name": "车次详情",
+    "module": "末班车与换乘",
+    "method": "GET",
+    "path": "/api/trip/L10246",
+    "params": {},
+    "status": 200,
+    "ms": 9,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"id\":\"L10246\",\"line\":{\"id\":\"l1\",\"num\":\"1号线\",\"color\":\"#1E6FC4\",\"note\":\"\"},\"direction\":\"韦家碾\",\"directionId\":1,\"directionText\":\"上行\",\"directionName\":\"韦家碾\",\"dir\":\"上行\",\""
+  },
+  {
+    "name": "票价估算",
+    "module": "票价与站点",
+    "method": "GET",
+    "path": "/api/fare",
+    "params": {
+      "from": "天府广场",
+      "to": "犀浦"
+    },
+    "status": 200,
+    "ms": 9,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"from\":\"天府广场\",\"to\":\"犀浦\",\"sameLine\":true,\"viaStation\":null,\"viaLine\":\"l2\",\"stations\":14,\"km\":21.7,\"fee\":6,\"basis\":\"ESTIMATED\",\"note\":\"里程按站序×平均站距 1.55km 估算，计价按成都地铁里"
+  },
+  {
+    "name": "站点信息",
+    "module": "票价与站点",
+    "method": "GET",
+    "path": "/api/station/info",
+    "params": {
+      "name": "天府广场"
+    },
+    "status": 200,
+    "ms": 70,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"name\":\"天府广场\",\"isTransfer\":true,\"lines\":[{\"lineId\":\"l1\",\"lineNum\":\"1号线\",\"color\":\"#1E6FC4\",\"seq\":7,\"isTerminal\":false,\"timetableSource\":\"real\"},{\"lineId\":\"l2\",\"lin"
+  },
+  {
+    "name": "设施点位",
+    "module": "票价与站点",
+    "method": "GET",
+    "path": "/api/facility-points",
+    "params": {
+      "station": "天府广场"
+    },
+    "status": 200,
+    "ms": 18,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{},\"msg\":null}"
+  },
+  {
+    "name": "地点搜索",
+    "module": "票价与站点",
+    "method": "GET",
+    "path": "/api/place/search",
+    "params": {
+      "keyword": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 18,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"enabled\":false,\"list\":[]},\"msg\":null}"
+  },
+  {
+    "name": "失物招领提示",
+    "module": "票价与站点",
+    "method": "GET",
+    "path": "/api/lostfound",
+    "params": {},
+    "status": 200,
+    "ms": 14,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"steps\":[\"回忆并记录丢失位置：线路、车站、车厢编号或列车方向\",\"就近前往车站客服中心现场登记寻物信息\",\"通过地铁官方 App / 官方渠道提交线上寻物申请，与各站登记信息比对\",\"贵重物品（证件、大额财物）建议同步向警方报案\"],\"note\":\"流程为通用指引，受理渠道与保管期限以所在城市地铁官方公布为准。\""
+  },
+  {
+    "name": "坑人车次统计",
+    "module": "统计与模型",
+    "method": "GET",
+    "path": "/api/stats/trap-trips",
+    "params": {},
+    "status": 200,
+    "ms": 493,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"total\":164,\"today\":164,\"serviceTrips\":4374,\"nonServiceTrips\":327,\"classifiedTrips\":4701,\"unclassifiedTrips\":0,\"lineCount\":17,\"zones\":[{\"name\":\"太平园 · 区间/支线折返终点\",\""
+  },
+  {
+    "name": "热门查询",
+    "module": "统计与模型",
+    "method": "GET",
+    "path": "/api/stats/hot-queries",
+    "params": {},
+    "status": 200,
+    "ms": 32,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":[{\"from\":\"春熙路\",\"to\":\"犀浦\",\"count\":44},{\"from\":\"天府广场\",\"to\":\"火车南站\",\"count\":27},{\"from\":\"世纪城\",\"to\":\"西博城\",\"count\":20},{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"count\":14},{\"from\":\"天府"
+  },
+  {
+    "name": "运营风险周报",
+    "module": "统计与模型",
+    "method": "GET",
+    "path": "/api/stats/risk-report",
+    "params": {},
+    "status": 200,
+    "ms": 528,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"periodDays\":7,\"generatedAt\":\"2026-12-15 15:07\",\"date\":\"2026-12-15\",\"summary\":{\"totalQueries\":123,\"noLastTrain\":5,\"noLastTrainRatio\":0.0407,\"nightQueries\":0,\"nigh"
+  },
+  {
+    "name": "模型信息",
+    "module": "统计与模型",
+    "method": "GET",
+    "path": "/api/model/info",
+    "params": {},
+    "status": 200,
+    "ms": 23,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"model\":{\"available\":true,\"modelVersion\":\"rf-v1-2026.09\",\"algorithm\":\"RandomForestClassifier\",\"featureVersion\":\"v1\",\"nEstimators\":200,\"maxDepth\":8,\"threshold\":0.3"
+  },
+  {
+    "name": "模型自检",
+    "module": "统计与模型",
+    "method": "GET",
+    "path": "/api/model/selftest",
+    "params": {},
+    "status": 200,
+    "ms": 1035,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"checked\":300,\"matched\":300,\"mismatchCount\":0,\"consistent\":true,\"featureNames\":[\"stop_count\",\"path_coverage\",\"terminus_pos_ratio\",\"reaches_terminus\",\"dep_min\",\"sp"
+  },
+  {
+    "name": "数据质量",
+    "module": "统计与模型",
+    "method": "GET",
+    "path": "/api/data/quality",
+    "params": {},
+    "status": 200,
+    "ms": 23,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"datasetVersion\":\"2026.09-v1\",\"generatedAt\":\"2026-09-23 15:01:04\",\"anomalyCount\":379,\"updatedAt\":{\"anomaly_count\":\"2026-09-23\",\"dataset_version\":\"2026-09-23\",\"gen"
+  },
+  {
+    "name": "AI问答-末班车",
+    "module": "AI助手",
+    "method": "GET",
+    "path": "/api/ai/chat",
+    "params": {
+      "q": "从省体育馆到宽窄巷子末班车几点"
+    },
+    "status": 200,
+    "ms": 25,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"question\":\"从省体育馆到宽窄巷子末班车几点\",\"intent\":{\"kind\":\"LAST_TRAIN\",\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"date\":null,\"calendar\":null,\"time\":null,\"timeNote\":null,\"tripId\":null,\"confid"
+  },
+  {
+    "name": "AI问答-帮助",
+    "module": "AI助手",
+    "method": "GET",
+    "path": "/api/ai/chat",
+    "params": {
+      "q": "帮助"
+    },
+    "status": 200,
+    "ms": 4,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"question\":\"帮助\",\"intent\":{\"kind\":\"HELP\",\"from\":null,\"to\":null,\"date\":null,\"calendar\":null,\"time\":null,\"timeNote\":null,\"tripId\":null,\"confidence\":0.55,\"source\":\"ru"
+  },
+  {
+    "name": "AI问答-模型",
+    "module": "AI助手",
+    "method": "GET",
+    "path": "/api/ai/chat",
+    "params": {
+      "q": "你的模型准确率多少"
+    },
+    "status": 200,
+    "ms": 12,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"question\":\"你的模型准确率多少\",\"intent\":{\"kind\":\"MODEL_INFO\",\"from\":null,\"to\":null,\"date\":null,\"calendar\":null,\"time\":null,\"timeNote\":null,\"tripId\":null,\"confidence\":0.55"
+  },
+  {
+    "name": "AI问答-POST多轮",
+    "module": "AI助手",
+    "method": "POST",
+    "path": "/api/ai/chat",
+    "params": {},
+    "status": 200,
+    "ms": 361,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"question\":\"从天府广场到犀浦末班车\",\"intent\":{\"kind\":\"LAST_TRAIN\",\"from\":\"天府广场\",\"to\":\"犀浦\",\"date\":null,\"calendar\":null,\"time\":null,\"timeNote\":null,\"tripId\":null,\"confidence\":"
+  },
+  {
+    "name": "天气-默认成都",
+    "module": "天气公告",
+    "method": "GET",
+    "path": "/api/weather",
+    "params": {},
+    "status": 200,
+    "ms": 1224,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"text\":\"\\uD83C\\uDF26 毛毛雨 5℃\",\"emoji\":\"\\uD83C\\uDF26\",\"desc\":\"毛毛雨\",\"temp\":5,\"tempMin\":3,\"tempMax\":5,\"tempRange\":\"3–5℃\",\"code\":51,\"tip\":\"有雨，出门记得带伞，站台口地面湿滑注意脚下。\",\"cit"
+  },
+  {
+    "name": "天气-定位北京",
+    "module": "天气公告",
+    "method": "GET",
+    "path": "/api/weather",
+    "params": {
+      "lat": 39.9042,
+      "lon": 116.4074
+    },
+    "status": 200,
+    "ms": 1830,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"text\":\"\\uD83C\\uDF24 多云 -4℃\",\"emoji\":\"\\uD83C\\uDF24\",\"desc\":\"多云\",\"temp\":-4,\"tempMin\":-11,\"tempMax\":-3,\"tempRange\":\"-11–-3℃\",\"code\":2,\"tip\":\"天气多变，出门前再确认一下天气。\",\"city"
+  },
+  {
+    "name": "天气-定位青羊区",
+    "module": "天气公告",
+    "method": "GET",
+    "path": "/api/weather",
+    "params": {
+      "lat": 30.67,
+      "lon": 104.03
+    },
+    "status": 200,
+    "ms": 542,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"text\":\"\\uD83C\\uDF26 毛毛雨 5℃\",\"emoji\":\"\\uD83C\\uDF26\",\"desc\":\"毛毛雨\",\"temp\":5,\"tempMin\":3,\"tempMax\":5,\"tempRange\":\"3–5℃\",\"code\":51,\"tip\":\"有雨，出门记得带伞，站台口地面湿滑注意脚下。\",\"cit"
+  },
+  {
+    "name": "公告列表",
+    "module": "天气公告",
+    "method": "GET",
+    "path": "/api/announcements",
+    "params": {},
+    "status": 200,
+    "ms": 4,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":[{\"type\":\"新线开通\",\"title\":\"市域（郊）铁路成眉线，全线贯通！\",\"date\":\"2026-11-23\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文。\",\"url\":\"https://www.chengdurail.com/info/1151/141054.htm\",\"basis\":"
+  },
+  {
+    "name": "登车窗口计算",
+    "module": "闭环动作",
+    "method": "GET",
+    "path": "/api/boarding-window",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 1538,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"status\":\"OK\",\"pBoard\":0.41,\"pBoardPct\":41,\"level\":\"medium\",\"actionSeconds\":28800,\"actionMinutes\":480.0,\"latestBoard\":\"23:17\",\"baseBoard"
+  },
+  {
+    "name": "闭环动作流水",
+    "module": "闭环动作",
+    "method": "GET",
+    "path": "/api/boarding-window/actions",
+    "params": {
+      "deviceId": "test-device-full",
+      "limit": 10
+    },
+    "status": 200,
+    "ms": 4,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":[],\"msg\":null}"
+  },
+  {
+    "name": "降级自检",
+    "module": "系统基础",
+    "method": "GET",
+    "path": "/api/fallback",
+    "params": {
+      "from": "省体育馆",
+      "to": "宽窄巷子"
+    },
+    "status": 200,
+    "ms": 26,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"status\":\"FEASIBLE\",\"reason\":\"ALREADY_FEASIBLE\",\"from\":\"省体育馆\",\"to\":\"宽窄巷子\",\"queriedAt\":\"15:07\",\"calendar\":null,\"calendarInfo\":null,\"assumedWalk\":8,\"assumedBuffer\":"
+  },
+  {
+    "name": "用户注册",
+    "module": "账号体系",
+    "method": "POST",
+    "path": "/api/account/register",
+    "params": {
+      "provider": "phone",
+      "identifier": "13997318475",
+      "password": "Test@123456",
+      "nickname": "全测用户"
+    },
+    "status": 200,
+    "ms": 34,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"id\":6,\"provider\":\"phone\",\"identifier\":\"139****8475\",\"nickname\":\"全测用户\",\"avatar\":null},\"msg\":null}"
+  },
+  {
+    "name": "用户登录",
+    "module": "账号体系",
+    "method": "POST",
+    "path": "/api/account/login",
+    "params": {
+      "provider": "phone",
+      "identifier": "13997318475",
+      "password": "Test@123456"
+    },
+    "status": 200,
+    "ms": 46,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"id\":6,\"provider\":\"phone\",\"identifier\":\"139****8475\",\"nickname\":\"全测用户\",\"avatar\":null,\"token\":\"de51050210c3404b933490396539b9e6e101384d9bc7474283167a71762be086\"},\""
+  },
+  {
+    "name": "末班车-缺参数拒绝",
+    "module": "参数校验",
+    "method": "GET",
+    "path": "/api/last-train",
+    "params": {},
+    "status": 400,
+    "ms": 4,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":400,\"data\":null,\"msg\":\"缺少必填参数: from\"}"
+  },
+  {
+    "name": "车次-不存在拒绝",
+    "module": "参数校验",
+    "method": "GET",
+    "path": "/api/trip/NOTEXIST",
+    "params": {},
+    "status": 404,
+    "ms": 5,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":404,\"data\":null,\"msg\":\"车次不存在\"}"
+  },
+  {
+    "name": "天气-非法坐标降级",
+    "module": "参数校验",
+    "method": "GET",
+    "path": "/api/weather",
+    "params": {
+      "lat": 999,
+      "lon": 999
+    },
+    "status": 200,
+    "ms": 29,
+    "ok": true,
+    "err": null,
+    "snippet": "{\"code\":0,\"data\":{\"text\":\"\\uD83C\\uDF26 毛毛雨 5℃\",\"emoji\":\"\\uD83C\\uDF26\",\"desc\":\"毛毛雨\",\"temp\":5,\"tempMin\":3,\"tempMax\":5,\"tempRange\":\"3–5℃\",\"code\":51,\"tip\":\"有雨，出门记得带伞，站台口地面湿滑注意脚下。\",\"cit"
+  }
+]
