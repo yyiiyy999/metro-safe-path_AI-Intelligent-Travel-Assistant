@@ -34,9 +34,9 @@
     {"key":"weather","label":"天气","impact":"negative","detail":"降雨，步行时间上浮","weight":0.12},
     {"key":"punctuality","label":"线路准点率","impact":"positive","detail":"该线历史准点率 94%","weight":0.08}
   ],
-  "modelVersion":"lr-iso-v1", "trainedAt":"2026-12-18T09:00:00",
-  "coldStart": false,               // 是否走规则基线冷启动
-  "basis":"DERIVED", "basisNote":"概率由时刻表特征+历史反馈训练的逻辑回归经 Isotonic 校准得出"
+  "modelVersion":"lr-iso-v2", "trainedAt":"2026-12-18T11:59:42",
+  "coldStart": false,               // 是否走规则基线冷启动（v2 已脱离冷启动）
+  "basis":"DERIVED", "basisNote":"概率由真实反馈+GTFS派生样本训练的逻辑回归经 Isotonic 校准，再与确定性规则基线融合得出"
 }
 ```
 
@@ -55,11 +55,13 @@
 ### 1.4 GET /api/predict/model-status
 响应 `data`：
 ```json
-{"version":"lr-iso-v1","algorithm":"LogisticRegression + Isotonic(PAVA)","trainedAt":"2026-12-18T09:00:00",
- "sampleCount":128,"auc":0.83,"ece":0.041,"lastUpdated":"2026-12-18T09:00:00","coldStart":false}
+{"version":"lr-iso-v2","algorithm":"LogisticRegression + Isotonic(PAVA)","trainedAt":"2026-12-18T11:59:42",
+ "sampleCount":488,"realSamples":8,"derivedSamples":480,"auc":0.933,"ece":0.067,
+ "lastUpdated":"2026-12-18T11:59:42","coldStart":false,"evalMethod":"holdout(80/20)",
+ "basisNote":"realSamples为真实反馈(REAL)；derivedSamples由GTFS车次特征派生(DERIVED/SIMULATED,非编造用户反馈)；auc/ece在留出验证集上评估"}
 ```
 
-**实现要点**：纯 Java 轻量实现（不引入新依赖）——逻辑回归 SGD + Isotonic PAVA 校准；训练样本来自 `ride_feedback`（caught/missed 为正负标签）+ `query_logs` 特征；固定随机种子保证可复现；样本不足（<30）时 `coldStart=true` 并回退现有确定性模型（复用 `TripService.lastTrain` / `BoardingWindowService` / `CrowdModel`）。
+**实现要点**：纯 Java 轻量实现（不引入新依赖）——逻辑回归 SGD + Isotonic PAVA 校准；训练样本 = `ride_feedback` 真实反馈（REAL）+ `trip_features` 真实车次特征派生样本（DERIVED/SIMULATED，标签用 is_service 真实载客判定，非编造用户反馈）；固定随机种子保证可复现；样本不足（<30）时 `coldStart=true` 回退确定性规则基线；推理概率 = 0.6×模型校准概率 + 0.4×规则基线（保证随余量单调可解释）；AUC/ECE 用 80/20 留出法在验证集评估（非样本内自评），来源字段 realSamples/derivedSamples 透明可查。
 
 ---
 

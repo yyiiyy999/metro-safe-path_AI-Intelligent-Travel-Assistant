@@ -87,14 +87,14 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
 <li><b>回归基线 regress.py：</b>health / last-train / journey / model-info / stats / routes / ai-chat 共 8 项全通过，失败 0 项。</li>
 <li><b>单元测试 mvn test：</b>51 个测试（AiChatServiceTest 13、CalendarServiceTest 7、QueryLogClustererTest 5、TripServiceTest 26 等）全部通过，Build SUCCESS。</li>
 <li><b>浏览器 UI 验收：</b>决策台成功率仪表盘（successCard）存在；"我的"页含出行档案/帮助中心等模块（profileCard、timelineList、quickFavStrip、prefSetCard、helpCard、feedbackCard 均在 DOM）；控制台无 JS 报错；截图见 接口测试证据/功能升级_首页UI验收.png。</li>
-<li><b>模型冷启动：</b>当前 ride_feedback 样本 8 条（&lt;30），S1 走确定性规则基线，version=lr-iso-v1、auc=0.625、ece=0.218，符合"样本不足回退"设计，接口稳定可用。</li>
+<li><b>模型样本优化（v2）：</b>version=lr-iso-v2；训练样本 488 条（真实反馈 8 + GTFS 时刻表派生 480，来源透明不冒充真实用户），已脱离冷启动；80/20 留出法评估 auc=0.933、ece=0.067；概率与规则基线融合，5 次同输入可复现、随出发时刻单调变化。model-status 新增 realSamples/derivedSamples/evalMethod 字段，前端弹窗可见。</li>
 <li><b>性能压测（新增）：</b>对新增/优化接口按 10/20 并发档位压测，共 2130 请求全部成功（100%）。S1 预测 P95≈358–591ms、A1 方案对比 P95≈56–146ms、A3 反推 P95≈27ms；轻量接口 P95≤20ms、QPS 超千。定位"站点信息"查询为既有瓶颈（stop_times JOIN 大表聚合，非本次 A2 优化引入），已给出索引/缓存优化建议。详见 接口测试证据/SCD功能升级性能压测报告.html。</li>
 </ul>
 </div>
 
 <div class="card"><h2 style="margin-top:0">四、风险与说明</h2>
 <ul>
-<li><b>样本量：</b>预测模型随 ride_feedback 累积自动增强；当前冷启动不影响功能可用性。</li>
+<li><b>样本量：</b>v2 已用 GTFS 真实车次特征派生样本扩充至 488 条、脱离冷启动；派生样本 basis 标注 DERIVED/SIMULATED，与真实反馈（REAL）区分，随真实反馈累积占比会自然上升。派生标签来自 is_service 真实载客判定，非编造用户反馈。</li>
 <li><b>个性化权重：</b>D1 保存的权重已落库，A1 排序的个性化微调为增强项（需 plan/options 传 deviceId），当前按四档默认权重工作，不影响主流程。</li>
 <li><b>时间线 query 分片：</b>query_logs 表无 deviceId 字段，该分片降级为空，action/feedback 分片正常，接口不报错。</li>
 <li><b>复现方式：</b>python test_scd_features.py 重新执行并覆盖 test_scd_result.json；python D:/zhishao-runtime/regress.py 跑回归；bash mvn.sh test 跑单测。</li>

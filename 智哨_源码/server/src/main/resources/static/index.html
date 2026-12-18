@@ -4299,8 +4299,10 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
         row('模型版本',d.version||'—')+row('算法',d.algorithm||'—')
         +row('AUC',d.auc==null?'—':d.auc)+row('ECE（校准误差）',d.ece==null?'—':d.ece)
         +row('训练样本',num(d.sampleCount)+' 条')+row('训练时间',d.trainedAt||'—')
+        +row('样本来源',num(d.realSamples)+' 条真实反馈 + '+num(d.derivedSamples)+' 条 GTFS 派生')
+        +row('评估方式',d.evalMethod||'—')
         +row('运行模式',d.coldStart?'规则基线冷启动':'已启用训练模型')
-        +'<div class="note" style="margin-top:10px">'+(d.lastUpdated?esc('最后更新：'+d.lastUpdated):'')+'</div>');
+        +'<div class="note" style="margin-top:10px">'+(d.basisNote?esc(d.basisNote):(d.lastUpdated?esc('最后更新：'+d.lastUpdated):''))+'</div>');
     }catch(e){
       openModal('预测模型状态','<div class="note">模型状态暂不可用（接口可能尚未上线）。</div>');
     }
