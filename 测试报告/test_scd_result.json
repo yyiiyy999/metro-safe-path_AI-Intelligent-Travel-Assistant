@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-18T17:00:22",
+  "runAt": "2026-12-18T17:22:39",
   "summary": {
     "total": 30,
     "pass": 30,
@@ -15,7 +15,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.062,
+      "ms": 0.071,
       "pass": true,
       "detail": "",
       "note": ""
@@ -35,7 +35,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 5.145,
+      "ms": 5.544,
       "pass": true,
       "detail": "",
       "note": ""
@@ -55,7 +55,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.071,
+      "ms": 0.057,
       "pass": true,
       "detail": "",
       "note": ""
@@ -74,7 +74,7 @@
       },
       "http": 400,
       "biz": 400,
-      "ms": 0.004,
+      "ms": 0.007,
       "pass": true,
       "detail": "",
       "note": "参数校验应返回400"
@@ -94,7 +94,7 @@
       },
       "http": 400,
       "biz": 400,
-      "ms": 0.031,
+      "ms": 0.024,
       "pass": true,
       "detail": "",
       "note": "参数校验应返回400"
@@ -114,7 +114,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.074,
+      "ms": 0.057,
       "pass": true,
       "detail": "",
       "note": "需对比两次probability是否一致"
@@ -133,7 +133,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.02,
+      "ms": 0.031,
       "pass": true,
       "detail": "",
       "note": ""
@@ -152,7 +152,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.028,
+      "ms": 0.01,
       "pass": true,
       "detail": "",
       "note": ""
@@ -165,7 +165,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.005,
+      "ms": 0.023,
       "pass": true,
       "detail": "",
       "note": ""
@@ -181,7 +181,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.061,
+      "ms": 0.037,
       "pass": true,
       "detail": "",
       "note": ""
@@ -197,7 +197,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.02,
+      "ms": 0.04,
       "pass": true,
       "detail": "",
       "note": ""
@@ -212,7 +212,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.034,
+      "ms": 0.031,
       "pass": true,
       "detail": "",
       "note": ""
@@ -227,7 +227,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.007,
+      "ms": 0.012,
       "pass": true,
       "detail": "",
       "note": ""
@@ -253,7 +253,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.042,
+      "ms": 0.039,
       "pass": true,
       "detail": "",
       "note": ""
@@ -268,7 +268,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.03,
+      "ms": 0.033,
       "pass": true,
       "detail": "",
       "note": ""
@@ -286,7 +286,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.036,
+      "ms": 0.012,
       "pass": true,
       "detail": "",
       "note": ""
@@ -299,7 +299,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.022,
+      "ms": 0.032,
       "pass": true,
       "detail": "",
       "note": ""
@@ -314,7 +314,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.006,
+      "ms": 0.032,
       "pass": true,
       "detail": "",
       "note": ""
@@ -327,7 +327,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.007,
+      "ms": 0.028,
       "pass": true,
       "detail": "count=50",
       "note": ""
@@ -346,7 +346,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.053,
+      "ms": 0.049,
       "pass": true,
       "detail": "",
       "note": ""
@@ -365,7 +365,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.039,
+      "ms": 0.022,
       "pass": true,
       "detail": "",
       "note": ""
@@ -389,7 +389,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.045,
+      "ms": 0.034,
       "pass": true,
       "detail": "",
       "note": ""
@@ -408,7 +408,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.043,
+      "ms": 0.031,
       "pass": true,
       "detail": "",
       "note": ""
@@ -427,7 +427,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.031,
+      "ms": 0.03,
       "pass": true,
       "detail": "",
       "note": ""
@@ -445,7 +445,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.019,
+      "ms": 0.008,
       "pass": true,
       "detail": "",
       "note": ""
@@ -463,7 +463,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 10.701,
+      "ms": 10.939,
       "pass": true,
       "detail": "",
       "note": ""
@@ -480,7 +480,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.237,
+      "ms": 0.231,
       "pass": true,
       "detail": "",
       "note": ""
@@ -493,7 +493,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.029,
+      "ms": 0.016,
       "pass": true,
       "detail": "",
       "note": ""
@@ -508,7 +508,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.007,
+      "ms": 0.017,
       "pass": true,
       "detail": "",
       "note": ""

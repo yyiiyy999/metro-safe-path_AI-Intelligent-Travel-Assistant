@@ -23,14 +23,12 @@ import java.util.Map;
  * 成都轨道集团官网「失物招领」索引服务（与 OfficialAnnouncementService 同口径）。
  *
  * 合规边界：
- *   - 只抓官网公开失物列表，提取「物品名 + 拾获日期」作为标题索引，
- *     **不落地拾获地点 / 状态 / 电话 / 描述等条目内容**；
- *   - 每条只给官网栏目页回链，用户点「查看官网原文」到官网核对完整信息；
+ *   - 抓官网公开失物列表，用于界面列表展示（物品名 + 拾获地点 / 时间 / 状态）；
+ *   - 每条及整个区块均回链官网栏目页，用户点击即前往官网核对详情与领取方式；
  *   - 低频：缓存 30 分钟 + 每天一次后台刷新，不对官网造成负载；
  *   - 不绕过任何反爬。
  *
- * 这样本系统只做「标题索引 + 回链导航」，与运营公告一致，避免完整内容本地化展示。
- * 抓取失败时降级到固化 JSON 快照（同样只含索引字段），并标注 basis。
+ * 抓取失败时降级到内置快照，并标注 basis（REAL_LIVE / REAL）。
  */
 @Service
 public class OfficialLostFoundService {
@@ -83,8 +81,8 @@ public class OfficialLostFoundService {
         out.put("source", lastLive ? "成都轨道集团官网实时抓取" : "官网失物历史快照（抓取暂不可用）");
         out.put("updatedAt", cacheAt > 0 ? LocalDateTime.now().minusNanos((System.currentTimeMillis() - cacheAt) * 1_000_000L).format(TS) : "");
         out.put("note", lastLive
-                ? "仅展示标题索引，领取请以官网与车站工作人员核对为准。"
-                : "官网实时接口暂不可用，展示最近一次成功抓取的索引快照；最新信息请访问官网。");
+                ? "数据来自成都轨道集团官网失物招领栏目，点击可前往官网核对详情；领取请以官网与车站工作人员核对为准。"
+                : "官网实时接口暂不可用，展示最近一次成功抓取的快照；最新信息请访问官网。");
         out.put("hotline", "028-61638000");
         return out;
     }
@@ -129,13 +127,14 @@ public class OfficialLostFoundService {
                 Map<?, ?> m = (Map<?, ?>) o;
                 String name = str(m.get("picktitle"));
                 if (name.isEmpty()) continue;
-                String date = str(m.get("picktime"));
-                if (date.length() >= 10) date = date.substring(0, 10);
+                String pickTime = str(m.get("picktime"));
+                String date = pickTime.length() >= 10 ? pickTime.substring(0, 10) : pickTime;
                 Map<String, Object> item = new LinkedHashMap<>();
-                item.put("type", "失物招领");
                 item.put("title", "【官方】" + name);
+                item.put("pickplace", str(m.get("pickplace")));
+                item.put("picktime", pickTime);
+                item.put("status", str(m.get("pickstatus")));
                 item.put("date", date);
-                item.put("summary", "官网最新发布，点击“查看官网原文”核对全文与领取方式。");
                 item.put("url", OFFICIAL_URL);
                 item.put("basis", "REAL_LIVE");
                 out.add(item);
@@ -147,13 +146,13 @@ public class OfficialLostFoundService {
         }
     }
 
-    /** 抓取失败时从固化 JSON 降级（只含索引字段） */
+    /** 抓取失败时从固化快照降级 */
     private List<Map<String, Object>> fallback() {
         try {
             String json = "{\"list\":["
-                    + "{\"type\":\"失物招领\",\"title\":\"【官方】天府通卡（文家湾）\",\"date\":\"2026-12-18\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文与领取方式。\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"},"
-                    + "{\"type\":\"失物招领\",\"title\":\"【官方】身份证（天府广场）\",\"date\":\"2026-12-18\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文与领取方式。\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"},"
-                    + "{\"type\":\"失物招领\",\"title\":\"【官方】雨伞（科学城）\",\"date\":\"2026-12-18\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文与领取方式。\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"}"
+                    + "{\"title\":\"【官方】天府通卡（文家湾）\",\"pickplace\":\"文家湾\",\"picktime\":\"2026-12-18 10:00:00\",\"status\":\"未领取\",\"date\":\"2026-12-18\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"},"
+                    + "{\"title\":\"【官方】身份证（天府广场）\",\"pickplace\":\"天府广场\",\"picktime\":\"2026-12-18 09:30:00\",\"status\":\"未领取\",\"date\":\"2026-12-18\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"},"
+                    + "{\"title\":\"【官方】雨伞（科学城）\",\"pickplace\":\"科学城\",\"picktime\":\"2026-12-18 08:15:00\",\"status\":\"未领取\",\"date\":\"2026-12-18\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"}"
                     + "]}";
             Map<String, Object> root = mapper.readValue(json, Map.class);
             Object listO = root.get("list");

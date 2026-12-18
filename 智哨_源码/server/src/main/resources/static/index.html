@@ -384,6 +384,9 @@ body.dark .ask-result{background:#141B29;color:var(--ink);border:1px solid var(-
 .me-card h3{font-size:calc(15px * var(--fs-scale));font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .fav-row,.rem-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--line);font-size:calc(13.5px * var(--fs-scale))}
 .fav-row:last-child,.rem-row:last-child{border-bottom:none}
+.lf-off-card{cursor:pointer;transition:background .15s}
+.lf-off-card:hover{background:var(--brand-soft)}
+.lf-off-card:hover .fav-row b{color:var(--brand)}
 .x{cursor:pointer;color:var(--muted);border:none;background:none;font-size:calc(16px * var(--fs-scale));transition:.15s}
 .x:hover{color:var(--risk)}
 .switch{position:relative;width:42px;height:24px;display:inline-block;flex:none}
@@ -1633,19 +1636,27 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
       if(badge){ badge.textContent=(d.basis==='REAL_LIVE'?'实时 · ':'快照 · ')+items.length+' 条'; badge.className='badge '+(d.basis==='REAL_LIVE'?'ok':'muted'); }
       if(!items.length){ box.innerHTML='<div class="note">官网暂无最新失物记录</div>'; }
       else{
-        // 与运营公告同口径：只展示标题索引 + 回链官网，不落地条目内容
-        box.innerHTML=items.slice(0,20).map(it=>`
-          <div class="notice-card">
-            <div class="notice-meta"><span class="tag">${esc(it.type||'失物招领')}</span>${it.date?`<span class="date">${esc(it.date)}</span>`:''}${it.basis==='REAL_LIVE'?'<span class="badge ok" style="font-size:calc(10px * var(--fs-scale))">实时</span>':''}</div>
-            <div class="notice-title">${esc(it.title||'')}</div>
-            ${it.summary?`<div class="notice-summary">${esc(it.summary)}</div>`:''}
-            ${it.url?`<a class="notice-link" href="${esc(it.url)}" target="_blank" rel="noopener">查看官网原文 ›</a>`:''}
-          </div>`).join('');
+        // 保留原来的列表样式（物品名 + 地点·时间·状态），整块可点击跳官网
+        box.innerHTML=items.slice(0,20).map(it=>{
+          const title=esc(String(it.title||'').replace(/^【官方】/,''));
+          const place=esc(it.pickplace||''), time=esc(it.picktime||''), status=esc(it.status||'');
+          return '<div class="fav-row" style="align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'
+            + '<div style="flex:1;min-width:0"><b style="font-size:calc(13px * var(--fs-scale))">'+title+'</b>'
+            + '<div class="muted" style="font-size:calc(11px * var(--fs-scale))">'+place+(time?' · '+time:'')+(status?' · '+status:'')+'</div></div></div>';
+        }).join('');
       }
-      if(note) note.textContent=(d.basis==='REAL_LIVE'?'实时抓取':'快照')+' · '+esc((items[0]&&items[0].sourceNote)||d.note||'');
+      if(note) note.textContent=(d.basis==='REAL_LIVE'?'实时抓取':'快照')+' · '+esc(d.note||'')+'（更新于 '+esc(d.updatedAt||'')+'）';
     }catch(e){
       box.innerHTML='<div class="note">官方失物服务暂不可用，请访问官网或致电 028-61638000。</div>';
       if(badge) badge.textContent='暂不可用';
+    }
+    // 整张卡片可点击跳转官网（标题/列表/空白区均可触发），避免内部链接与卡片重复弹窗
+    const card=$('#lfOffCard');
+    if(card && !card.dataset.bound){
+      card.dataset.bound='1';
+      const OFF='https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791';
+      card.addEventListener('click',e=>{ window.open(OFF,'_blank','noopener'); });
+      card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); window.open(OFF,'_blank','noopener'); } });
     }
   }
   async function openLFRoom(){
@@ -1822,6 +1833,13 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
     let d;
     try{ d=await get('/api/lf/post?id='+id,10000); }
     catch(e){ toast(e.message||'加载失败'); return; }
+    // 官方帖子：不在本地展示完整内容，直接跳官网核对（与其他官方信息口径一致）
+    if(String(d.realName||'')==='成都轨道集团'){
+      $('#modalMask').classList.add('hidden');
+      window.open('https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791','_blank','noopener');
+      toast('已前往官网核对失物详情');
+      return;
+    }
     const media=d.media||[];
     const mediaHtml=media.map(m=>m.mediaType==='video'
       ? `<video src="/api/lf/media/${encodeURIComponent(m.fileName)}" controls></video>`
@@ -1984,9 +2002,9 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
           <b style="color:var(--ink)">在地铁丢了东西？按这四步走：</b><br/><br/>
           ${d.steps.map((s,i)=>`${i+1}. ${esc(s)}`).join('<br/>')}<br/><br/>
           <b style="color:var(--ink)">小贴士</b>：安检口、车厢连接处、座位缝隙是高频遗失点；深夜乘车下车前回头看一眼座位。</div>
-          <div class="card" style="margin-top:12px;padding:14px 16px">
+          <div class="card lf-off-card" id="lfOffCard" style="margin-top:12px;padding:14px 16px" title="点击查看官网失物招领详情">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <h3 style="margin:0;font-size:calc(14px * var(--fs-scale))">官方失物索引 <span class="note" style="font-size:calc(11px * var(--fs-scale))">成都轨道集团官网 · 点击回链核对</span></h3>
+              <h3 style="margin:0;font-size:calc(14px * var(--fs-scale))">官方实时失物 <span class="note" style="font-size:calc(11px * var(--fs-scale))">成都轨道集团官网 · 点击前往官网核对</span></h3>
               <span id="lfOffBadge" class="badge muted" style="font-size:calc(10px * var(--fs-scale))">加载中…</span>
             </div>
             <div id="lfOffList" style="margin-top:10px;max-height:300px;overflow:auto" aria-live="polite" role="status">正在获取官网最新失物…</div>
