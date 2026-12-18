@@ -137,3 +137,33 @@
 - **前端文件**：只改 `server/src/main/resources/static/index.html` 单文件。
 - 前端所有新功能调用上述契约；**接口不可用时必须优雅降级**（显示提示/隐藏模块），不得白屏或报错外泄。
 - 新增 UI 入口：首页决策台加"成功率仪表盘"卡片；"我的"页加常用路线/时间线/偏好设置/帮助/反馈入口；底部 tabbar 保持现有 5 个 tab，不改变主导航结构。
+
+---
+
+## 六、官方失物招领实时更新（2026-12-18 追加，P1）
+
+### 6.1 GET /api/lf/official
+参数：`line`（可选，线路号如 `5`；官网数据无线路字段，由拾获地点经 StopMapper 反查推断，查不到则只在"全部"展示）
+
+响应 `data`：
+```json
+{
+  "items": [
+    {"title":"【官方】手推车","pickplace":"华桂路","picktime":"2026-12-18 14:46:01",
+     "status":"未领取","telephone":"028-61638000","desc":"--","lineKey":"5","basis":"REAL_LIVE"}
+  ],
+  "count": 50, "basis": "REAL_LIVE",
+  "source": "成都轨道集团官网实时抓取",
+  "updatedAt": "2026-12-18 14:51:12",
+  "note": "数据来自成都轨道集团官网失物招领栏目，领取请以官网与车站工作人员核对为准。",
+  "hotline": "028-61638000"
+}
+```
+
+**实现要点**：
+- 新建 `OfficialLostFoundService`：POST 抓官网公开接口 `https://www.chengdurail.com/system/resource/cddt/getLostAndFound.jsp`（参数 `pageSize/page/keyWord`），只取物品名/拾获时间/地点/状态/电话，不落地正文、不绕过反爬。
+- 低频：30 分钟缓存 + 每天 06:12 定时刷新（`@Scheduled`），不给官网造成负载。
+- 失败降级：抓取失败时返回固化快照 `data/official_lostfound.json`（50 条真实历史数据），`basis` 标为 `REAL`、source 标注"快照"，前端同时显示降级提示。
+- 数据分级：实时抓取标 `REAL_LIVE`，快照标 `REAL`；两者都在 UI 显示来源徽章与更新时间。
+- `lineKey` 由拾获地点经 `StopMapper.findLineIdsByStopName()` 推断（非官网原始数据，仅用于前端分组筛选）。
+- 前端入口：失物招领指引弹窗新增"官方实时失物"区块，展示实时/快照徽章、条目列表、更新时间、服务热线；接口失败优雅降级不白屏。

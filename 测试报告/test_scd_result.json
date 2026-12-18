@@ -1,8 +1,8 @@
 {
-  "runAt": "2026-12-18T12:06:54",
+  "runAt": "2026-12-18T14:57:38",
   "summary": {
-    "total": 27,
-    "pass": 27,
+    "total": 30,
+    "pass": 30,
     "fail": 0,
     "skip": 0
   },
@@ -15,7 +15,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 2.06,
+      "ms": 0.06,
       "pass": true,
       "detail": "",
       "note": ""
@@ -35,7 +35,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 9.138,
+      "ms": 0.046,
       "pass": true,
       "detail": "",
       "note": ""
@@ -55,7 +55,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.053,
+      "ms": 0.062,
       "pass": true,
       "detail": "",
       "note": ""
@@ -74,7 +74,7 @@
       },
       "http": 400,
       "biz": 400,
-      "ms": 0.027,
+      "ms": 0.025,
       "pass": true,
       "detail": "",
       "note": "参数校验应返回400"
@@ -94,7 +94,7 @@
       },
       "http": 400,
       "biz": 400,
-      "ms": 0.008,
+      "ms": 0.03,
       "pass": true,
       "detail": "",
       "note": "参数校验应返回400"
@@ -114,7 +114,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.068,
+      "ms": 0.064,
       "pass": true,
       "detail": "",
       "note": "需对比两次probability是否一致"
@@ -133,7 +133,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.018,
+      "ms": 0.038,
       "pass": true,
       "detail": "",
       "note": ""
@@ -152,7 +152,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.008,
+      "ms": 0.005,
       "pass": true,
       "detail": "",
       "note": ""
@@ -165,7 +165,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.004,
+      "ms": 0.003,
       "pass": true,
       "detail": "",
       "note": ""
@@ -181,7 +181,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.14,
+      "ms": 0.019,
       "pass": true,
       "detail": "",
       "note": ""
@@ -197,7 +197,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.034,
+      "ms": 0.038,
       "pass": true,
       "detail": "",
       "note": ""
@@ -212,7 +212,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.033,
+      "ms": 0.015,
       "pass": true,
       "detail": "",
       "note": ""
@@ -227,7 +227,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.024,
+      "ms": 0.005,
       "pass": true,
       "detail": "",
       "note": ""
@@ -253,7 +253,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.079,
+      "ms": 0.03,
       "pass": true,
       "detail": "",
       "note": ""
@@ -268,7 +268,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.007,
+      "ms": 0.008,
       "pass": true,
       "detail": "",
       "note": ""
@@ -286,9 +286,50 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.017,
+      "ms": 0.007,
       "pass": true,
       "detail": "",
+      "note": ""
+    },
+    {
+      "name": "官方失物-正常 实时列表",
+      "path": "/api/lf/official",
+      "method": "GET",
+      "params": null,
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.028,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "官方失物-边界 按线路筛选",
+      "path": "/api/lf/official",
+      "method": "GET",
+      "params": {
+        "line": "5"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.016,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "官方失物-缓存命中",
+      "path": "/api/lf/official",
+      "method": "GET",
+      "params": null,
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.016,
+      "pass": true,
+      "detail": "count=50",
       "note": ""
     },
     {
@@ -305,7 +346,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.047,
+      "ms": 0.046,
       "pass": true,
       "detail": "",
       "note": ""
@@ -324,7 +365,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.042,
+      "ms": 0.028,
       "pass": true,
       "detail": "",
       "note": ""
@@ -348,7 +389,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.022,
+      "ms": 0.033,
       "pass": true,
       "detail": "",
       "note": ""
@@ -367,7 +408,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.041,
+      "ms": 0.029,
       "pass": true,
       "detail": "",
       "note": ""
@@ -386,7 +427,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.046,
+      "ms": 0.035,
       "pass": true,
       "detail": "",
       "note": ""
@@ -404,7 +445,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.015,
+      "ms": 0.006,
       "pass": true,
       "detail": "",
       "note": ""
@@ -422,7 +463,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 10.495,
+      "ms": 0.025,
       "pass": true,
       "detail": "",
       "note": ""
@@ -439,7 +480,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.309,
+      "ms": 0.216,
       "pass": true,
       "detail": "",
       "note": ""
@@ -452,7 +493,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 5.08,
+      "ms": 0.029,
       "pass": true,
       "detail": "",
       "note": ""
@@ -467,7 +508,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.176,
+      "ms": 0.017,
       "pass": true,
       "detail": "",
       "note": ""

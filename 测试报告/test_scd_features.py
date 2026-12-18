@@ -138,6 +138,21 @@ def main():
          body={"deviceId": DEV, "category": "功能建议", "content": "自动化测试反馈", "contact": ""},
          check=lambda d: has(d, "id", "createdAt", "status"))
 
+    # ---------- 3.5 官方失物实时更新 ----------
+    print("\n[3.5] 官方失物实时更新（API-074）")
+    ok_off, j_off = case("官方失物-正常 实时列表", "/api/lf/official",
+                         check=lambda d: has(d, "items", "count", "basis", "source", "updatedAt", "hotline"))
+    if ok_off:
+        od = j_off["data"]
+        print("      basis=%s count=%s source=%s 最新=%s" % (
+            od.get("basis"), od.get("count"), od.get("source"),
+            (od.get("items") or [{}])[0].get("title", "")))
+    case("官方失物-边界 按线路筛选", "/api/lf/official", params={"line": "5"},
+         check=lambda d: has(d, "items", "count"))
+    case("官方失物-缓存命中", "/api/lf/official",
+         check=lambda d: (has(d, "items")[0] and d.get("count", 0) > 0,
+                          "count=%s" % d.get("count", 0)))
+
     # ---------- 4. A1 排序可复现 ----------
     print("\n[4] A 级算法 可复现性与契约")
     plan_params = {"from": "春熙路", "to": "犀浦", "date": TODAY, "calendar": "WKD", "mode": "crowd"}

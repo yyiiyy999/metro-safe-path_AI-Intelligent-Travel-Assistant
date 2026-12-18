@@ -69,7 +69,8 @@ public class HealthController {
                 ep("/api/profile/timeline", "GET", "C1 出行档案历史时间线（查询/动作/反馈）"),
                 ep("/api/profile/summary", "GET", "C1 出行统计摘要"),
                 ep("/api/settings/preferences", "GET/PUT", "D1 偏好设置读写"),
-                ep("/api/feedback/submit", "POST", "D3 系统意见反馈提交")));
+                ep("/api/feedback/submit", "POST", "D3 系统意见反馈提交"),
+                ep("/api/lf/official", "GET", "官网官方失物招领实时抓取（30分钟缓存+降级快照）")));
         return ApiResponse.ok(data);
     }
 

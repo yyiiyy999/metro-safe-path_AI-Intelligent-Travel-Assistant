@@ -35,7 +35,7 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
 
 <div class="card"><h2 style="margin-top:0">一、测试范围与结论</h2>
 <div class="bar"><i style="width:100.0%"></i></div>
-<p>本轮共执行 <b>27</b> 项接口/功能测试，通过 <b style="color:#059669">27</b> 项，失败 <b>0</b> 项，通过率 <b>100.0%</b>。
+<p>本轮共执行 <b>30</b> 项接口/功能测试，通过 <b style="color:#059669">30</b> 项，失败 <b>0</b> 项，通过率 <b>100.0%</b>。
 另运行原有回归基线（失败 0 项）、单元测试（51 个全过）、浏览器 UI 验收（无 JS 报错）。</p>
 <div class="note"><b>测试分层：</b>① S1 预测正常/边界/异常/可复现；② C1 时间线与统计；③ D 级偏好读写与反馈提交；④ A 级算法可复现性与四档契约；⑤ 既有核心接口回归。异常场景按参数校验返回 400 判定为通过。</div>
 </div>
@@ -89,6 +89,7 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
 <li><b>浏览器 UI 验收：</b>决策台成功率仪表盘（successCard）存在；"我的"页含出行档案/帮助中心等模块（profileCard、timelineList、quickFavStrip、prefSetCard、helpCard、feedbackCard 均在 DOM）；控制台无 JS 报错；截图见 接口测试证据/功能升级_首页UI验收.png。</li>
 <li><b>模型样本优化（v2）：</b>version=lr-iso-v2；训练样本 488 条（真实反馈 8 + GTFS 时刻表派生 480，来源透明不冒充真实用户），已脱离冷启动；80/20 留出法评估 auc=0.933、ece=0.067；概率与规则基线融合，5 次同输入可复现、随出发时刻单调变化。model-status 新增 realSamples/derivedSamples/evalMethod 字段，前端弹窗可见。</li>
 <li><b>性能压测（新增）：</b>对新增/优化接口按 10/20 并发档位压测，共 2130 请求全部成功（100%）。S1 预测 P95≈358–591ms、A1 方案对比 P95≈56–146ms、A3 反推 P95≈27ms；轻量接口 P95≤20ms、QPS 超千。定位"站点信息"查询为既有瓶颈（stop_times JOIN 大表聚合，非本次 A2 优化引入），已给出索引/缓存优化建议。详见 接口测试证据/SCD功能升级性能压测报告.html。</li>
+<li><b>官方失物实时更新（新增）：</b>GET /api/lf/official 实测 basis=REAL_LIVE、50 条、最新条目为当日 14:46（手推车/华桂路），确认真实时抓取；缓存命中第二次 4.1ms（首次 48.3ms）；50 条全部经站点映射推断出线路，line=5 筛出 15 条；失败降级快照 official_lostfound.json（50 条真实历史）备用。回归基线 0 失败、30 项接口测试全过、浏览器 UI 显示"实时 · 50 条"徽章且无 JS 报错，截图见 接口测试证据/官方失物实时更新_UI验收.png。</li>
 </ul>
 </div>
 

@@ -1619,6 +1619,30 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
         <div style="text-align:center;margin-top:16px"><button class="btn" id="lfLoginBtn">去登录 / 注册</button></div>`);
     const b=$('#lfLoginBtn'); if(b) b.addEventListener('click',()=>{ $('#modalMask').classList.add('hidden'); openAuth('login'); });
   }
+  async function loadOfficialLostFound(){
+    const box=$('#lfOffList'), badge=$('#lfOffBadge'), note=$('#lfOffNote');
+    if(!box) return;
+    try{
+      const d=await get('/api/lf/official',10000);
+      if(!d){ box.innerHTML='<div class="note">官方失物暂不可用</div>'; if(badge) badge.textContent='暂不可用'; return; }
+      const items=d.items||[];
+      if(badge){ badge.textContent=(d.basis==='REAL_LIVE'?'实时 · ':'快照 · ')+items.length+' 条'; badge.className='badge '+(d.basis==='REAL_LIVE'?'ok':'muted'); }
+      if(!items.length){ box.innerHTML='<div class="note">官网暂无最新失物记录</div>'; }
+      else{
+        box.innerHTML=items.slice(0,20).map(it=>{
+          const place=esc(it.pickplace||''), title=esc(String(it.title||'').replace(/^【官方】/,''));
+          const time=esc(it.picktime||''), status=esc(it.status||'');
+          return '<div class="fav-row" style="align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'
+            + '<div style="flex:1;min-width:0"><b style="font-size:13px">'+title+'</b>'
+            + '<div class="muted" style="font-size:11px">'+place+(time?' · '+time:'')+(status?' · '+status:'')+'</div></div></div>';
+        }).join('');
+      }
+      if(note) note.textContent=(d.note||'')+(d.updatedAt?'（更新于 '+d.updatedAt+'）':'');
+    }catch(e){
+      box.innerHTML='<div class="note">官方失物服务暂不可用，请访问官网或致电 028-61638000。</div>';
+      if(badge) badge.textContent='暂不可用';
+    }
+  }
   async function openLFRoom(){
     lfModal('失物互助 · 线路频道', '<div class="note">加载频道中…</div>');
     let d;
@@ -1955,10 +1979,19 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
           <b style="color:var(--ink)">在地铁丢了东西？按这四步走：</b><br/><br/>
           ${d.steps.map((s,i)=>`${i+1}. ${esc(s)}`).join('<br/>')}<br/><br/>
           <b style="color:var(--ink)">小贴士</b>：安检口、车厢连接处、座位缝隙是高频遗失点；深夜乘车下车前回头看一眼座位。</div>
+          <div class="card" style="margin-top:12px;padding:14px 16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <h3 style="margin:0;font-size:14px">官方实时失物 <span class="note" style="font-size:11px">成都轨道集团官网</span></h3>
+              <span id="lfOffBadge" class="badge muted" style="font-size:10px">加载中…</span>
+            </div>
+            <div id="lfOffList" style="margin-top:10px;max-height:220px;overflow:auto" aria-live="polite" role="status">正在获取官网最新失物…</div>
+            <div id="lfOffNote" class="note" style="margin-top:8px;font-size:11px"></div>
+          </div>
           <div class="note" style="margin-top:8px">${esc(d.note||'')}</div>
           <button class="lf-enter" id="lfEnterBtn">🔎 进入线路失物互助频道（实名）</button>
           <div class="note" style="margin-top:8px;font-size:11px">互助频道按线路划分，注册并实名后可发布寻物启事 / 失物招领，与其他乘客互相帮助。</div>`);
         const lb=$('#lfEnterBtn'); if(lb) lb.addEventListener('click',()=>{ $('#modalMask').classList.add('hidden'); openLFRoom(); });
+        loadOfficialLostFound();
       }catch(e){
         openModal('失物招领', '<div class="note">指引加载失败，请稍后重试或直接联系车站客服中心。</div>');
       }

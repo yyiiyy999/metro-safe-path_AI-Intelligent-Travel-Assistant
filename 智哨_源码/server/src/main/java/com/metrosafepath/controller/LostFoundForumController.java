@@ -2,6 +2,7 @@ package com.metrosafepath.controller;
 
 import com.metrosafepath.common.ApiResponse;
 import com.metrosafepath.service.LostFoundService;
+import com.metrosafepath.service.OfficialLostFoundService;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,8 +27,21 @@ import java.nio.file.Path;
 public class LostFoundForumController {
 
     private final LostFoundService service;
+    private final OfficialLostFoundService officialLostFoundService;
 
-    public LostFoundForumController(LostFoundService service) { this.service = service; }
+    public LostFoundForumController(LostFoundService service, OfficialLostFoundService officialLostFoundService) {
+        this.service = service;
+        this.officialLostFoundService = officialLostFoundService;
+    }
+
+    /**
+     * 官网官方失物招领（实时抓取 + 30 分钟缓存 + 失败降级快照）。
+     * GET /api/lf/official?line=1   按线路筛选（官网数据无线路字段，留空则全部展示）
+     */
+    @GetMapping("/official")
+    public ApiResponse official(@RequestParam(value = "line", required = false) String line) {
+        return ApiResponse.ok(officialLostFoundService.latest(line));
+    }
 
     @GetMapping("/posts")
     public ApiResponse posts(@RequestHeader(value = "X-Auth-Token", required = false) String token,

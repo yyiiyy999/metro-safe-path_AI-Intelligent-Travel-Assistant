@@ -63,6 +63,7 @@
 <tr><td>B30</td><td>意见反馈与系统状态页</td><td>D</td><td><span class="tag done">完成</span></td><td>反馈表单落库+健康徽章+版本号</td><td>API-073、index.html feedbackCard</td></tr>
 <tr><td>B31</td><td>A1 四档排序改多目标加权评分</td><td>A</td><td><span class="tag done">完成</span></td><td>归一化加权评分，四档不同权重向量，同输入同输出，保留安全约束</td><td>RoutePlanService.applyScores()</td></tr>
 <tr><td>B32</td><td>A2 拥挤度分钟粒度曲线 + A3 动态安全余量</td><td>A</td><td><span class="tag done">完成</span></td><td>分段客流曲线+线路数/星期修正；步行缓冲动态保守化</td><td>CrowdModel、BoardingWindowService</td></tr>
+<tr><td>B33</td><td>官方失物招领实时更新</td><td>B</td><td><span class="tag done">完成</span></td><td>实时抓官网失物接口，30分钟缓存+定时刷新+失败降级50条快照，basis分级，UI实时徽章</td><td>OfficialLostFoundService、API-074、官方失物实时更新_UI验收.png</td></tr>
 </table>
 <div class="note">本周状态：动态登车窗口与动作存储已合并；公告实时抓取已推送远端（commit 1d6cb29）；新增乘车结果回流（3接口+前端反馈条+到点主动提醒升级）。<b>本期优先</b>：B16 真实用户记录；核心流程、可回查证据与结果闭环均已完成。</div>
 </div>
@@ -81,7 +82,7 @@
 <tr><td>S8</td><td>12-17</td><td>后台提醒</td><td>服务端定时扫描+Service Worker后台通知</td><td><span class="tag done">完成</span></td><td>sw.js、ReminderPush三件套、API-063~065、66接口测试报告</td></tr>
 <tr><td>S9</td><td>12-18</td><td>S级预测引擎 + A1排序</td><td>S1预测引擎4接口+成功率仪表盘，A1多目标加权评分</td><td><span class="tag done">完成</span></td><td>API-066~069、model-status、test_scd_result.json</td></tr>
 <tr><td>S10</td><td>12-18</td><td>C级基础功能 + A2/A3算法</td><td>C1时间线、C2常用路线、C3运营信息，A2拥挤度曲线、A3动态余量</td><td><span class="tag done">完成</span></td><td>API-070/071、CrowdModel、BoardingWindowService</td></tr>
-<tr><td>S11</td><td>12-18</td><td>D级基础功能 + 全量测试 + 文档</td><td>D1偏好、D2帮助、D3反馈系统状态，27项接口测试+回归+51单测+UI验收</td><td><span class="tag done">完成</span></td><td>API-072/073、test_scd_result.json(27/27)、功能升级_首页UI验收.png</td></tr>
+<tr><td>S11</td><td>12-18</td><td>D级基础功能 + 全量测试 + 文档</td><td>D1偏好、D2帮助、D3反馈系统状态，27项接口测试+回归+51单测+UI验收</td><td><span class="tag done">完成</span></td><td>API-072/073、test_scd_result.json(30/30)、功能升级_首页UI验收.png</td></tr>
 </table>
 <h3>本周（S5·12-16~12-22）任务明细</h3>
 <table>
@@ -103,7 +104,7 @@
 <tr><td>后端开发 A</td><td>判定链路、换乘校验、数据模型、车站服务、运营观测、A级算法优化</td><td>GTFS三层模型、末班车反推、坑人车次告警；StationInfoService、StatsController；A1多目标加权评分、A2分钟粒度客流曲线、A3动态安全余量</td><td>S1/S2/S3/S4 接口 + 回归基线、commit c42a61e</td></tr>
 <tr><td>后端开发 B</td><td>动态窗口、闭环动作、公告抓取、AI助手、S1预测引擎、C/D级接口</td><td>BoardingWindowService、BoardingActionService、OfficialAnnouncementService、AiChatController；PredictionService、ProfileService、PreferenceStore（S1/C1/D1/D3）</td><td>commit e0be717、API-066~073</td></tr>
 <tr><td>前端开发</td><td>末班车安全页 H5 + 本轮 S/C/D 全部 UI</td><td>动态窗口卡、三个真实按钮、公告按日期倒序/实时标注；S1成功率仪表盘、C1出行档案、C2常用路线、C3运营信息、D1偏好、D2帮助、D3反馈</td><td>static/index.html（已推送 commit e9b484f）、功能升级_首页UI验收.png</td></tr>
-<tr><td>测试/QA</td><td>回归基线、接口测试、闭环验证、性能压测</td><td>10项回归基线、65接口冒烟、图3三项闭环验证、性能压测；本轮27项接口测试27/27通过</td><td>接口测试报告、closure_verification.json、性能压测报告、test_scd_result.json</td></tr>
+<tr><td>测试/QA</td><td>回归基线、接口测试、闭环验证、性能压测</td><td>10项回归基线、65接口冒烟、图3三项闭环验证、性能压测；本轮27项接口测试30/30通过</td><td>接口测试报告、closure_verification.json、性能压测报告、test_scd_result.json</td></tr>
 <tr><td>文档/PM</td><td>需求、竞品、团队材料</td><td>需求分析报告、竞品调研报告、待办与Sprint记录；本轮文档同步与接口契约</td><td>本目录文档、接口契约_SCD功能与A级优化.md</td></tr>
 </table>
 <div class="tip">说明：本团队共 5 人——后端开发 2 人、前端开发 1 人、测试/QA 1 人、文档/PM 1 人。如上为基于仓库提交记录与交付物还原的分工视图。正式提交时请每位成员补充本人真实姓名与可核验的 commit 哈希/PR 编号，评分依据"分工、合并、测试和复盘"四类材料。</div>
