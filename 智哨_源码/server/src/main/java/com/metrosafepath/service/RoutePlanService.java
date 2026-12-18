@@ -51,6 +51,17 @@ public class RoutePlanService {
         MODE_LABEL.put(MODE_CROWD, "避开拥挤");
     }
 
+    /**
+     * A1 多目标权重向量：{安全余量, −耗时, −换乘, −拥挤}。
+     * 四档用不同权重：safe 偏重余量、fast 偏重耗时、transfer 偏重换乘、crowd 偏重拥挤。
+     * 各指标先归一化到 0–1 再加权，Score 越高越优先。
+     */
+    private static final Map<String, double[]> WEIGHTS = Map.of(
+            MODE_SAFE, new double[]{0.55, 0.15, 0.15, 0.15},
+            MODE_FAST, new double[]{0.15, 0.60, 0.15, 0.10},
+            MODE_TRANSFER, new double[]{0.15, 0.15, 0.60, 0.10},
+            MODE_CROWD, new double[]{0.15, 0.15, 0.10, 0.60});
+
     private final TripService tripService;
     private final StopMapper stopMapper;
     private final RouteMapper routeMapper;
@@ -179,6 +190,7 @@ public class RoutePlanService {
         // 而不是让用户以为换了偏好却没生效
         opt.put("tags", List.of("直达", "0 次换乘"));
         options.add(opt);
+        applyScores(options, mode);
         out.put("options", options);
         out.put("recommended", "o1");
         out.put("none", false);
@@ -257,6 +269,9 @@ public class RoutePlanService {
             opt.put("legs", legs);
             options.add(opt);
         }
+
+        // A1：在候选集上统一计算多目标综合分（只新增字段，不删旧字段）
+        applyScores(options, mode);
 
         // 可赶上 / 已错过 分组：已错过的方案不参与"推荐"，但保留给用户看
         List<Map<String, Object>> catchable = new ArrayList<>();
@@ -397,25 +412,68 @@ public class RoutePlanService {
         return o;
     }
 
+    /**
+     * A1：多目标加权评分排序（替代原单指标字典序）。
+     * 分数已由 applyScores 写入每个 option；并列时按最晚出发兜底，保证同输入同输出。
+     * catchable / missed / overLimit 分组与拥挤模式的时间容忍逻辑均保持不变。
+     */
     private Comparator<Map<String, Object>> comparatorOf(String mode) {
-        if (MODE_FAST.equals(mode)) {
-            // 用时最短：耗时优先；同耗时取更晚出发（能多睡一会儿）
-            return Comparator.<Map<String, Object>>comparingInt(o -> intOf(o.get("totalMin")))
-                    .thenComparing(o -> -intOf(o.get("latestDepartureMin")));
+        return (a, b) -> {
+            int c = Double.compare(doubleOf(b.get("score")), doubleOf(a.get("score")));
+            if (c != 0) {
+                return c;
+            }
+            return Integer.compare(intOf(b.get("latestDepartureMin")),
+                    intOf(a.get("latestDepartureMin")));
+        };
+    }
+
+    /**
+     * A1：计算综合分 Score = w1·余量 + w2·(−耗时) + w3·(−换乘) + w4·(−拥挤)。
+     * 四项指标先归一化到 0–1（余量越大越好，其余越小越好），再按档位权重求和。
+     * 新增 score / scoreBreakdown 两个可选字段（只增不删，旧字段语义不变）。
+     */
+    private void applyScores(List<Map<String, Object>> options, String mode) {
+        double[] w = WEIGHTS.getOrDefault(mode, WEIGHTS.get(MODE_SAFE));
+        for (Map<String, Object> o : options) {
+            double slack = clamp01(intOf(o.get("slackMin")) / 30.0);
+            double time = clamp01(1 - intOf(o.get("totalMin")) / 180.0);
+            double transfer = clamp01(1 - intOf(o.get("transferCount")) / 2.0);
+            double crowd = clamp01(1 - intOf(o.get("crowdIndex")) / 100.0);
+            double sSlack = w[0] * slack;
+            double sTime = w[1] * time;
+            double sTransfer = w[2] * transfer;
+            double sCrowd = w[3] * crowd;
+            o.put("score", round4(sSlack + sTime + sTransfer + sCrowd));
+            Map<String, Object> bd = new LinkedHashMap<>();
+            bd.put("slack", round4(sSlack));
+            bd.put("time", round4(sTime));
+            bd.put("transfer", round4(sTransfer));
+            bd.put("crowd", round4(sCrowd));
+            o.put("scoreBreakdown", bd);
         }
-        if (MODE_TRANSFER.equals(mode)) {
-            return Comparator.<Map<String, Object>>comparingInt(o -> intOf(o.get("transferCount")))
-                    .thenComparingInt(o -> intOf(o.get("totalMin")))
-                    .thenComparing(o -> -intOf(o.get("latestDepartureMin")));
+    }
+
+    private static double clamp01(double v) {
+        return Math.max(0, Math.min(1, v));
+    }
+
+    private static double round4(double v) {
+        return Math.round(v * 10000.0) / 10000.0;
+    }
+
+    private static double doubleOf(Object o) {
+        if (o instanceof Number n) {
+            return n.doubleValue();
         }
-        if (MODE_CROWD.equals(mode)) {
-            return Comparator.<Map<String, Object>>comparingInt(o -> intOf(o.get("crowdIndex")))
-                    .thenComparingInt(o -> intOf(o.get("totalMin")))
-                    .thenComparing(o -> -intOf(o.get("latestDepartureMin")));
+        if (o instanceof String s) {
+            try {
+                return Double.parseDouble(s.trim());
+            } catch (NumberFormatException ignored) {
+                return 0.0;
+            }
         }
-        // safe：越晚能出发越优先，同出发时刻取耗时短的
-        return Comparator.<Map<String, Object>>comparingInt(o -> -intOf(o.get("latestDepartureMin")))
-                .thenComparingInt(o -> intOf(o.get("totalMin")));
+        return 0.0;
     }
 
     private Map<String, Object> stats(List<Map<String, Object>> options) {

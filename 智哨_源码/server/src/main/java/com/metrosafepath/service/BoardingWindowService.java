@@ -27,13 +27,19 @@ public class BoardingWindowService {
     private final LatestDepartureService latestDepartureService;
     private final FallbackService fallbackService;
     private final StationInfoService stationInfoService;
+    private final WeatherService weatherService;
+    private final TransferTimeService transferTimeService;
 
     public BoardingWindowService(LatestDepartureService latestDepartureService,
                                  FallbackService fallbackService,
-                                 StationInfoService stationInfoService) {
+                                 StationInfoService stationInfoService,
+                                 WeatherService weatherService,
+                                 TransferTimeService transferTimeService) {
         this.latestDepartureService = latestDepartureService;
         this.fallbackService = fallbackService;
         this.stationInfoService = stationInfoService;
+        this.weatherService = weatherService;
+        this.transferTimeService = transferTimeService;
     }
 
     /** 个人状态 → 步速系数 / 登车折减系数 */
@@ -89,7 +95,10 @@ public class BoardingWindowService {
         Map<String, Object> times = asMap(latest.get("times"));
         int nowMin = LatestDepartureService.resolveNow(time);
         double effWalk = walkMin * paceFactor + (crowdVal > 60 ? (crowdVal - 60) / 10.0 : 0);
-        int effBuffer = bufferMin + (crowdVal > 75 ? 1 : 0);
+        int baseBuffer = bufferMin + (crowdVal > 75 ? 1 : 0);
+        // A3：动态保守余量（换乘站特性 + 天气），只增不减，避免把"赶得上"判乐观
+        int bufferDynamicAdd = dynamicBufferAdd(from);
+        int effBuffer = baseBuffer + bufferDynamicAdd;
 
         String latestBoard = times == null ? null : String.valueOf(times.getOrDefault("latestBoard", ""));
         int boardMin = parseMin(latestBoard);
@@ -151,6 +160,9 @@ public class BoardingWindowService {
         out.put("delayMinutes", delayMin);
         out.put("effectiveWalkMinutes", Math.round(effWalk * 10) / 10.0);
         out.put("effectiveBufferMinutes", effBuffer);
+        out.put("bufferDynamicAdd", bufferDynamicAdd);
+        out.put("bufferBasis", "基础缓冲 " + baseBuffer + " 分钟 + 动态保守补偿 "
+                + bufferDynamicAdd + " 分钟（换乘站线路数 / 天气），安全方向只增不减");
         out.put("fallbackOptions", options);
         out.put("fallbackMessage", fbMessage);
 
@@ -164,6 +176,39 @@ public class BoardingWindowService {
         out.put("dataBasis", basis);
         out.put("disclaimer", "登车概率为推演值，非官方承诺；时刻与车次经真实列车级校验，拥挤与延误为模拟/输入信号。");
         return out;
+    }
+
+    /**
+     * A3 动态保守余量：基于换乘站线路数（枢纽通道更长）与天气做正向补偿。
+     * 返回值恒 >= 0（只增不减），任何服务不可用都吞掉异常按 0 降级，
+     * 不改变既有返回结构（仅新增 bufferBasis / bufferDynamicAdd 两个可选解释字段）。
+     */
+    private int dynamicBufferAdd(String station) {
+        int add = 0;
+        try {
+            Map<String, Object> bd = transferTimeService.breakdown(station, 0);
+            Object lc = bd.get("lineCount");
+            if (lc instanceof Number n && n.intValue() >= 3) {
+                add += 1;    // 三线及以上枢纽，换乘通道更长
+            }
+        } catch (Exception ignored) {
+            // 站点画像查询失败 → 该项不补偿
+        }
+        try {
+            Map<String, Object> wx = weatherService.current();
+            Object c = wx == null ? null : wx.get("code");
+            int code = c instanceof Number n ? n.intValue() : -1;
+            if (code >= 95) {
+                add += 2;                                  // 雷雨
+            } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)
+                    || (code >= 71 && code <= 77) || (code >= 85 && code <= 86)
+                    || code == 45 || code == 48) {
+                add += 1;                                  // 降雨 / 降雪 / 雾霾
+            }
+        } catch (Exception ignored) {
+            // 天气接口不可达 → 该项不补偿
+        }
+        return add;
     }
 
     @SuppressWarnings("unchecked")

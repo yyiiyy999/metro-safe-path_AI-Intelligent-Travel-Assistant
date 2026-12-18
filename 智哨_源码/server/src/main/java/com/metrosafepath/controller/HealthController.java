@@ -61,7 +61,15 @@ public class HealthController {
                 ep("/api/ai/chat", "GET/POST", "对话式出行问答助手（意图解析 + 接口编排）"),
                 ep("/api/model/info", "GET", "模型信息与特征工程说明"),
                 ep("/api/model/selftest", "GET", "Java 与 Python 特征一致性自检"),
-                ep("/api/model/reload", "POST", "数据管线重跑后热更新模型与缓存")));
+                ep("/api/model/reload", "POST", "数据管线重跑后热更新模型与缓存"),
+                ep("/api/predict/success-rate", "POST", "S1 赶车成功率智能预测（LR+Isotonic 校准，含风险归因）"),
+                ep("/api/predict/optimal-departure", "GET", "S1 最优出发时刻推荐"),
+                ep("/api/predict/attribution", "GET", "S1 风险归因分解"),
+                ep("/api/predict/model-status", "GET", "S1 预测模型版本/AUC/ECE 状态"),
+                ep("/api/profile/timeline", "GET", "C1 出行档案历史时间线（查询/动作/反馈）"),
+                ep("/api/profile/summary", "GET", "C1 出行统计摘要"),
+                ep("/api/settings/preferences", "GET/PUT", "D1 偏好设置读写"),
+                ep("/api/feedback/submit", "POST", "D3 系统意见反馈提交")));
         return ApiResponse.ok(data);
     }
 

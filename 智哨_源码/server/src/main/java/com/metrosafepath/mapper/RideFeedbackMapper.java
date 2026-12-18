@@ -2,6 +2,7 @@ package com.metrosafepath.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 import java.util.Map;
@@ -39,4 +40,15 @@ public interface RideFeedbackMapper {
 
     /** 当天指定前缀的最大流水序号 */
     Integer maxSeq(@Param("prefix") String prefix, @Param("day") String day);
+
+    /**
+     * S1 成功率模型训练样本读取（注解 SQL，避免改动 mapper XML）。
+     * 只取 Java 侧构造特征需要的列；结果按时间倒序，最多 limit 条。
+     */
+    @Select("SELECT feedback_no AS feedbackNo, device_id AS deviceId, "
+            + "from_station AS `from`, to_station AS `to`, result, reason, "
+            + "trip_id AS tripId, p_board AS pBoard, query_date AS queryDate, "
+            + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt "
+            + "FROM ride_feedback ORDER BY created_at DESC LIMIT #{limit}")
+    List<Map<String, Object>> listForTraining(@Param("limit") int limit);
 }
