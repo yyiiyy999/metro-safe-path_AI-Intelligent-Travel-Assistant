@@ -70,7 +70,9 @@ public class HealthController {
                 ep("/api/profile/summary", "GET", "C1 出行统计摘要"),
                 ep("/api/settings/preferences", "GET/PUT", "D1 偏好设置读写"),
                 ep("/api/feedback/submit", "POST", "D3 系统意见反馈提交"),
-                ep("/api/lf/official", "GET", "官网官方失物招领实时抓取（30分钟缓存+降级快照）")));
+                ep("/api/lf/official", "GET", "官网官方失物招领实时抓取（30分钟缓存+降级快照）"),
+                ep("/api/user/reminders", "GET/POST", "出门提醒增删查（MySQL 持久化 + Service Worker 后台通知）"),
+                ep("/api/user/favorites", "GET/POST/DELETE", "常用路线收藏（MySQL 持久化 + 本地降级）")));
         return ApiResponse.ok(data);
     }
 

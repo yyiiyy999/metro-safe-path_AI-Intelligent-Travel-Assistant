@@ -167,3 +167,13 @@
 - 数据分级：实时抓取标 `REAL_LIVE`，快照标 `REAL`；两者都在 UI 显示来源徽章与更新时间。
 - `lineKey` 由拾获地点经 `StopMapper.findLineIdsByStopName()` 推断（非官网原始数据，仅用于前端分组筛选）。
 - 前端入口：失物招领指引弹窗新增"官方实时失物"区块，展示实时/快照徽章、条目列表、更新时间、服务热线；接口失败优雅降级不白屏。
+
+---
+
+## 七、UI 体验修正（2026-12-18 追加）
+
+以下为前端体验修正，不涉及接口契约变更，仅记录实现口径：
+
+1. **首页天气加载**：`/api/weather` 后端正常；首页原写死占位文本且定位失败要等 8 秒。改为加载态"天气查询中…"、定位超时 3s / 兜底 3.5s，失败显示"天气暂不可用"，与"我的"页运营信息区块统一实时取数。
+2. **字号真实缩放**：D1 偏好 fontSize 由原 `body.font-size`（对固定 px 无效）改为 CSS 变量 `--fs-scale`：页面 256 处 `font-size:Npx` 改为 `calc(Npx * var(--fs-scale))`，`applyFontSize` 设置根变量（small=0.9 / normal=1 / large=1.15）。**只缩放文字，不改容器布局**；`#prefFont` 加 change 监听即时生效并写本地。
+3. **出门提醒标签**：原"功能预览"标注过时，出门提醒实际已接后端（`/api/user/reminders` 增删查 + MySQL + Service Worker 后台通知 + 到点 fired 回写），标签改为"已接入后端"；`health` 静态清单补上 `/api/user/reminders`、`/api/user/favorites`。
