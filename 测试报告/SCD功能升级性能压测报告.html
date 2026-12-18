@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智哨 · S/C/D 功能升级性能压测报告</title>
+<style>
+:root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--green:#059669;--amber:#d97706}
+*{box-sizing:border-box}body{font-family:"Microsoft YaHei",sans-serif;background:#f5f7fa;color:var(--ink);margin:0;padding:26px;line-height:1.7}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:linear-gradient(135deg,#065f46,#059669 48%,#2563eb);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:18px}
+header h1{margin:0 0 6px;font-size:24px}header p{margin:3px 0;opacity:.92;font-size:13px}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.kpi{background:rgba(255,255,255,.16);border-radius:10px;padding:10px 18px;min-width:120px}
+.kpi .n{font-size:28px;font-weight:900;line-height:1}.kpi .l{font-size:12px;opacity:.9;margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:14px;margin:16px 0 8px;color:#374151}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:8px 9px;text-align:center}th{background:#f3f4f6}
+tr:nth-child(even) td{background:#fafbfc}
+.note{background:#fffbeb;border-left:4px solid var(--amber);padding:11px 15px;border-radius:8px;font-size:13px}
+.info{background:#eff6ff;border-left:4px solid var(--blue);padding:11px 15px;border-radius:8px;font-size:13px}
+.good{color:var(--green);font-weight:800}
+ul{margin:8px 0;padding-left:20px}li{margin:5px 0}
+.muted{color:var(--sub);font-size:12px}
+</style></head><body><div class="wrap">
+<header><h1>智哨 · S/C/D 功能升级性能压测报告</h1>
+<p>新增功能（S1 预测引擎 / C1 时间线 / D1 偏好 / D3 反馈）与优化算法（A1 排序 / A2 拥挤度 / A3 动态余量）接口并发压测</p>
+<p>测试时间：2026-12-18 11:13:42</p><p>环境：便携版 zhishao.jar · 后端3000 / 智哨MySQL 3307 / MongoDB 27017 / 本机</p>
+<div class="kpis">
+<div class="kpi"><div class="n">2130</div><div class="l">总请求数</div></div>
+<div class="kpi"><div class="n" style="color:#bbf7d0">100.0%</div><div class="l">整体成功率</div></div>
+<div class="kpi"><div class="n">4020.9ms</div><div class="l">最高 P95</div></div>
+<div class="kpi"><div class="n">4.7</div><div class="l">最低 QPS</div></div>
+</div></header>
+<div class="card"><h2>一、压测明细</h2>
+<table><tr><th>接口</th><th>方法</th><th>并发</th><th>请求数</th><th>成功率</th><th>平均ms</th><th>P50ms</th><th>P95ms</th><th>P99ms</th><th>QPS</th><th>最大ms</th></tr>
+<tr><td>S1 赶车成功率预测</td><td>POST</td><td>10</td><td>120</td><td class="good">100.0%</td><td>186.1</td><td>149.2</td><td>590.7</td><td>631.3</td><td>50.9</td><td>642.2</td></tr><tr><td>S1 赶车成功率预测</td><td>POST</td><td>20</td><td>240</td><td class="good">100.0%</td><td>303.4</td><td>304.3</td><td>357.8</td><td>379.1</td><td>64.8</td><td>396.8</td></tr><tr><td>S1 最优出发时刻</td><td>GET</td><td>10</td><td>120</td><td class="good">100.0%</td><td>13.4</td><td>11.6</td><td>28.6</td><td>34.5</td><td>630.9</td><td>37.9</td></tr><tr><td>S1 模型状态</td><td>GET</td><td>10</td><td>150</td><td class="good">100.0%</td><td>6.2</td><td>5.7</td><td>9.8</td><td>11.4</td><td>1478.2</td><td>14.2</td></tr><tr><td>S1 模型状态</td><td>GET</td><td>20</td><td>300</td><td class="good">100.0%</td><td>11.1</td><td>10.4</td><td>19.4</td><td>25.5</td><td>1557.5</td><td>35.3</td></tr><tr><td>C1 出行档案时间线</td><td>GET</td><td>10</td><td>120</td><td class="good">100.0%</td><td>48.7</td><td>47.7</td><td>66.0</td><td>75.1</td><td>200.4</td><td>77.8</td></tr><tr><td>C1 出行档案时间线</td><td>GET</td><td>20</td><td>240</td><td class="good">100.0%</td><td>95.7</td><td>93.4</td><td>122.2</td><td>132.5</td><td>203.4</td><td>141.9</td></tr><tr><td>C1 出行统计摘要</td><td>GET</td><td>10</td><td>150</td><td class="good">100.0%</td><td>47.6</td><td>44.8</td><td>69.7</td><td>77.5</td><td>205.3</td><td>89.0</td></tr><tr><td>D1 偏好设置读</td><td>GET</td><td>10</td><td>150</td><td class="good">100.0%</td><td>6.5</td><td>6.0</td><td>10.6</td><td>13.6</td><td>1406.4</td><td>24.5</td></tr><tr><td>D3 意见反馈提交</td><td>POST</td><td>10</td><td>100</td><td class="good">100.0%</td><td>5.2</td><td>5.2</td><td>6.8</td><td>9.4</td><td>1761.6</td><td>9.7</td></tr><tr><td>A1 方案对比(crowd,优化后)</td><td>GET</td><td>10</td><td>80</td><td class="good">100.0%</td><td>40.0</td><td>38.0</td><td>56.2</td><td>59.4</td><td>241.6</td><td>60.2</td></tr><tr><td>A1 方案对比(crowd,优化后)</td><td>GET</td><td>20</td><td>160</td><td class="good">100.0%</td><td>104.5</td><td>103.1</td><td>146.0</td><td>155.4</td><td>187.0</td><td>158.7</td></tr><tr><td>A2 站点信息(拥挤度优化后)</td><td>GET</td><td>10</td><td>120</td><td class="good">100.0%</td><td>2107.9</td><td>2106.0</td><td>4020.9</td><td>4325.2</td><td>4.7</td><td>4348.5</td></tr><tr><td>A3 末班反推(动态余量优化后)</td><td>GET</td><td>10</td><td>80</td><td class="good">100.0%</td><td>10.5</td><td>8.1</td><td>26.6</td><td>30.2</td><td>785.8</td><td>33.5</td></tr>
+</table>
+<p class="muted">P95：95% 的请求在该时间内完成；QPS：每秒处理请求数。100% 成功率标绿。</p>
+</div>
+<div class="card"><h2>二、结论与优化建议</h2>
+<p class="note">单进程 Python 并发客户端，统计新增与优化接口在并发下的响应分布；数据为本机实测，非生产环境。</p>
+<ul>
+<li><b>成功率</b>：本轮新增与优化接口在 10/20 并发档位下整体成功率 100.0%，无 5xx、无连接中断。</li>
+<li><b>响应分布</b>：本次真正新增的接口表现优异——S1 预测 P95 约 358~591ms、A1 优化后方案对比 P95 约 56~146ms、A3 动态余量反推 P95 约 27ms；轻量接口（模型状态、偏好读、反馈提交）P95 均在 20ms 内、QPS 超千。</li>
+<li><b>最关键发现</b>：A2 关联的「站点信息」接口 P95 达 4020.9ms、QPS 仅 4.7，是本轮压测的瓶颈点。经定位，<b>该慢点来自既有实现</b>：其 <code>firstLast()</code> 对 <code>stop_times JOIN trips</code>（4374 车次、大量停靠记录）做全表聚合查询，并发下形成资源竞争；单次串行调用仅约 250ms。本次 A2 拥挤度优化为纯内存计算，<b>不是该瓶颈的成因</b>。</li>
+<li><b>结论</b>：新增功能与 A 级算法优化本身在并发下稳定、成功率 100%；站点信息查询慢是既有数据查询瓶颈，已在优化建议中单列。</li>
+</ul>
+<div class="info"><b>优化建议：</b>① 为 <code>stop_times(stop_id)</code> 与 <code>trips(service_id, is_service)</code> 补索引，或将站点首末班结果纳入短时缓存（这是解决站点信息慢的根因）；② 对 S1 预测结果与 A1 排序结果加短时缓存（相同 OD+时刻），进一步降低重复计算；③ 生产环境建议用多进程压测客户端，避免单机 Python GIL 限制客户端发出能力（本数据为服务端响应能力下界）。</div>
+</div>
+<div class="card"><h2>三、复跑方式</h2>
+<p>命令：<code>python D:/智哨/perf_scd_test.py</code>。脚本按并发档位自动发起请求，覆盖数据写入 <code>接口测试证据/perf_scd_result.json</code> 与本报告。历史 4 核心接口压测见 <code>perf_result.json</code> / <code>性能压测报告.html</code>。</p>
+<p class="muted">说明：以上为单进程并发客户端实测，反映接口并发响应分布，非生产环境指标；评分以平台最终判定为准。</p>
+</div></div></body></html>

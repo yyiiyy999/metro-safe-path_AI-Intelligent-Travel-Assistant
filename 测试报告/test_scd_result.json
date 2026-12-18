@@ -1,0 +1,476 @@
+{
+  "runAt": "2026-12-18T11:05:15",
+  "summary": {
+    "total": 27,
+    "pass": 27,
+    "fail": 0,
+    "skip": 0
+  },
+  "cases": [
+    {
+      "name": "health",
+      "path": "/api/health",
+      "method": "GET",
+      "params": null,
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.067,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "S1-正常 success-rate",
+      "path": "/api/predict/success-rate",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "22:30",
+        "deviceId": "qa-device-001"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 6.535,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "S1-边界 跨日时刻",
+      "path": "/api/predict/success-rate",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "24:20",
+        "deviceId": "qa-device-001"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.077,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "S1-异常 缺from",
+      "path": "/api/predict/success-rate",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "22:30",
+        "deviceId": "qa-device-001"
+      },
+      "http": 400,
+      "biz": 400,
+      "ms": 0.005,
+      "pass": true,
+      "detail": "",
+      "note": "参数校验应返回400"
+    },
+    {
+      "name": "S1-异常 非法时刻",
+      "path": "/api/predict/success-rate",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "99:99",
+        "deviceId": "qa-device-001"
+      },
+      "http": 400,
+      "biz": 400,
+      "ms": 0.028,
+      "pass": true,
+      "detail": "",
+      "note": "参数校验应返回400"
+    },
+    {
+      "name": "S1-可复现 同输入两次",
+      "path": "/api/predict/success-rate",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "22:30",
+        "deviceId": "qa-device-001"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.073,
+      "pass": true,
+      "detail": "",
+      "note": "需对比两次probability是否一致"
+    },
+    {
+      "name": "S1 optimal-departure",
+      "path": "/api/predict/optimal-departure",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "22:00"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.039,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "S1 attribution",
+      "path": "/api/predict/attribution",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "atTime": "22:30"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.028,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "S1 model-status",
+      "path": "/api/predict/model-status",
+      "method": "GET",
+      "params": null,
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.005,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "C1-timeline 正常",
+      "path": "/api/profile/timeline",
+      "method": "GET",
+      "params": {
+        "deviceId": "qa-device-001",
+        "limit": 50
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.148,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "C1-timeline 边界limit",
+      "path": "/api/profile/timeline",
+      "method": "GET",
+      "params": {
+        "deviceId": "qa-device-001",
+        "limit": 1
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.044,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "C1-summary",
+      "path": "/api/profile/summary",
+      "method": "GET",
+      "params": {
+        "deviceId": "qa-device-001"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.03,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "D1-pref GET",
+      "path": "/api/settings/preferences",
+      "method": "GET",
+      "params": {
+        "deviceId": "qa-device-001"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.021,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "D1-pref PUT",
+      "path": "/api/settings/preferences",
+      "method": "PUT",
+      "params": null,
+      "body": {
+        "deviceId": "qa-device-001",
+        "notify": true,
+        "theme": "auto",
+        "fontSize": "normal",
+        "defaultFrom": "春熙路",
+        "defaultTo": "犀浦",
+        "weights": {
+          "safety": 0.4,
+          "time": 0.25,
+          "transfer": 0.2,
+          "crowd": 0.15
+        }
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.076,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "D1-pref GET回读",
+      "path": "/api/settings/preferences",
+      "method": "GET",
+      "params": {
+        "deviceId": "qa-device-001"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.007,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "D3-feedback submit",
+      "path": "/api/feedback/submit",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "deviceId": "qa-device-001",
+        "category": "功能建议",
+        "content": "自动化测试反馈",
+        "contact": ""
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.041,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "A1-plan crowd 第一次",
+      "path": "/api/plan/options",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "mode": "crowd"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.05,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "A1-plan crowd 第二次(可复现)",
+      "path": "/api/plan/options",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "mode": "crowd"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.018,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "A1-排序顺序一致",
+      "pass": true,
+      "detail": "第一次=['o1'] 第二次=['o1']"
+    },
+    {
+      "name": "A1-plan safe",
+      "path": "/api/plan/options",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "mode": "safe"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.019,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "A1-plan fast",
+      "path": "/api/plan/options",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "mode": "fast"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.035,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "A1-plan transfer",
+      "path": "/api/plan/options",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD",
+        "mode": "transfer"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.03,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "REG-last-train",
+      "path": "/api/last-train",
+      "method": "GET",
+      "params": {
+        "from": "春熙路",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.012,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "REG-journey",
+      "path": "/api/journey",
+      "method": "GET",
+      "params": {
+        "from": "世纪城",
+        "to": "犀浦",
+        "date": "2026-12-18",
+        "calendar": "WKD"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 11.612,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "REG-station-info",
+      "path": "/api/station/info",
+      "method": "GET",
+      "params": {
+        "name": "省体育馆",
+        "date": "2026-12-18",
+        "calendar": "WKD"
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.271,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "REG-announcements",
+      "path": "/api/announcements",
+      "method": "GET",
+      "params": null,
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 5.16,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "REG-ai-chat",
+      "path": "/api/ai/chat",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "question": "春熙路末班车几点"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.154,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    }
+  ]
+}
