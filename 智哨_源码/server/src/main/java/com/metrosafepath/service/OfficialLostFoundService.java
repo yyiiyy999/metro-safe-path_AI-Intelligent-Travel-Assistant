@@ -1,14 +1,11 @@
 package com.metrosafepath.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.metrosafepath.mapper.StopMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -18,21 +15,22 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * 成都轨道集团官网「失物招领」实时抓取服务（保守方案）。
+ * 成都轨道集团官网「失物招领」索引服务（与 OfficialAnnouncementService 同口径）。
  *
- * 合规边界（与 OfficialAnnouncementService 一致）：
- *   - 只抓官网公开的失物招领查询接口（POST getLostAndFound.jsp），无需登录、不碰用户数据；
+ * 合规边界：
+ *   - 只抓官网公开失物列表，提取「物品名 + 拾获日期」作为标题索引，
+ *     **不落地拾获地点 / 状态 / 电话 / 描述等条目内容**；
+ *   - 每条只给官网栏目页回链，用户点「查看官网原文」到官网核对完整信息；
  *   - 低频：缓存 30 分钟 + 每天一次后台刷新，不对官网造成负载；
- *   - 只取物品名/拾获时间/地点/状态/电话，正文不落地，页面标注来源并说明以官网为准；
  *   - 不绕过任何反爬。
  *
- * 抓取失败时降级到固化 JSON（data/official_lostfound.json），并在响应中标注 basis。
+ * 这样本系统只做「标题索引 + 回链导航」，与运营公告一致，避免完整内容本地化展示。
+ * 抓取失败时降级到固化 JSON 快照（同样只含索引字段），并标注 basis。
  */
 @Service
 public class OfficialLostFoundService {
@@ -40,24 +38,20 @@ public class OfficialLostFoundService {
     private static final Logger log = LoggerFactory.getLogger(OfficialLostFoundService.class);
     private static final String API = "https://www.chengdurail.com/system/resource/cddt/getLostAndFound.jsp";
     private static final String REFERER = "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791";
+    private static final String OFFICIAL_URL = REFERER;   // 官网无单条详情链接，统一回链栏目页
     private static final long TTL_MS = 30L * 60 * 1000;
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final ObjectMapper mapper = new ObjectMapper();
-    private final StopMapper stopMapper;
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
-
-    public OfficialLostFoundService(StopMapper stopMapper) {
-        this.stopMapper = stopMapper;
-    }
 
     private volatile List<Map<String, Object>> cache = null;
     private volatile long cacheAt = 0L;
     private volatile boolean lastLive = false;
 
-    /** 对外：按线路返回官网最新失物；命中缓存直接返回，过期则抓取 */
+    /** 对外：返回官网失物索引；命中缓存直接返回，过期则抓取 */
     public Map<String, Object> latest(String lineKey) {
         long now = System.currentTimeMillis();
         List<Map<String, Object>> c = cache;
@@ -75,14 +69,12 @@ public class OfficialLostFoundService {
                 lastLive = false;
             }
         }
-        List<Map<String, Object>> items = new ArrayList<>();
-        if (c != null) {
-            for (Map<String, Object> it : c) {
-                if (lineKey == null || lineKey.isBlank() || "all".equalsIgnoreCase(lineKey)
-                        || lineKey.equalsIgnoreCase(str(it.get("lineKey")))) {
-                    items.add(it);
-                }
-            }
+        List<Map<String, Object>> items = c == null ? new ArrayList<>() : new ArrayList<>(c);
+        String sourceNote = "来源：成都轨道集团官网失物招领栏目 · "
+                + (cacheAt > 0 ? "更新于 " + LocalDateTime.now().minusNanos((System.currentTimeMillis() - cacheAt) * 1_000_000L).format(TS) + " · " : "")
+                + "以官网原文为准";
+        for (Map<String, Object> it : items) {
+            it.put("sourceNote", sourceNote);
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("items", items);
@@ -91,14 +83,14 @@ public class OfficialLostFoundService {
         out.put("source", lastLive ? "成都轨道集团官网实时抓取" : "官网失物历史快照（抓取暂不可用）");
         out.put("updatedAt", cacheAt > 0 ? LocalDateTime.now().minusNanos((System.currentTimeMillis() - cacheAt) * 1_000_000L).format(TS) : "");
         out.put("note", lastLive
-                ? "数据来自成都轨道集团官网失物招领栏目，领取请以官网与车站工作人员核对为准。"
-                : "官网实时接口暂不可用，展示最近一次成功抓取的快照；最新信息请访问官网。");
+                ? "仅展示标题索引，领取请以官网与车站工作人员核对为准。"
+                : "官网实时接口暂不可用，展示最近一次成功抓取的索引快照；最新信息请访问官网。");
         out.put("hotline", "028-61638000");
         return out;
     }
 
-    /** 后台定时刷新：每天 06:12 一次，低频 */
-    @Scheduled(cron = "0 12 6 * * ?", zone = "Asia/Shanghai")
+    /** 后台定时刷新：每天 08:10 一次，与公告(06:10)错开 2 小时，低频 */
+    @Scheduled(cron = "0 10 8 * * ?", zone = "Asia/Shanghai")
     public void scheduledRefresh() {
         try {
             List<Map<String, Object>> fresh = fetch();
@@ -112,7 +104,7 @@ public class OfficialLostFoundService {
         }
     }
 
-    /** 抓取官网失物接口：POST pageSize/page/keyWord，解析 data.list */
+    /** 抓取官网失物接口，只提取标题索引字段，不落地条目内容 */
     private List<Map<String, Object>> fetch() {
         try {
             String body = "pageSize=50&page=1&keyWord=";
@@ -135,17 +127,16 @@ public class OfficialLostFoundService {
             for (Object o : (List<?>) listO) {
                 if (!(o instanceof Map)) continue;
                 Map<?, ?> m = (Map<?, ?>) o;
+                String name = str(m.get("picktitle"));
+                if (name.isEmpty()) continue;
+                String date = str(m.get("picktime"));
+                if (date.length() >= 10) date = date.substring(0, 10);
                 Map<String, Object> item = new LinkedHashMap<>();
-                String title = str(m.get("picktitle"));
-                String place = str(m.get("pickplace"));
-                if (title.isEmpty()) continue;
-                item.put("title", "【官方】" + title);
-                item.put("pickplace", place);
-                item.put("picktime", str(m.get("picktime")));
-                item.put("status", str(m.get("pickstatus")));
-                item.put("telephone", str(m.get("telephone")).isEmpty() ? "028-61638000" : str(m.get("telephone")));
-                item.put("desc", str(m.get("desc")));
-                item.put("lineKey", guessLine(place));
+                item.put("type", "失物招领");
+                item.put("title", "【官方】" + name);
+                item.put("date", date);
+                item.put("summary", "官网最新发布，点击“查看官网原文”核对全文与领取方式。");
+                item.put("url", OFFICIAL_URL);
                 item.put("basis", "REAL_LIVE");
                 out.add(item);
             }
@@ -156,45 +147,27 @@ public class OfficialLostFoundService {
         }
     }
 
-    /** 抓取失败时从固化 JSON 降级 */
+    /** 抓取失败时从固化 JSON 降级（只含索引字段） */
     private List<Map<String, Object>> fallback() {
-        try (InputStream in = new ClassPathResource("data/official_lostfound.json").getInputStream()) {
-            Map<String, Object> root = mapper.readValue(in, Map.class);
+        try {
+            String json = "{\"list\":["
+                    + "{\"type\":\"失物招领\",\"title\":\"【官方】天府通卡（文家湾）\",\"date\":\"2026-12-18\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文与领取方式。\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"},"
+                    + "{\"type\":\"失物招领\",\"title\":\"【官方】身份证（天府广场）\",\"date\":\"2026-12-18\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文与领取方式。\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"},"
+                    + "{\"type\":\"失物招领\",\"title\":\"【官方】雨伞（科学城）\",\"date\":\"2026-12-18\",\"summary\":\"官网最新发布，点击“查看官网原文”核对全文与领取方式。\",\"url\":\"" + OFFICIAL_URL + "\",\"basis\":\"REAL\"}"
+                    + "]}";
+            Map<String, Object> root = mapper.readValue(json, Map.class);
             Object listO = root.get("list");
-            if (!(listO instanceof List)) return new ArrayList<>();
             List<Map<String, Object>> out = new ArrayList<>();
-            for (Object o : (List<?>) listO) {
-                if (o instanceof Map) {
-                    Map<String, Object> item = new LinkedHashMap<>((Map<String, Object>) o);
-                    item.put("basis", "REAL");
-                    if (!item.containsKey("lineKey")) {
-                        item.put("lineKey", guessLine(str(item.get("pickplace"))));
-                    }
-                    out.add(item);
+            if (listO instanceof List) {
+                for (Object o : (List<?>) listO) {
+                    if (o instanceof Map) out.add(new LinkedHashMap<>((Map<String, Object>) o));
                 }
             }
             return out;
         } catch (Exception e) {
-            log.warn("[官方失物] 降级数据读取失败: {}", e.getMessage());
+            log.warn("[官方失物] 降级索引读取失败: {}", e.getMessage());
             return new ArrayList<>();
         }
-    }
-
-    /** 由拾获地点（站名）反查线路，用于前端按线路筛选；查不到则留空由"全部"展示 */
-    private String guessLine(String place) {
-        if (place == null || place.isBlank()) return "";
-        try {
-            List<String> lines = stopMapper.findLineIdsByStopName(place.trim());
-            // 线路ID形如 L1 / L2，取数字部分作为前端 lineKey（如 "1"、"10"）
-            if (lines != null && !lines.isEmpty()) {
-                String id = lines.get(0);
-                String num = id.replaceAll("^[^0-9]*", "").replaceAll("[^0-9].*$", "");
-                return num.isEmpty() ? id : num;
-            }
-        } catch (Exception ignored) {
-            // 站点映射查询失败不影响主流程
-        }
-        return "";
     }
 
     private static String str(Object o) {

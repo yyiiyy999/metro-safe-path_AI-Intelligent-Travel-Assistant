@@ -1633,15 +1633,16 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
       if(badge){ badge.textContent=(d.basis==='REAL_LIVE'?'实时 · ':'快照 · ')+items.length+' 条'; badge.className='badge '+(d.basis==='REAL_LIVE'?'ok':'muted'); }
       if(!items.length){ box.innerHTML='<div class="note">官网暂无最新失物记录</div>'; }
       else{
-        box.innerHTML=items.slice(0,20).map(it=>{
-          const place=esc(it.pickplace||''), title=esc(String(it.title||'').replace(/^【官方】/,''));
-          const time=esc(it.picktime||''), status=esc(it.status||'');
-          return '<div class="fav-row" style="align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'
-            + '<div style="flex:1;min-width:0"><b style="font-size:calc(13px * var(--fs-scale))">'+title+'</b>'
-            + '<div class="muted" style="font-size:calc(11px * var(--fs-scale))">'+place+(time?' · '+time:'')+(status?' · '+status:'')+'</div></div></div>';
-        }).join('');
+        // 与运营公告同口径：只展示标题索引 + 回链官网，不落地条目内容
+        box.innerHTML=items.slice(0,20).map(it=>`
+          <div class="notice-card">
+            <div class="notice-meta"><span class="tag">${esc(it.type||'失物招领')}</span>${it.date?`<span class="date">${esc(it.date)}</span>`:''}${it.basis==='REAL_LIVE'?'<span class="badge ok" style="font-size:calc(10px * var(--fs-scale))">实时</span>':''}</div>
+            <div class="notice-title">${esc(it.title||'')}</div>
+            ${it.summary?`<div class="notice-summary">${esc(it.summary)}</div>`:''}
+            ${it.url?`<a class="notice-link" href="${esc(it.url)}" target="_blank" rel="noopener">查看官网原文 ›</a>`:''}
+          </div>`).join('');
       }
-      if(note) note.textContent=(d.note||'')+(d.updatedAt?'（更新于 '+d.updatedAt+'）':'');
+      if(note) note.textContent=(d.basis==='REAL_LIVE'?'实时抓取':'快照')+' · '+esc((items[0]&&items[0].sourceNote)||d.note||'');
     }catch(e){
       box.innerHTML='<div class="note">官方失物服务暂不可用，请访问官网或致电 028-61638000。</div>';
       if(badge) badge.textContent='暂不可用';
@@ -1985,10 +1986,10 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
           <b style="color:var(--ink)">小贴士</b>：安检口、车厢连接处、座位缝隙是高频遗失点；深夜乘车下车前回头看一眼座位。</div>
           <div class="card" style="margin-top:12px;padding:14px 16px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <h3 style="margin:0;font-size:calc(14px * var(--fs-scale))">官方实时失物 <span class="note" style="font-size:calc(11px * var(--fs-scale))">成都轨道集团官网</span></h3>
+              <h3 style="margin:0;font-size:calc(14px * var(--fs-scale))">官方失物索引 <span class="note" style="font-size:calc(11px * var(--fs-scale))">成都轨道集团官网 · 点击回链核对</span></h3>
               <span id="lfOffBadge" class="badge muted" style="font-size:calc(10px * var(--fs-scale))">加载中…</span>
             </div>
-            <div id="lfOffList" style="margin-top:10px;max-height:220px;overflow:auto" aria-live="polite" role="status">正在获取官网最新失物…</div>
+            <div id="lfOffList" style="margin-top:10px;max-height:300px;overflow:auto" aria-live="polite" role="status">正在获取官网最新失物…</div>
             <div id="lfOffNote" class="note" style="margin-top:8px;font-size:calc(11px * var(--fs-scale))"></div>
           </div>
           <div class="note" style="margin-top:8px">${esc(d.note||'')}</div>
