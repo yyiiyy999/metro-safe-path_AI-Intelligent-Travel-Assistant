@@ -516,6 +516,105 @@ footer a{cursor:pointer;font-weight:600}
 .crowd-anim{transform-origin:bottom center;animation:crowdgrow .7s cubic-bezier(.2,.7,.3,1) both}
 @keyframes crowdgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 
+/* ============ S1 赶车成功率仪表盘 ============ */
+.sc-card{margin-bottom:18px;border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px 22px;background:var(--card);box-shadow:var(--shadow)}
+.sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sc-head h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px}
+.sc-head h3 .sc-icot{width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand)}
+.sc-head .sub{font-size:11.5px;color:var(--muted);font-weight:500;margin-left:2px}
+.sc-body{display:flex;gap:26px;align-items:center}
+.sc-gauge{position:relative;flex:0 0 210px;width:210px;max-width:100%}
+.sc-gauge svg{display:block;width:100%;height:auto}
+.sc-gauge .gval{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sc-gauge .gval>b{font-size:40px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-family:var(--mono)}
+.sc-gauge .glabel{font-size:12px;font-weight:800;border-radius:999px;padding:3px 12px}
+.sc-meta{flex:1;min-width:0}
+.sc-od{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.sc-advice{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6;margin-bottom:8px}
+.sc-opt{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand-d);border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:700;margin-bottom:10px}
+.sc-opt b{font-family:var(--mono);font-size:14px}
+.sc-conf{margin-bottom:10px;max-width:420px}
+.sc-conf-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.sc-conf .bar{height:7px;background:var(--track);border-radius:5px;overflow:hidden}
+.sc-conf .bar i{display:block;height:100%;border-radius:5px}
+.sc-factors{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.sc-factor{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:11.5px;color:var(--ink2);background:var(--bg)}
+.sc-factor i{font-style:normal;font-weight:800;width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.sc-factor.neg i{background:var(--risk-bg);color:var(--risk)}
+.sc-factor.pos i{background:var(--ok-bg);color:var(--ok)}
+.sc-factor b{font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.sc-foot{display:flex;flex-direction:column;gap:8px}
+.sc-fb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sc-empty{padding:6px 2px;color:var(--muted);font-size:13px}
+@media(max-width:720px){.sc-body{flex-direction:column;gap:12px}.sc-gauge{flex-basis:auto;width:190px}}
+
+/* ============ C1 出行档案时间线 ============ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat-box{background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:12px 8px;text-align:center}
+.stat-box b{display:block;font-size:20px;font-weight:800;color:var(--brand-d);font-family:var(--mono);line-height:1.2}
+.stat-box span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.stat-box i{display:block;font-size:10px;color:var(--faint);font-style:normal;margin-top:2px}
+.tl-filter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.tl-filter .chip{border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--card);cursor:pointer;transition:.15s}
+.tl-filter .chip:hover{border-color:var(--brand2)}
+.tl-filter .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tl-row{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px dashed var(--line)}
+.tl-row:last-child{border-bottom:none}
+.tl-ic{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex:none}
+.tl-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.tl-main b{font-size:13.5px;font-weight:700;color:var(--ink)}
+.tl-main .note{font-size:11.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-time{font-size:11.5px;color:var(--muted);flex:none;white-space:nowrap}
+@media(max-width:560px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ============ C2 常用路线横滑卡片 ============ */
+.fav-strip{display:flex;gap:11px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.fav-strip>.note{flex:0 0 auto}
+.fav-tile{flex:0 0 168px;scroll-snap-align:start;border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--bg);display:flex;flex-direction:column;gap:10px;min-height:104px}
+.ft-od{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5;cursor:pointer;flex:1}
+.ft-od:hover{color:var(--brand)}
+.ft-ops{display:flex;gap:6px;justify-content:flex-end}
+.ft-ops .x{font-size:17px;line-height:1}
+
+/* ============ C3 运营信息聚合 ============ */
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ops-line{display:flex;gap:9px;align-items:center;font-size:13.5px}
+.ops-k{flex:none;font-size:11px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 8px}
+.ops-n-list{display:flex;flex-direction:column}
+.ops-n{padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.ops-n:last-of-type{border-bottom:none}
+.ops-n>div{font-weight:600;color:var(--ink);line-height:1.5}
+.ops-n .note{font-size:11px}
+@media(max-width:680px){.ops-grid{grid-template-columns:1fr;gap:12px}}
+
+/* ============ D1 偏好设置 ============ */
+.w-grid{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:10px;margin-top:12px}
+.w-title{font-size:12.5px;font-weight:800;color:var(--ink2);margin:16px 0 4px}
+.w-row{display:flex;align-items:center;gap:12px;padding:7px 0}
+.w-row label{flex:0 0 72px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.w-row input[type=range]{flex:1;accent-color:var(--brand);min-width:80px}
+.w-row b{flex:0 0 42px;text-align:right;font-size:12.5px;color:var(--brand-d);font-weight:700}
+@media(max-width:560px){.w-grid{grid-template-columns:1fr}}
+
+/* ============ D2 帮助中心 ============ */
+.faq details{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--bg);overflow:hidden}
+.faq details[open]{background:var(--card);border-color:var(--brand2)}
+.faq summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"＋";color:var(--brand);font-weight:800}
+.faq details[open] summary::before{content:"－"}
+.faq summary:hover{color:var(--brand)}
+.faq .faq-a{padding:0 14px 13px 30px;font-size:12.8px;color:var(--ink2);line-height:1.85}
+.gloss-item{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.8px}
+.gloss-item:last-child{border-bottom:none}
+.gloss-item b{color:var(--brand-d)}
+.lvl-tag{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 7px;margin-right:6px;color:#fff}
+.lvl-tag.real{background:var(--ok)}.lvl-tag.derived{background:var(--brand)}.lvl-tag.est{background:var(--warn)}.lvl-tag.sim{background:var(--muted)}
+textarea.sf-input{width:100%;min-height:96px;resize:vertical;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font-size:13.5px;background:var(--bg);color:var(--ink);outline:none;line-height:1.7;box-sizing:border-box;font-family:inherit}
+textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:560px){.sf-row{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -573,6 +672,17 @@ footer a{cursor:pointer;font-weight:600}
         <button class="btn" id="askBtn">问一问</button>
       </div>
       <div id="askResult"></div>
+    </div>
+
+    <!-- S1 赶车成功率仪表盘：查询完成后自动加载，接口不可用时降级为提示 -->
+    <div class="sc-card" id="successCard" role="region" aria-live="polite" aria-label="赶车成功率仪表盘">
+      <div class="sc-head">
+        <h3><span class="sc-icot" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 109 9"/><path d="M12 12l5-4"/></svg></span>赶车成功率 <span class="sub">时刻表特征 + 历史反馈训练预测</span></h3>
+        <button class="btn ghost sm" id="modelStatusBtn" aria-label="查看预测模型状态">模型状态</button>
+      </div>
+      <div id="successBody">
+        <div class="sc-empty">完成一次「路线规划」或「末班车反推」查询后，这里会显示你的赶车成功率、建议出发时间与风险归因。</div>
+      </div>
     </div>
 
     <div class="notice-bar" id="noticeBar">
@@ -754,6 +864,90 @@ footer a{cursor:pointer;font-weight:600}
         站点时刻来自官方首末班数据与运行图推演，并以可信度分级如实标注。
       </div>
       <div style="margin-top:12px"><a id="aboutMore" style="cursor:pointer;font-size:13px">技术架构与数据说明 ›</a></div>
+    </div>
+
+    <!-- C1 出行档案：统计卡 + 可筛选时间线 -->
+    <div class="me-card" id="profileCard">
+      <h3>出行档案 <button class="btn ghost sm" id="timelineToggle" aria-expanded="false" aria-label="展开或收起出行时间线">展开时间线</button></h3>
+      <div id="profileSummary" role="status" aria-live="polite"><div class="note">正在加载出行统计…</div></div>
+      <div id="timelineWrap" class="hidden">
+        <div class="tl-filter" id="timelineFilter" role="group" aria-label="时间线筛选">
+          <button class="chip on" data-t="all" aria-pressed="true">全部</button>
+          <button class="chip" data-t="query" aria-pressed="false">查询</button>
+          <button class="chip" data-t="action" aria-pressed="false">动作</button>
+          <button class="chip" data-t="feedback" aria-pressed="false">反馈</button>
+        </div>
+        <div id="timelineList" role="log" aria-live="polite"><div class="note">加载中…</div></div>
+      </div>
+    </div>
+
+    <!-- C2 常用路线横滑卡片：点击带入查询，支持置顶/删除 -->
+    <div class="me-card" id="quickFavCard">
+      <h3>常用路线 · 快捷入口 <span class="note">点击带入查询 · 可置顶 / 删除</span></h3>
+      <div id="quickFavStrip" class="fav-strip" role="list" aria-label="常用路线"><div class="note">加载中…</div></div>
+    </div>
+
+    <!-- C3 运营信息：天气 + 官方公告聚合 -->
+    <div class="me-card" id="opsInfoCard">
+      <h3>运营信息 <span class="note">天气 · 官方公告聚合</span></h3>
+      <div id="opsInfo" role="status" aria-live="polite"><div class="note">正在加载运营信息…</div></div>
+    </div>
+
+    <!-- D1 偏好设置：云端 + 本地兜底 -->
+    <div class="me-card" id="prefSetCard">
+      <h3>预测偏好设置 <span class="note">保存到本机，云端可用时同步</span></h3>
+      <div id="prefSetBody">
+        <div class="me-row"><span>接收运营与出行提醒通知</span><label class="switch"><input type="checkbox" id="prefNotify" aria-label="接收通知"/><i></i></label></div>
+        <div class="w-grid">
+          <div class="field"><label for="prefDefFrom">默认出发站</label><input id="prefDefFrom" placeholder="如：春熙路" autocomplete="off"/></div>
+          <div class="field"><label for="prefDefTo">默认目的站</label><input id="prefDefTo" placeholder="如：犀浦" autocomplete="off"/></div>
+          <div class="field"><label for="prefFont">字号</label><select id="prefFont" aria-label="字号"><option value="small">小</option><option value="normal">标准</option><option value="large">大</option></select></div>
+        </div>
+        <div class="w-title">成功率预测权重（0–1，数值越高越看重）</div>
+        <div class="w-row"><label for="w-safety">安全余量</label><input type="range" id="w-safety" data-w="safety" min="0" max="1" step="0.01" value="0.4" aria-label="安全余量权重"/><b class="mono" id="wv-safety">0.40</b></div>
+        <div class="w-row"><label for="w-time">用时</label><input type="range" id="w-time" data-w="time" min="0" max="1" step="0.01" value="0.25" aria-label="用时权重"/><b class="mono" id="wv-time">0.25</b></div>
+        <div class="w-row"><label for="w-transfer">换乘</label><input type="range" id="w-transfer" data-w="transfer" min="0" max="1" step="0.01" value="0.2" aria-label="换乘权重"/><b class="mono" id="wv-transfer">0.20</b></div>
+        <div class="w-row"><label for="w-crowd">拥挤度</label><input type="range" id="w-crowd" data-w="crowd" min="0" max="1" step="0.01" value="0.15" aria-label="拥挤度权重"/><b class="mono" id="wv-crowd">0.15</b></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+          <button class="btn sm" id="prefSaveBtn">保存偏好</button>
+          <button class="btn ghost sm" id="prefApplyOD" aria-label="把默认起终点带入查询表单">带入默认起终点</button>
+          <span class="note" id="prefSaveState" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- D2 帮助中心 -->
+    <div class="me-card" id="helpCard">
+      <h3>帮助中心 <span class="note">常见问题 · 术语说明</span></h3>
+      <div class="faq">
+        <details><summary>「末班车安全判定」是怎么做的？</summary><div class="faq-a">不是所有时刻表上更晚的车都能送你到目的地。系统会逐车次核对真实停靠序列，过滤空驶回库车、调试车与区间折返车，凡是推荐给你的，都确认能到达目的站。时刻来源以「实测 / 推导 / 估算」分级如实标注。</div></details>
+        <details><summary>什么是「载客校验」？</summary><div class="faq-a">末班车时段存在大量不载客的回库车与调试车，它们在部分 App 里照常显示。载客校验会对每一趟候选车次核对运营类型与停靠序列，确保推荐的车次真实载客、且停靠你的目的站。</div></details>
+        <details><summary>拥挤度 REAL / DERIVED / SIMULATED 是什么意思？</summary><div class="faq-a">这是数据可信度分级：<b>REAL</b> 为真实客流/实测数据；<b>DERIVED</b> 为由真实时刻与换乘关系推导；<b>SIMULATED</b> 为暂无公开数据源时的规则推演。页面会按分级标注，推演结果仅供参考，请以现场为准。</div></details>
+        <details><summary>赶车成功率是怎么算出来的？</summary><div class="faq-a">用时刻表特征（换乘余量、步行时间、准点率、天气等）训练轻量逻辑回归模型，并做 Isotonic 校准输出概率；样本不足时回退确定性规则基线。归因芯片展示影响最大的几个因素，概率与建议仅供出行参考。</div></details>
+      </div>
+      <div class="w-title">术语表</div>
+      <div class="gloss-item"><b>安全余量</b>　从下车到目标列车发车之间可用于换乘、安检与走到站台的缓冲时间。</div>
+      <div class="gloss-item"><span class="lvl-tag real">REAL</span><b>实测数据</b>　来自官方时刻表 / 客流等真实来源。</div>
+      <div class="gloss-item"><span class="lvl-tag derived">DERIVED</span><b>推导数据</b>　基于真实规则推算，可信度次之。</div>
+      <div class="gloss-item"><span class="lvl-tag sim">SIMULATED</span><b>推演数据</b>　无公开数据源时的确定性模拟，仅供趋势参考。</div>
+    </div>
+
+    <!-- D3 意见反馈 + 系统状态 -->
+    <div class="me-card" id="feedbackCard">
+      <h3>意见反馈 <span class="note">你的建议会帮我们改进</span></h3>
+      <div class="sf-row">
+        <div class="field"><label for="sysFbCat">反馈类别</label><select id="sysFbCat" aria-label="反馈类别"><option>功能建议</option><option>体验问题</option><option>数据纠错</option><option>其他</option></select></div>
+        <div class="field"><label for="sysFbContact">联系方式（选填）</label><input id="sysFbContact" placeholder="手机号或邮箱" maxlength="64" /></div>
+      </div>
+      <textarea class="sf-input" id="sysFbContent" placeholder="请描述你遇到的问题或建议…" maxlength="1000" aria-label="反馈内容"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+        <button class="btn sm" id="sysFbSubmit">提交反馈</button>
+        <span class="note" id="sysFbState" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="me-card" id="sysStatusCard">
+      <h3>系统状态</h3>
+      <div id="sysStatus" role="status" aria-live="polite"><div class="note">正在检测…</div></div>
     </div>
   </div>
 </section>
@@ -2193,6 +2387,7 @@ footer a{cursor:pointer;font-weight:600}
     ].map(([ic,t,d])=>`<div class="fav-row"><span>${ic} ${esc(t)}</span><span class="note">${esc(d)}</span></div>`).join('');
     refreshUserData();  // 异步用云端数据覆盖
     loadFbBoard();
+    try{ refreshMeExtras(); }catch(e){} // C1/C2/C3/D1/D3：新增模块统一加载（内部逐个降级）
   }
   /* 预测效果看板：把回流的真实结果接回运营视角，形成预测→实际→校准闭环 */
   async function loadFbBoard(){
@@ -2215,6 +2410,7 @@ footer a{cursor:pointer;font-weight:600}
     try{ const list = await get('/api/user/favorites?deviceId='+encodeURIComponent(dev), 8000);
       const norm = (list||[]).map(x=>({id:x.id, from:x.from, to:x.to, ts:x.createdAt}));
       saveLocalFavs(norm); renderFavList(norm);
+      try{ renderQuickFavs(norm); }catch(_e){} // C2：常用路线卡片同步云端收藏
     }catch(e){}
     try{ const list = await get('/api/user/reminders?deviceId='+encodeURIComponent(dev), 8000);
       const norm = (list||[]).map(x=>({id:x.id, from:x.from, to:x.to, time:x.leaveTime, firedDate:x.firedDate, _fired: x.firedDate===localDateStr()}));
@@ -2460,6 +2656,7 @@ footer a{cursor:pointer;font-weight:600}
         const res = await get('/api/plan/options?'+new URLSearchParams(q), 90000);
         renderPlan(res, p);
       }
+      loadSuccessRate(p); // S1：完成路线规划后加载赶车成功率（内部自带降级）
       // F13 修复：查询成功后把 OD/日期写回地址栏，结果可分享、刷新可复现
       try{
         const u=new URL(location.href);
@@ -2912,6 +3109,7 @@ footer a{cursor:pointer;font-weight:600}
     try{
       const d = await get('/api/latest-departure?'+new URLSearchParams(p), 90000);
       $('#lastResult').innerHTML = renderLatest(d, from, to);
+      loadSuccessRate({from, to, date:p.date, calendar:p.calendar, atTime:at||undefined}); // S1：末班车查询后加载成功率
       hydrateFare('#lastResult', from, to);
       startLeaveTimer(d && d.times && d.times.latestLeaveHome, d && d.calendarInfo && d.calendarInfo.date);
       bindPlanExtras();
@@ -4001,6 +4199,337 @@ footer a{cursor:pointer;font-weight:600}
   $('#prefSlow').addEventListener('change', e=>{ $('#walkSlow').checked=e.target.checked; localStorage.setItem('zhishao.pref.slow', e.target.checked?'1':'0'); });
   $('#footAbout').addEventListener('click', ()=>{ showView('me'); });
   bindLastExtras();
+
+  /* ============================================================
+     S1 / C1 / C2 / C3 / D1 / D2 / D3 增强层
+     所有新增接口调用一律 try/catch：失败仅显示"暂不可用"，绝不白屏
+     ============================================================ */
+  const SCD={ prefKey:'zhishao.settings.preferences', pinKey:'zhishao.favPins', tf:'all' };
+  function scUnavailable(box,msg){ if(box) box.innerHTML='<div class="note">'+esc(msg||'该模块暂不可用，请稍后重试。')+'</div>'; }
+  function scNowHHMM(){ const d=new Date(),p=n=>String(n).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes()); }
+  function scDefaultOD(){
+    let f='',t='';
+    try{ const o=JSON.parse(localStorage.getItem('zhishao.recentOD')||'null'); if(o){f=o.from||'';t=o.to||'';} }catch(e){}
+    return { from:f||($('#from')?$('#from').value.trim():'')||'春熙路', to:t||($('#to')?$('#to').value.trim():'')||'犀浦' };
+  }
+  async function putJson(url, body, t=10000){
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),t);
+    try{
+      const r=await fetch(url,{method:'PUT',signal:ctl.signal,headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok || (j.code!=null && j.code!==0)) throw new Error(j.msg||('请求失败 HTTP '+r.status));
+      return j.data!==undefined?j.data:j;
+    }finally{ clearTimeout(to); }
+  }
+
+  /* ---------- S1 赶车成功率 ---------- */
+  let scLoading=false;
+  async function loadSuccessRate(p){
+    if(scLoading) return;
+    const from=(p&&p.from)||'', to=(p&&p.to)||'';
+    if(!from||!to) return;
+    const body={ from, to,
+      date:(p&&p.date)||localDateStr(),
+      calendar:(p&&p.calendar && p.calendar!=='auto')?p.calendar:'WKD',
+      atTime:(p&&p.atTime)||scNowHHMM(),
+      deviceId:deviceId() };
+    const box=$('#successBody'); if(!box) return;
+    scLoading=true;
+    box.innerHTML='<div class="note">正在计算赶车成功率…</div>';
+    try{
+      const d=await postJson('/api/predict/success-rate', body, 12000);
+      renderSuccessRate(d, from, to);
+    }catch(e){
+      scUnavailable(box,'成功率预测暂不可用（接口未上线或网络异常）。可先按路线规划结果安排出行。');
+    }finally{ scLoading=false; }
+  }
+  function scGaugeSVG(prob){
+    const R=80, C=Math.PI*R, off=C*(1-prob);
+    return '<svg viewBox="0 0 200 108" aria-hidden="true">'
+      +'<path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--track)" stroke-width="14" stroke-linecap="round"/>'
+      +'<path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--lv-color,var(--brand))" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/>'
+      +'<circle cx="100" cy="100" r="5" fill="var(--card)" stroke="var(--lv-color,var(--brand))" stroke-width="3"/></svg>';
+  }
+  function renderSuccessRate(d, from, to){
+    const box=$('#successBody'); if(!box) return;
+    if(!d || d.probability==null){ scUnavailable(box); return; }
+    const prob=Math.max(0,Math.min(1,Number(d.probability)||0));
+    const level=d.level||'low';
+    const color=level==='high'?'var(--ok)':(level==='medium'?'var(--warn)':'var(--risk)');
+    const lvLabel=d.levelLabel||(level==='high'?'稳妥':level==='medium'?'注意':'高风险');
+    const conf=Math.max(0,Math.min(1,Number(d.confidence)||0));
+    const card=$('#successCard'); if(card) card.style.setProperty('--lv-color',color);
+    const factors=(d.factors||[]).slice(0,5).map(f=>{
+      const neg=String(f.impact||'').toLowerCase()==='negative';
+      return '<span class="sc-factor '+(neg?'neg':'pos')+'" title="'+esc(f.detail||'')+'"><i aria-hidden="true">'+(neg?'−':'+')+'</i>'+esc(f.label||'')+' <b>'+esc(f.detail||'')+'</b></span>';
+    }).join('');
+    box.innerHTML='<div class="sc-body">'
+      +'<div class="sc-gauge" role="img" aria-label="赶上概率 '+(prob*100).toFixed(0)+'%">'+scGaugeSVG(prob)
+      +'<div class="gval"><b style="color:'+color+'">'+(prob*100).toFixed(0)+'%</b><span class="glabel" style="color:'+color+';background:color-mix(in srgb,'+color+' 14%,transparent)">'+esc(lvLabel)+'</span></div></div>'
+      +'<div class="sc-meta">'
+      +'<div class="sc-od">'+esc(from)+' → '+esc(to)+(d.atTime?(' · '+esc(d.atTime)):'')+'</div>'
+      +'<div class="sc-advice">'+esc(d.advice||'')+'</div>'
+      +(d.optimalDeparture?('<div class="sc-opt">建议最晚出发 <b>'+esc(d.optimalDeparture)+'</b></div>'):'')
+      +'<div class="sc-conf"><div class="sc-conf-lbl"><span>模型置信度</span><b>'+pct(conf,0)+'</b></div><div class="bar"><i style="width:'+(conf*100).toFixed(1)+'%;background:var(--brand-grad)"></i></div></div>'
+      +(factors?('<div class="sc-factors">'+factors+'</div>'):'')
+      +'<div class="sc-foot"><span class="note">'+esc(d.basisNote||'')+(d.modelVersion?(' · 模型 '+esc(d.modelVersion)):'')+(d.coldStart?' · 规则冷启动':'')+'</span>'
+      +'<div class="sc-fb"><button class="btn ghost sm" data-sc-fb="caught" aria-label="反馈赶上了末班车">赶上了</button><button class="btn ghost sm" data-sc-fb="missed" aria-label="反馈没赶上末班车">没赶上</button><span class="note" id="scFbState"></span></div></div>'
+      +'</div></div>';
+    $$('#successBody [data-sc-fb]').forEach(b=>b.addEventListener('click',()=>scFeedback(b.dataset.scFb)));
+  }
+  async function scFeedback(result){
+    const st=$('#scFbState'); if(st) st.textContent='提交中…';
+    try{
+      const od=scDefaultOD();
+      await postJson('/api/feedback',{deviceId:deviceId(),from:od.from,to:od.to,result,reason:'来自成功率仪表盘'},12000);
+      if(st) st.textContent='✓ 已收到';
+      toast('已记录，谢谢！你的反馈会让预测更准');
+    }catch(e){
+      if(st) st.textContent='暂不可用';
+      toast('反馈暂不可用，请稍后重试');
+    }
+  }
+  async function showModelStatus(){
+    openModal('预测模型状态','<div class="note">加载中…</div>');
+    try{
+      const d=await get('/api/predict/model-status',10000);
+      if(!d){ scUnavailable($('#mBody')); return; }
+      const row=(k,v)=>'<div class="fav-row"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';
+      openModal('预测模型状态',
+        row('模型版本',d.version||'—')+row('算法',d.algorithm||'—')
+        +row('AUC',d.auc==null?'—':d.auc)+row('ECE（校准误差）',d.ece==null?'—':d.ece)
+        +row('训练样本',num(d.sampleCount)+' 条')+row('训练时间',d.trainedAt||'—')
+        +row('运行模式',d.coldStart?'规则基线冷启动':'已启用训练模型')
+        +'<div class="note" style="margin-top:10px">'+(d.lastUpdated?esc('最后更新：'+d.lastUpdated):'')+'</div>');
+    }catch(e){
+      openModal('预测模型状态','<div class="note">模型状态暂不可用（接口可能尚未上线）。</div>');
+    }
+  }
+
+  /* ---------- C1 出行档案 ---------- */
+  const TL_META={
+    query:['查询','var(--brand)','var(--brand-soft)','⌕'],
+    action:['动作','var(--warn)','var(--warn-bg)','↗'],
+    feedback:['反馈','var(--ok)','var(--ok-bg)','✓']
+  };
+  let TL_ITEMS=[];
+  function statBox(label,val,sub){ return '<div class="stat-box"><b>'+esc(val)+'</b><span>'+esc(label)+'</span>'+(sub?('<i>'+esc(sub)+'</i>'):'')+'</div>'; }
+  async function loadProfileSummary(){
+    const box=$('#profileSummary'); if(!box) return;
+    try{
+      const d=await get('/api/profile/summary?deviceId='+encodeURIComponent(deviceId()),10000);
+      if(!d){ scUnavailable(box); return; }
+      box.innerHTML='<div class="stat-grid">'
+        +statBox('查询次数',num(d.queryCount))
+        +statBox('闭环动作',num(d.actionCount))
+        +statBox('反馈次数',num(d.feedbackCount))
+        +statBox('赶上率',d.caughtRate==null?'—':pct(d.caughtRate,0),d.joinDays!=null?('加入 '+num(d.joinDays)+' 天'):'')
+        +'</div>';
+    }catch(e){ scUnavailable(box,'出行统计暂不可用（接口可能尚未上线）。'); }
+  }
+  async function loadProfileTimeline(type){
+    const box=$('#timelineList'); if(!box) return;
+    box.innerHTML='<div class="note">加载中…</div>';
+    try{
+      const d=await get('/api/profile/timeline?deviceId='+encodeURIComponent(deviceId())+'&limit=50',10000);
+      const items=(d&&d.items)||[];
+      TL_ITEMS=items.slice().sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')));
+      SCD.tf=type||'all'; renderTimeline();
+    }catch(e){ scUnavailable(box,'出行时间线暂不可用（接口可能尚未上线）。'); }
+  }
+  function renderTimeline(){
+    const box=$('#timelineList'); if(!box) return;
+    const arr=SCD.tf==='all'?TL_ITEMS:TL_ITEMS.filter(x=>x.type===SCD.tf);
+    if(!arr.length){ box.innerHTML='<div class="note">暂无记录。查一次车或反馈一次结果后，这里会留下你的出行足迹。</div>'; return; }
+    box.innerHTML=arr.map(it=>{
+      const m=TL_META[it.type]||['记录','var(--muted)','var(--bg)','•'];
+      return '<div class="tl-row"><span class="tl-ic" style="color:'+m[1]+';background:'+m[2]+'" aria-hidden="true">'+m[3]+'</span>'
+        +'<span class="tl-main"><b>'+esc(it.title||m[0])+'</b><span class="note">'+esc(it.detail||'')+'</span></span>'
+        +'<span class="tl-time mono">'+esc(it.time||'')+'</span></div>';
+    }).join('');
+  }
+
+  /* ---------- C2 常用路线横滑卡片 ---------- */
+  function favKey(f){ return (f.from||f.from_station)+'|'+(f.to||f.to_station); }
+  function renderQuickFavs(favs){
+    const box=$('#quickFavStrip'); if(!box) return;
+    const arr=favs||[];
+    if(!arr.length){ box.innerHTML='<div class="note">暂无收藏。路线规划结果页可「收藏此路线」。</div>'; return; }
+    let pins=[]; try{ pins=JSON.parse(localStorage.getItem(SCD.pinKey)||'[]'); }catch(e){}
+    const sorted=arr.slice().sort((a,b)=>{
+      const pa=pins.indexOf(favKey(a)), pb=pins.indexOf(favKey(b));
+      return (pa<0?999:pa)-(pb<0?999:pb);
+    });
+    box.innerHTML=sorted.map((f,i)=>{
+      const k=favKey(f), pinned=pins.indexOf(k)>=0;
+      return '<div class="fav-tile" role="listitem">'
+        +'<div class="ft-od" role="button" tabindex="0" aria-label="查询 '+esc(f.from||f.from_station)+' 到 '+esc(f.to||f.to_station)+'" data-qf="'+i+'">'+esc(f.from||f.from_station)+'<br/>→ '+esc(f.to||f.to_station)+'</div>'
+        +'<div class="ft-ops"><button class="x" data-pin="'+i+'" style="color:'+(pinned?'var(--brand)':'')+'" aria-label="'+(pinned?'取消置顶':'置顶')+'">'+(pinned?'★':'☆')+'</button>'
+        +'<button class="x" data-qdel="'+i+'" aria-label="删除收藏">✕</button></div></div>';
+    }).join('');
+    $$('#quickFavStrip [data-qf]').forEach(el=>{
+      const act=()=>{ const f=sorted[+el.dataset.qf]; $('#from').value=f.from||f.from_station; $('#to').value=f.to||f.to_station; updateLastOD(); showView('plan'); setTimeout(search,350); };
+      el.addEventListener('click',act);
+      el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+    });
+    $$('#quickFavStrip [data-pin]').forEach(b=>b.addEventListener('click',()=>{
+      const f=sorted[+b.dataset.pin], k=favKey(f);
+      let pins=[]; try{ pins=JSON.parse(localStorage.getItem(SCD.pinKey)||'[]'); }catch(e){}
+      pins=pins.filter(x=>x!==k); if(pins.indexOf(k)<0) pins.unshift(k);
+      try{ localStorage.setItem(SCD.pinKey,JSON.stringify(pins)); }catch(e){}
+      renderQuickFavs(arr); toast('已置顶常用路线');
+    }));
+    $$('#quickFavStrip [data-qdel]').forEach(b=>b.addEventListener('click',()=>{
+      const f=sorted[+b.dataset.qdel]; removeFavorite(f);
+      setTimeout(()=>renderQuickFavs(localFavs()),250);
+    }));
+  }
+
+  /* ---------- C3 运营信息 ---------- */
+  async function loadOpsInfo(){
+    const box=$('#opsInfo'); if(!box) return;
+    let weather=null, notices=null, wErr=false, nErr=false;
+    try{ weather=await get('/api/weather',10000); }catch(e){ wErr=true; }
+    try{ notices=await get('/api/announcements',10000); }catch(e){ nErr=true; }
+    const wOk=!!(weather&&weather.text);
+    const wHtml='<div class="ops-line"><span class="ops-k">天气</span><span>'+(wOk?esc(weather.text):'<span class="note">'+(wErr?'天气服务暂不可用':'暂无天气数据')+'</span>')+(wOk&&weather.basis?' <span class="badge" style="font-size:10px">'+esc(weather.basis)+'</span>':'')+'</span></div>'
+      +(wOk&&weather.basisNote?('<div class="note" style="margin-top:6px">'+esc(weather.basisNote)+'</div>'):'');
+    let nHtml='';
+    if(notices&&notices.length){
+      const sorted=notices.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+      nHtml=sorted.slice(0,4).map(n=>'<div class="ops-n"><div>'+esc(n.title||'')+(n.basis==='REAL_LIVE'?' <span class="badge ok" style="font-size:10px">实时</span>':'')+'</div><span class="note">'+esc(n.date||'')+(n.type?' · '+esc(n.type):'')+'</span></div>').join('')
+        +'<button class="btn ghost sm" id="opsMore" style="margin-top:8px">查看全部公告</button>';
+    }else{
+      nHtml='<div class="note">'+(nErr?'公告服务暂不可用，稍后再试':'暂无最新公告')+'</div>';
+    }
+    box.innerHTML='<div class="ops-grid"><div>'+wHtml+'</div><div class="ops-n-list">'+nHtml+'</div></div>';
+    const more=$('#opsMore'); if(more) more.addEventListener('click',openNotices);
+  }
+
+  /* ---------- D1 偏好设置 ---------- */
+  function defaultPrefs(){ return {notify:true,theme:'auto',fontSize:'normal',defaultFrom:'',defaultTo:'',weights:{safety:0.4,time:0.25,transfer:0.2,crowd:0.15}}; }
+  function loadPrefsLocal(){
+    let p=null; try{ p=JSON.parse(localStorage.getItem(SCD.prefKey)||'null'); }catch(e){}
+    if(!p) return defaultPrefs();
+    const d=defaultPrefs();
+    return Object.assign({},d,p,{weights:Object.assign({},d.weights,p.weights||{})});
+  }
+  function savePrefsLocal(p){ try{ localStorage.setItem(SCD.prefKey,JSON.stringify(p)); }catch(e){} }
+  function applyFontSize(fs){ document.body.style.fontSize=({small:'13px',normal:'14.5px',large:'16px'})[fs]||'14.5px'; }
+  function restorePrefsLocal(){ applyFontSize(loadPrefsLocal().fontSize); }
+  function fillPrefForm(p){
+    const n=$('#prefNotify'); if(n) n.checked=!!p.notify;
+    const f=$('#prefDefFrom'); if(f) f.value=p.defaultFrom||'';
+    const t=$('#prefDefTo'); if(t) t.value=p.defaultTo||'';
+    const fs=$('#prefFont'); if(fs) fs.value=p.fontSize||'normal';
+    const w=p.weights||{};
+    ['safety','time','transfer','crowd'].forEach(k=>{
+      const el=$('#w-'+k), lb=$('#wv-'+k);
+      const v=w[k]==null?0.3:Math.max(0,Math.min(1,Number(w[k])));
+      if(el) el.value=v; if(lb) lb.textContent=v.toFixed(2);
+    });
+    applyFontSize(p.fontSize);
+  }
+  async function loadPreferences(){
+    if(!$('#prefSetBody')) return;
+    fillPrefForm(loadPrefsLocal());
+    try{
+      const d=await get('/api/settings/preferences?deviceId='+encodeURIComponent(deviceId()),10000);
+      if(d&&typeof d==='object'){
+        const base=defaultPrefs();
+        const merged=Object.assign({},base,d,{weights:Object.assign({},base.weights,d.weights||{})});
+        savePrefsLocal(merged); fillPrefForm(merged);
+      }
+    }catch(e){ /* 云端不可用：保留本机偏好 */ }
+  }
+  async function savePreferences(){
+    const st=$('#prefSaveState'); if(st) st.textContent='保存中…';
+    const p={ deviceId:deviceId(), notify:!!($('#prefNotify')&&$('#prefNotify').checked), theme:'auto',
+      fontSize:($('#prefFont')&&$('#prefFont').value)||'normal',
+      defaultFrom:($('#prefDefFrom')&&$('#prefDefFrom').value.trim())||'',
+      defaultTo:($('#prefDefTo')&&$('#prefDefTo').value.trim())||'', weights:{} };
+    ['safety','time','transfer','crowd'].forEach(k=>{ const el=$('#w-'+k); p.weights[k]=el?Number(el.value):0.3; });
+    savePrefsLocal(p); applyFontSize(p.fontSize);
+    try{
+      await putJson('/api/settings/preferences?deviceId='+encodeURIComponent(deviceId()),p,10000);
+      if(st) st.textContent='✓ 已保存';
+      toast('偏好已保存');
+    }catch(e){
+      if(st) st.textContent='已保存到本机（云端同步暂不可用）';
+      toast('偏好已保存到本机');
+    }
+  }
+
+  /* ---------- D3 意见反馈 / 系统状态 ---------- */
+  async function submitSystemFeedback(){
+    const cat=$('#sysFbCat'), content=$('#sysFbContent'), contact=$('#sysFbContact'), st=$('#sysFbState');
+    const text=(content&&content.value.trim())||'';
+    if(!text){ toast('请填写反馈内容'); return; }
+    const btn=$('#sysFbSubmit'); if(btn) btn.disabled=true;
+    if(st) st.textContent='提交中…';
+    try{
+      await postJson('/api/feedback/submit',{deviceId:deviceId(),category:(cat&&cat.value)||'功能建议',content:text,contact:(contact&&contact.value.trim())||''},12000);
+      if(st) st.textContent='✓ 已收到，感谢反馈';
+      toast('反馈已提交');
+      if(content) content.value=''; if(contact) contact.value='';
+    }catch(e){
+      if(st) st.textContent='提交暂不可用，请稍后重试';
+      toast('反馈提交暂不可用');
+    }finally{ if(btn) btn.disabled=false; }
+  }
+  async function loadSystemStatus(){
+    const box=$('#sysStatus'); if(!box) return;
+    try{
+      const d=await get('/api/health',8000);
+      const status=(d&&(d.status||d.state||d.health))||'UP';
+      const version=(d&&(d.version||d.appVersion||d.buildVersion))||'—';
+      box.innerHTML='<div class="fav-row"><span>服务健康</span><span class="badge ok">● '+esc(status)+'</span></div>'
+        +'<div class="fav-row"><span>应用版本</span><b>'+esc(version)+'</b></div>'
+        +'<div class="note" style="margin-top:6px">接口可达 · 状态来自实时健康检查</div>';
+    }catch(e){
+      box.innerHTML='<div class="fav-row"><span>服务健康</span><span class="badge risk">● 暂不可用</span></div><div class="note" style="margin-top:6px">健康检查接口暂不可达，页面其余功能不受影响。</div>';
+    }
+  }
+
+  /* ---------- 汇总刷新 ---------- */
+  function refreshMeExtras(){
+    loadProfileSummary(); loadProfileTimeline(SCD.tf);
+    renderQuickFavs(localFavs());
+    loadOpsInfo(); loadPreferences(); loadSystemStatus();
+  }
+  function initScdFeatures(){
+    restorePrefsLocal();
+    const ms=$('#modelStatusBtn'); if(ms) ms.addEventListener('click',showModelStatus);
+    const tt=$('#timelineToggle'); if(tt) tt.addEventListener('click',()=>{
+      const wrap=$('#timelineWrap'); if(!wrap) return;
+      const will=wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden',!will);
+      tt.textContent=will?'收起时间线':'展开时间线';
+      tt.setAttribute('aria-expanded',will?'true':'false');
+      if(will) loadProfileTimeline(SCD.tf);
+    });
+    $$('#timelineFilter .chip').forEach(b=>{
+      const act=()=>{
+        SCD.tf=b.dataset.t;
+        $$('#timelineFilter .chip').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); });
+        renderTimeline();
+      };
+      b.addEventListener('click',act);
+      b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+    });
+    const ps=$('#prefSaveBtn'); if(ps) ps.addEventListener('click',savePreferences);
+    const pa=$('#prefApplyOD'); if(pa) pa.addEventListener('click',()=>{
+      const f=$('#prefDefFrom').value.trim(), t=$('#prefDefTo').value.trim();
+      if(!f||!t){ toast('请先设置默认起终点'); return; }
+      $('#from').value=f; $('#to').value=t; updateLastOD(); showView('plan'); toast('已带入默认起终点');
+    });
+    $$('#prefWeights input[type=range], #prefSetBody input[type=range]').forEach(el=>{
+      el.addEventListener('input',()=>{ const lb=$('#wv-'+el.dataset.w); if(lb) lb.textContent=Number(el.value).toFixed(2); });
+    });
+    const sf=$('#sysFbSubmit'); if(sf) sf.addEventListener('click',submitSystemFeedback);
+  }
+  initScdFeatures();
+
   boot();
 })();
 </script>
