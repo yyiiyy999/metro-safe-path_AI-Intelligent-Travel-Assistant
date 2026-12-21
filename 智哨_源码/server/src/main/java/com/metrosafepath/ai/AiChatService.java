@@ -2,6 +2,7 @@ package com.metrosafepath.ai;
 
 import com.metrosafepath.service.QueryLogService;
 import com.metrosafepath.service.ReportService;
+import com.metrosafepath.service.StationInfoService;
 import com.metrosafepath.service.TripClassifyService;
 import com.metrosafepath.service.TripService;
 import org.springframework.beans.factory.ObjectProvider;
@@ -46,6 +47,22 @@ public class AiChatService {
     private final QueryLogService queryLogService;
     private final ChatMemory chatMemory;
     private final ChatContextResolver contextResolver;
+    /** 单站首末班查询（可选依赖：测试构造器不注入，运行时由 Spring 注入） */
+    private StationInfoService stationInfoService;
+
+    @Autowired(required = false)
+    public void setStationInfoService(StationInfoService stationInfoService) {
+        this.stationInfoService = stationInfoService;
+    }
+
+    /** 问句是否是在问某站的时刻（首班/末班/几点/收车），用于兜底转换意图。 */
+    private static boolean asksStationTime(String q) {
+        if (q == null) return false;
+        String s = q.toLowerCase();
+        return s.contains("末班") || s.contains("首班") || s.contains("几点")
+                || s.contains("收车") || s.contains("发车时间") || s.contains("时刻表")
+                || s.contains("最晚") || s.contains("最早");
+    }
 
     @Autowired
     public AiChatService(RuleIntentModel ruleModel,
@@ -120,6 +137,17 @@ public class AiChatService {
         // 站名归一化复用 TripService 的口径（全角空格 / 首尾空白）
         intent.from = TripService.normalizeStation(intent.from);
         intent.to = TripService.normalizeStation(intent.to);
+        // 「天府广场末班车几点」这类只给站名、问首末班时刻的问题，本意是查该站首末班，
+        // 不是查 OD 路线。原先被判成 LAST_TRAIN 后因缺目的站而反问，用户觉得"不正面回答"。
+        // 这里统一兜底（规则/LLM 解析都覆盖）：有站名、无目的站、问句含时刻词 → 转单站首末班意图。
+        if (!formMode && intent.kind == AiIntent.Kind.LAST_TRAIN
+                && intent.from != null && !intent.from.isBlank()
+                && (intent.to == null || intent.to.isBlank())
+                && asksStationTime(question)) {
+            intent.kind = AiIntent.Kind.STATION_TIME;
+            intent.clarify = null;
+            intent.missing.clear();
+        }
         if (formMode) {
             AiIntent.Kind k = (intent.kind == AiIntent.Kind.JOURNEY || intent.kind == AiIntent.Kind.TRAP)
                     ? intent.kind : AiIntent.Kind.LAST_TRAIN;
@@ -180,6 +208,18 @@ public class AiChatService {
         Object data;
         String answer;
         switch (intent.kind) {
+            case STATION_TIME: {
+                used.add("GET /api/station/info");
+                if (stationInfoService == null) {
+                    answer = "站点首末班查询暂不可用，请到「周边服务」页按站名查询。";
+                    data = null;
+                    break;
+                }
+                Map<String, Object> r = stationInfoService.stationInfo(intent.from, intent.date, intent.calendar);
+                answer = renderStationTime(intent, r);
+                data = r;
+                break;
+            }
             case JOURNEY: {
                 used.add("GET /api/journey");
                 Map<String, Object> r = tripService.journey(intent.from, intent.to, ctx);
@@ -439,6 +479,32 @@ public class AiChatService {
     }
 
     // ------------------------------------------------------------ 结果转译
+
+    /** 单站首末班口语化转译：直接正面回答"X站末班车几点"，不再反问目的站。 */
+    private String renderStationTime(AiIntent it, Map<String, Object> r) {
+        if (r == null || r.get("error") != null) {
+            return "没查到「" + it.from + "」的首末班，请确认站名是否为成都地铁正式站名。";
+        }
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> firstLast = (List<Map<String, Object>>) r.get("firstLast");
+        if (firstLast == null || firstLast.isEmpty()) {
+            return "「" + it.from + "」近期没有可查的首末班车次。";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("「").append(it.from).append("」的首末班（官方时刻数据）：\n");
+        for (Map<String, Object> e : firstLast) {
+            sb.append("· ").append(str(e, "lineNum")).append(" 开往 ")
+              .append(str(e, "headsign")).append("：首班 ")
+              .append(str(e, "firstDep")).append("，末班 ").append(str(e, "lastDep"));
+            String dep = str(e, "lastDep");
+            if (!dep.isBlank()) {
+                sb.append("（").append(dep.length() >= 5 ? dep.substring(0, 5) : dep).append(" 发车）");
+            }
+            sb.append("\n");
+        }
+        sb.append("末班车以车站现场公告为准，建议提前 3–5 分钟到站。");
+        return sb.toString();
+    }
 
     private String renderLastTrain(AiIntent it, Map<String, Object> r) {
         if (r.get("error") != null) {

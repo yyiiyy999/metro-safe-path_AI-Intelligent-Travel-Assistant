@@ -5,7 +5,9 @@ import com.metrosafepath.service.BoardingActionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -53,6 +55,29 @@ public class BoardingActionController {
                                             @RequestParam(value = "limit", required = false) Integer limit) {
         List<Map<String, Object>> data = actionService.list(deviceId, limit == null ? 20 : limit);
         return ResponseEntity.ok(ApiResponse.ok(data));
+    }
+
+    /**
+     * 状态流转：PUT /api/boarding-window/action/{actionNo}/status
+     * body: {"status":"COMPLETED"|"FEEDBACK","deviceId":"...","feedbackResult":"caught|missed"}
+     */
+    @PutMapping("/action/{actionNo}/status")
+    public ResponseEntity<ApiResponse> transition(@PathVariable("actionNo") String actionNo,
+                                                  @RequestBody Map<String, Object> body) {
+        String target = str(body.get("status")).toUpperCase();
+        if (!target.equals("COMPLETED") && !target.equals("FEEDBACK")) {
+            return bad("status 只支持 COMPLETED / FEEDBACK");
+        }
+        String device = str(body.get("deviceId"));
+        String feedbackResult = str(body.get("feedbackResult"));
+        try {
+            return ResponseEntity.ok(ApiResponse.ok(
+                    actionService.transition(actionNo, target,
+                            device.isBlank() ? null : device,
+                            feedbackResult.isBlank() ? null : feedbackResult)));
+        } catch (IllegalArgumentException e) {
+            return bad(e.getMessage());
+        }
     }
 
     private static String str(Object o) {

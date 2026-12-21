@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-21T19:33:03",
+  "note": "优化前口径为算法定义的确定性重算（同候选集按旧规则排序/旧拥挤度公式），非历史抓包；优化后为当前接口实测。",
+  "A1": {
+    "cases": [
+      {
+        "od": "世纪城→犀浦",
+        "options": 3,
+        "old_rule": "safe 单指标字典序（latestDeparture）",
+        "old_tieCount": 0,
+        "new_rule": "多目标加权评分 Score",
+        "new_tieCount": 0,
+        "new_scores": [
+          0.5343,
+          0.4437,
+          0.3612
+        ],
+        "tieRateDrop": 0.0
+      },
+      {
+        "od": "一品天下→圣灯公园",
+        "options": 3,
+        "old_rule": "safe 单指标字典序（latestDeparture）",
+        "old_tieCount": 0,
+        "new_rule": "多目标加权评分 Score",
+        "new_tieCount": 0,
+        "new_scores": [
+          0.495,
+          0.3695,
+          0.3598
+        ],
+        "tieRateDrop": 0.0
+      },
+      {
+        "od": "春熙路→犀浦",
+        "options": 1,
+        "old_rule": "safe 单指标字典序（latestDeparture）",
+        "old_tieCount": 0,
+        "new_rule": "多目标加权评分 Score",
+        "new_tieCount": 0,
+        "new_scores": [
+          0.3838
+        ],
+        "tieRateDrop": 0.0
+      }
+    ],
+    "reproducible": true,
+    "order": [
+      "o2",
+      "o1",
+      "o3"
+    ],
+    "personalized": false
+  },
+  "A2": {
+    "station": "省体育馆",
+    "currentIndex": null,
+    "profile": [],
+    "basis": "SIMULATED",
+    "old_rule": "分钟分段曲线 + 星期修正（无天气/节假日）",
+    "new_rule": "分钟分段曲线 + 星期修正 + 天气(0–1→+0~18%) + 节假日(-12%)",
+    "weatherFactorRange": [
+      1.0,
+      1.18
+    ],
+    "holidayFactor": 0.88,
+    "note": "修正因子为确定性口径，见 CrowdModel.value(station,minute,lineCount,weatherSeverity,holiday)"
+  }
+}

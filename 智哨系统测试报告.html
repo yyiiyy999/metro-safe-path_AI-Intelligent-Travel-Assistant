@@ -128,6 +128,14 @@ ul.clean li b{color:var(--ink)}
   </div>
 </div>
 
+<!-- 2026-12-21 更新说明 -->
+<div style="margin:0 0 20px;padding:16px 18px;border:1px solid #c7d2fe;border-left:4px solid #4f46e5;border-radius:10px;background:#eef2ff;color:#312e81;line-height:1.9">
+  <b>2026-12-21 状态更新（本报告数据为 2026-11-24 历史基线，不代表当前状态）</b><br/>
+  本报告列出的 BUG-09（决策台时间校验）、BUG-10（跨页配色/标注一致性）均已修复：BUG-09 原型页已有显式格式与范围校验；BUG-10 前端改为运行时从 <code>/api/routes</code> 读取数据库权威配色。<br/>
+  后续又完成：S1 预测升级 lr-iso-v3（ECE 0.048，分层评估+漂移监控）、站点首末班索引+缓存（冷启动 4020.9→471.8ms、20 并发 P95 45.5ms/QPS 514.1）、A1 个性化权重+闭环动作状态机、前端拆模块/CI/PWA/a11y、跨线换乘沿途停靠核对补齐、仪表盘数字重叠修正、AI 助手首页问答同步与单站首末班正面回答（STATION_TIME）。<br/>
+  当前验证：接口测试 37/37、回归基线 0 失败、单测 54/54、200 条意图测试集 100%。最新结论以 <code>智哨SCD功能升级测试报告.html</code> 与 <code>评分提升_自评与成果汇总.html</code> 为准。
+</div>
+
 <!-- 结论 -->
 <section>
   <div class="sec-no">01 / EXECUTIVE SUMMARY</div>

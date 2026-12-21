@@ -39,8 +39,10 @@ public class RideFeedbackController {
         String tripId = str(body.get("tripId"));
         Integer pBoard = body.get("pBoard") instanceof Number n ? n.intValue() : null;
         String queryDate = str(body.get("queryDate"));
+        String actionNo = str(body.get("actionNo"));
         return ResponseEntity.ok(ApiResponse.ok(
-                service.submit(device, from, to, result, reason, tripId, pBoard, queryDate)));
+                service.submit(device, from, to, result, reason, tripId, pBoard, queryDate,
+                        actionNo.isBlank() ? null : actionNo)));
     }
 
     @GetMapping("/mine")

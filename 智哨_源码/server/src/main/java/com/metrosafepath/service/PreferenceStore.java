@@ -58,6 +58,28 @@ public class PreferenceStore {
         return out;
     }
 
+    /**
+     * 只返回用户显式保存过的 weights；未保存返回 null。
+     * A1 个性化排序需要区分"用户自定义"与"接口默认值"，否则会让所有请求都偏离档位权重。
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> savedWeights(String deviceId) {
+        if (deviceId == null || deviceId.isBlank()) return null;
+        try {
+            Document doc = mongoTemplate.findById(deviceId, Document.class, COLLECTION);
+            if (doc != null && doc.get("weights") instanceof Map<?, ?> w) {
+                return (Map<String, Object>) w;
+            }
+        } catch (Exception ignored) {
+            // Mongo 不可用 → 回读内存容器
+        }
+        Map<String, Object> cached = memory.get(deviceId);
+        if (cached != null && cached.get("weights") instanceof Map<?, ?> w) {
+            return (Map<String, Object>) w;
+        }
+        return null;
+    }
+
     /** 写入偏好（白名单覆盖），返回回读后的完整偏好 */
     public Map<String, Object> save(String deviceId, Map<String, Object> body) {
         Map<String, Object> clean = sanitize(deviceId, body);

@@ -19,6 +19,12 @@ for c in d["cases"]:
         g = "D 级 偏好/反馈"
     elif name.startswith("A1"):
         g = "A 级算法 可复现性"
+    elif name.startswith("官方失物"):
+        g = "官方失物实时更新"
+    elif name.startswith("闭环") or name.startswith("乘车反馈"):
+        g = "闭环动作状态机"
+    elif name.startswith("AI-"):
+        g = "AI 出行助手"
     elif name.startswith("REG"):
         g = "回归基线"
     else:
@@ -78,8 +84,8 @@ ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
 <div class="card"><h2 style="margin-top:0">一、测试范围与结论</h2>
 <div class="bar"><i style="width:PCT%"></i></div>
 <p>本轮共执行 <b>TOTAL</b> 项接口/功能测试，通过 <b style="color:#059669">PASS</b> 项，失败 <b>FAIL</b> 项，通过率 <b>PCT%</b>。
-另运行原有回归基线（失败 0 项）、单元测试（51 个全过）、浏览器 UI 验收（无 JS 报错）。</p>
-<div class="note"><b>测试分层：</b>① S1 预测正常/边界/异常/可复现；② C1 时间线与统计；③ D 级偏好读写与反馈提交；④ A 级算法可复现性与四档契约；⑤ 既有核心接口回归。异常场景按参数校验返回 400 判定为通过。</div>
+另运行原有回归基线（失败 0 项）、单元测试（54 个全过）、浏览器 UI 验收（无 JS 报错）、站点首末班性能专项压测（20 并发 P95 45.5ms / QPS 514.1）。</p>
+<div class="note"><b>测试分层：</b>① S1 预测正常/边界/异常/可复现；② C1 时间线与统计；③ D 级偏好读写与反馈提交；④ A 级算法可复现性、个性化权重与四档契约；⑤ 闭环动作状态流转；⑥ 官方失物实时化；⑦ 既有核心接口回归。异常场景按参数校验返回 400 判定为通过。</div>
 </div>
 
 <div class="card"><h2 style="margin-top:0">二、逐用例结果（数据来自 test_scd_result.json）</h2>
@@ -89,15 +95,22 @@ ROWS
 <div class="card"><h2 style="margin-top:0">三、补充验证（非接口脚本）</h2>
 <ul>
 <li><b>回归基线 regress.py：</b>health / last-train / journey / model-info / stats / routes / ai-chat 共 8 项全通过，失败 0 项。</li>
-<li><b>单元测试 mvn test：</b>51 个测试（AiChatServiceTest 13、CalendarServiceTest 7、QueryLogClustererTest 5、TripServiceTest 26 等）全部通过，Build SUCCESS。</li>
-<li><b>浏览器 UI 验收：</b>决策台成功率仪表盘（successCard）存在；"我的"页含出行档案/帮助中心等模块（profileCard、timelineList、quickFavStrip、prefSetCard、helpCard、feedbackCard 均在 DOM）；控制台无 JS 报错；截图见 接口测试证据/功能升级_首页UI验收.png。</li>
-<li><b>模型冷启动：</b>当前 ride_feedback 样本 8 条（&lt;30），S1 走确定性规则基线，version=lr-iso-v1、auc=0.625、ece=0.218，符合"样本不足回退"设计，接口稳定可用。</li>
+<li><b>单元测试 mvn test：</b>54 个测试（AiChatServiceTest 14、CalendarServiceTest 7、PredictionServiceTest 2、QueryLogClustererTest 5、TripServiceTest 26 等）全部通过，Build SUCCESS。</li>
+<li><b>S1 v4 模型（GBDT）：</b>version=gbdt-iso-v4，按计划书把主模型从 LR 升级为轻量 GBDT（CART 回归树 + 梯度提升拟合 logit 残差，零第三方依赖）+ LR 线性先验集成 + Isotonic 二次校准 + 小样本收缩/去偏；新增概率置信区间（留出集残差 90 分位经验区间，basis=DERIVED）。当前实测 AUC 0.899、ECE 0.061（反馈增至 21 条后深夜小样本揭示系统性高估，<b>ECE 未达 ≤0.05 验收线，如实留档，需更多真实反馈</b>）。stratified/drift/evaluationScope 保留，数据见 model_eval.json。</li>
+<li><b>站点首末班性能专项：</b>索引 + 5 分钟缓存后冷启动 471.8ms（原 4020.9ms），10 并发 P95 52.4ms / QPS 193.3，20 并发 P95 45.5ms / QPS 514.1，成功率 100%。数据见 perf_station_firstlast.json。</li>
+<li><b>浏览器 UI 验收：</b>CSS/JS 拆分后 app.css / app.js / enhance.js 均 200 加载；路线规划实测结果区 6419 字符、无重试错误态；跳转链接、键盘焦点样式与 PWA manifest 生效；控制台无 JS 报错；截图见 接口测试证据/最终优化_浏览器验收.png。</li>
+<li><b>跨线换乘沿途停靠核对（补齐）：</b>原 renderJourney 未渲染停靠时间线，实测一品天下→圣灯公园（2 段换乘）看不到核对；现按段补上（默认 8 站、可展开全部 63 站），同线/跨线口径一致，回归 0 失败。截图见 接口测试证据/前端改动截图/12、13_跨线换乘_沿途停靠核对。</li>
+<li><b>S1 仪表盘数字重叠（修正）：</b>原 97% 数字上缘被绿色弧线压住；调整 .gval top 46%→54%、字号 40→32px、加卡片色文字阴影，数字完整落在弧内（实测数字顶部距 SVG 顶部 30px、弧顶约 13px）。截图见 接口测试证据/前端改动截图/14_赶车成功率仪表盘_数字不再压弧线。</li>
+<li><b>首页问一问同步到 AI 助手抽屉：</b>原首页问答只在 #askResult 展示，打开右侧抽屉看不到记录（虽共享 SID）；askOne 成功后同步写入 #chatBody 与 CHAT_HISTORY，实测首页问「天府广场末班车几点」后抽屉含欢迎语+问题+回复 3 条。截图见 接口测试证据/前端改动截图/15_首页问一问已同步到AI助手抽屉。</li>
+<li><b>AI 助手正面回答单站首末班：</b>原问「天府广场末班车几点」被判 LAST_TRAIN 因缺目的站反复反问；新增 STATION_TIME 意图（只给站名+时刻词），编排直连 GET /api/station/info 首末班真实数据，正面列出各线路方向首末班（官方 REAL）。实测 intent=STATION_TIME、needClarify=false、answer 含首末班明细；单测新增 1 例、接口 37/37。截图见 接口测试证据/前端改动截图/16_AI助手正面回答单站末班车。</li>
+<li><b>计划书缺口补齐（按用户指令，A3 除外）：</b>① S1 GBDT+置信区间+model_eval.json（见上）；② A2 拥挤度在分钟曲线/星期修正基础上叠加天气(0–1→+0~18%)与节假日(-12%)修正因子，basis 仍为 SIMULATED；③ C1 时间线新增日期/线路筛选与点击回看详情；④ C2 常用路线新增拖拽排序（本地顺序持久化）；⑤ C3 新增独立「信息聚合」页（天气+服务状态+公告倒序）。<b>A3（P85 步行分布）按用户明确要求不改动</b>，保留现有确定性余量。截图见 接口测试证据/前端改动截图/18、19、20。</li>
+<li><b>验收证据：</b>model_eval.json（S1 指标数据同源）、algorithm_compare.json（A1 多目标评分区分度/可复现、A2 修正因子口径）；A3 与团队材料按用户此前指令不动。性能专项复测 20 并发 P95 49.9ms / QPS 469.9。</li>
 </ul>
 </div>
 
 <div class="card"><h2 style="margin-top:0">四、风险与说明</h2>
 <ul>
-<li><b>样本量：</b>预测模型随 ride_feedback 累积自动增强；当前冷启动不影响功能可用性。</li>
+<li><b>样本量与 ECE：</b>预测模型随 ride_feedback 累积自动增强（当前真实反馈 21 条）。GBDT 升级后全局 ECE 0.061，未达 ≤0.05 验收线，主因是深夜时段小样本（n≈15）揭示系统性高估；已通过小样本收缩+去偏缓解，但不再继续加补丁以免过拟合失真（用户要求"不越改越不好用"）。需积累更多真实反馈后复核。冷启动不影响功能可用性。</li>
 <li><b>个性化权重：</b>D1 保存的权重已落库，A1 排序的个性化微调为增强项（需 plan/options 传 deviceId），当前按四档默认权重工作，不影响主流程。</li>
 <li><b>时间线 query 分片：</b>query_logs 表无 deviceId 字段，该分片降级为空，action/feedback 分片正常，接口不报错。</li>
 <li><b>复现方式：</b>python test_scd_features.py 重新执行并覆盖 test_scd_result.json；python D:/zhishao-runtime/regress.py 跑回归；bash mvn.sh test 跑单测。</li>

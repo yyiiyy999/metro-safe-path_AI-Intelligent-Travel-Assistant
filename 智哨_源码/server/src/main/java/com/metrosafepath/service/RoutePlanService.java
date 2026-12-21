@@ -66,6 +66,15 @@ public class RoutePlanService {
     private final StopMapper stopMapper;
     private final RouteMapper routeMapper;
     private final CrowdModel crowdModel;
+    /** D1 保存的个性化权重：仅在用户显式设置时覆盖档位默认权重 */
+    private final PreferenceStore preferenceStore;
+    /** A2 天气修正：可选依赖，未注入时按晴天处理（保持测试与旧行为） */
+    private WeatherService weatherService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWeatherService(WeatherService weatherService) {
+        this.weatherService = weatherService;
+    }
 
     /** 线网站序索引（线路号→线路ID、线路→有序站点），用于还原每个方案的途经站 */
     private volatile Map<String, String> lineIdByNum;
@@ -74,11 +83,13 @@ public class RoutePlanService {
     private volatile Map<String, Integer> lineCountByStation;
 
     public RoutePlanService(TripService tripService, StopMapper stopMapper,
-                            RouteMapper routeMapper, CrowdModel crowdModel) {
+                            RouteMapper routeMapper, CrowdModel crowdModel,
+                            PreferenceStore preferenceStore) {
         this.tripService = tripService;
         this.stopMapper = stopMapper;
         this.routeMapper = routeMapper;
         this.crowdModel = crowdModel;
+        this.preferenceStore = preferenceStore;
     }
 
     public static boolean isSupportedMode(String mode) {
@@ -92,7 +103,7 @@ public class RoutePlanService {
      *               已错过的方案仍会返回（标记 missed），避免用户以为"没有方案"。
      */
     public Map<String, Object> plan(String rawFrom, String rawTo, String date, String calendar,
-                                    String atTime, String mode) {
+                                    String atTime, String mode, String deviceId) {
         String from = TripService.normalizeStation(rawFrom);
         String to = TripService.normalizeStation(rawTo);
         if (from == null || from.isBlank()) {
@@ -135,15 +146,16 @@ public class RoutePlanService {
         out.put("basis", basisNote());
 
         if (sameLine) {
-            return planSameLine(out, from, to, atMin, m, ctx);
+            return planSameLine(out, from, to, atMin, m, ctx, deviceId);
         }
-        return planCrossLine(out, from, to, atMin, m, ctx);
+        return planCrossLine(out, from, to, atMin, m, ctx, deviceId);
     }
 
     /* ==================== 同线路：0 次换乘，偏好只影响"选哪班车" ==================== */
 
     private Map<String, Object> planSameLine(Map<String, Object> out, String from, String to,
-                                             Integer atMin, String mode, TripService.QueryContext ctx) {
+                                             Integer atMin, String mode, TripService.QueryContext ctx,
+                                             String deviceId) {
         Map<String, Object> lt = tripService.lastTrain(from, to, atMin, ctx);
         if (lt.get("error") != null) {
             throw new IllegalArgumentException(String.valueOf(lt.get("error")));
@@ -190,7 +202,7 @@ public class RoutePlanService {
         // 而不是让用户以为换了偏好却没生效
         opt.put("tags", List.of("直达", "0 次换乘"));
         options.add(opt);
-        applyScores(options, mode);
+        applyScores(options, mode, deviceId);
         out.put("options", options);
         out.put("recommended", "o1");
         out.put("none", false);
@@ -211,7 +223,8 @@ public class RoutePlanService {
     /* ==================== 跨线路：同一候选集，三种排序口径 ==================== */
 
     private Map<String, Object> planCrossLine(Map<String, Object> out, String from, String to,
-                                              Integer atMin, String mode, TripService.QueryContext ctx) {
+                                              Integer atMin, String mode, TripService.QueryContext ctx,
+                                              String deviceId) {
         Map<String, Object> j = tripService.journey(from, to, ctx);
         if (j.get("error") != null) {
             throw new IllegalArgumentException(String.valueOf(j.get("error")));
@@ -271,7 +284,7 @@ public class RoutePlanService {
         }
 
         // A1：在候选集上统一计算多目标综合分（只新增字段，不删旧字段）
-        applyScores(options, mode);
+        applyScores(options, mode, deviceId);
 
         // 可赶上 / 已错过 分组：已错过的方案不参与"推荐"，但保留给用户看
         List<Map<String, Object>> catchable = new ArrayList<>();
@@ -429,12 +442,30 @@ public class RoutePlanService {
     }
 
     /**
+     * D1 → A1：读取用户显式保存的权重，归一化后使用；未保存/非法时返回 null 走档位权重。
+     * 安全底线不变：本方法只改排序权重，不触碰候选集与车次级载客校验。
+     */
+    private double[] personalizedWeights(String deviceId) {
+        Map<String, Object> saved = preferenceStore.savedWeights(deviceId);
+        if (saved == null) return null;
+        double safety = doubleOf(saved.get("safety"));
+        double time = doubleOf(saved.get("time"));
+        double transfer = doubleOf(saved.get("transfer"));
+        double crowd = doubleOf(saved.get("crowd"));
+        if (safety <= 0 || time <= 0 || transfer <= 0 || crowd <= 0) return null;
+        double sum = safety + time + transfer + crowd;
+        return new double[]{safety / sum, time / sum, transfer / sum, crowd / sum};
+    }
+
+    /**
      * A1：计算综合分 Score = w1·余量 + w2·(−耗时) + w3·(−换乘) + w4·(−拥挤)。
      * 四项指标先归一化到 0–1（余量越大越好，其余越小越好），再按档位权重求和。
      * 新增 score / scoreBreakdown 两个可选字段（只增不删，旧字段语义不变）。
      */
-    private void applyScores(List<Map<String, Object>> options, String mode) {
-        double[] w = WEIGHTS.getOrDefault(mode, WEIGHTS.get(MODE_SAFE));
+    private void applyScores(List<Map<String, Object>> options, String mode, String deviceId) {
+        double[] w = personalizedWeights(deviceId);
+        boolean personalized = w != null;
+        if (!personalized) w = WEIGHTS.getOrDefault(mode, WEIGHTS.get(MODE_SAFE));
         for (Map<String, Object> o : options) {
             double slack = clamp01(intOf(o.get("slackMin")) / 30.0);
             double time = clamp01(1 - intOf(o.get("totalMin")) / 180.0);
@@ -445,6 +476,8 @@ public class RoutePlanService {
             double sTransfer = w[2] * transfer;
             double sCrowd = w[3] * crowd;
             o.put("score", round4(sSlack + sTime + sTransfer + sCrowd));
+            o.put("personalized", personalized);
+            o.put("weightsUsed", new double[]{round4(w[0]), round4(w[1]), round4(w[2]), round4(w[3])});
             Map<String, Object> bd = new LinkedHashMap<>();
             bd.put("slack", round4(sSlack));
             bd.put("time", round4(sTime));
@@ -645,12 +678,16 @@ public class RoutePlanService {
         String peakStation = null;
         int sum = 0;
         int n = 0;
+        // A2：天气严重度（0–1）与节假日标记，传给 CrowdModel 的确定性修正重载
+        double weatherSeverity = currentWeatherSeverity();
+        boolean holiday = isHolidayToday();
         for (String s : stations) {
             if (s == null || s.isBlank()) {
                 continue;
             }
             int v = crowdModel.value(s, minuteOfDay,
-                    lineCountByStation == null ? 1 : lineCountByStation.getOrDefault(s, 1));
+                    lineCountByStation == null ? 1 : lineCountByStation.getOrDefault(s, 1),
+                    weatherSeverity, holiday);
             sum += v;
             n++;
             if (v > peak) {
@@ -669,8 +706,42 @@ public class RoutePlanService {
         m.put("worstStation", peakStation);
         m.put("stationCount", n);
         m.put("basis", "SIMULATED");
-        m.put("note", "按站点客流规律推演（全程均值），非实时车厢载重；接入 AFC 客流后自动替换");
+        m.put("note", "按站点客流规律推演（全程均值），已叠加天气(" + String.format("%.2f", weatherSeverity)
+                + ")与节假日(" + (holiday ? "是" : "否") + ")修正；非实时车厢载重，接入 AFC 后自动替换");
+        m.put("weatherSeverity", weatherSeverity);
+        m.put("holiday", holiday);
         return m;
+    }
+
+    /** A2 天气严重度：从 WeatherService 当前天气 code 映射，失败按晴（0） */
+    private double currentWeatherSeverity() {
+        if (weatherService == null) return 0.0;
+        try {
+            Map<String, Object> w = weatherService.current();
+            if (w == null) return 0.0;
+            Object codeObj = w.get("code");
+            int code = codeObj instanceof Number num ? num.intValue()
+                    : (codeObj == null ? 0 : Integer.parseInt(String.valueOf(codeObj)));
+            if (code >= 95) return 1.0;
+            if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 0.8;
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 0.7;
+            if (code == 45 || code == 48) return 0.5;
+            return 0.0;
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+    /** 节假日判定：周末 + 常见法定节假日（确定性，无外部依赖） */
+    private static boolean isHolidayToday() {
+        java.time.LocalDate d = java.time.LocalDate.now();
+        int month = d.getMonthValue(), day = d.getDayOfMonth();
+        java.time.DayOfWeek dow = d.getDayOfWeek();
+        if (dow == java.time.DayOfWeek.SATURDAY || dow == java.time.DayOfWeek.SUNDAY) return true;
+        if (month == 1 && day >= 1 && day <= 3) return true;
+        if (month == 5 && day >= 1 && day <= 5) return true;
+        if (month == 10 && day >= 1 && day <= 7) return true;
+        return false;
     }
 
     /**

@@ -1,8 +1,8 @@
 {
-  "runAt": "2026-12-18T17:22:39",
+  "runAt": "2026-12-21T19:34:57",
   "summary": {
-    "total": 30,
-    "pass": 30,
+    "total": 37,
+    "pass": 37,
     "fail": 0,
     "skip": 0
   },
@@ -15,7 +15,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.071,
+      "ms": 0.068,
       "pass": true,
       "detail": "",
       "note": ""
@@ -28,16 +28,16 @@
       "body": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "22:30",
         "deviceId": "qa-device-001"
       },
       "http": 200,
       "biz": 0,
-      "ms": 5.544,
+      "ms": 0.042,
       "pass": true,
-      "detail": "",
+      "detail": "ci=[0.7395,1.0]",
       "note": ""
     },
     {
@@ -48,14 +48,14 @@
       "body": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "24:20",
         "deviceId": "qa-device-001"
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.057,
+      "ms": 0.051,
       "pass": true,
       "detail": "",
       "note": ""
@@ -67,14 +67,14 @@
       "params": null,
       "body": {
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "22:30",
         "deviceId": "qa-device-001"
       },
       "http": 400,
       "biz": 400,
-      "ms": 0.007,
+      "ms": 0.005,
       "pass": true,
       "detail": "",
       "note": "参数校验应返回400"
@@ -87,14 +87,14 @@
       "body": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "99:99",
         "deviceId": "qa-device-001"
       },
       "http": 400,
       "biz": 400,
-      "ms": 0.024,
+      "ms": 0.007,
       "pass": true,
       "detail": "",
       "note": "参数校验应返回400"
@@ -107,14 +107,14 @@
       "body": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "22:30",
         "deviceId": "qa-device-001"
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.057,
+      "ms": 0.031,
       "pass": true,
       "detail": "",
       "note": "需对比两次probability是否一致"
@@ -126,14 +126,14 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "22:00"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.031,
+      "ms": 0.028,
       "pass": true,
       "detail": "",
       "note": ""
@@ -145,14 +145,14 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
         "atTime": "22:30"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.01,
+      "ms": 0.008,
       "pass": true,
       "detail": "",
       "note": ""
@@ -165,9 +165,9 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.023,
+      "ms": 0.019,
       "pass": true,
-      "detail": "",
+      "detail": "version=gbdt-iso-v4 auc=0.899 ece=0.061 ⚠评估线未达(需更多真实反馈)",
       "note": ""
     },
     {
@@ -181,7 +181,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.037,
+      "ms": 0.013,
       "pass": true,
       "detail": "",
       "note": ""
@@ -197,7 +197,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.04,
+      "ms": 0.011,
       "pass": true,
       "detail": "",
       "note": ""
@@ -212,7 +212,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.031,
+      "ms": 0.029,
       "pass": true,
       "detail": "",
       "note": ""
@@ -227,7 +227,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.012,
+      "ms": 0.005,
       "pass": true,
       "detail": "",
       "note": ""
@@ -253,7 +253,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.039,
+      "ms": 0.006,
       "pass": true,
       "detail": "",
       "note": ""
@@ -268,7 +268,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.033,
+      "ms": 0.005,
       "pass": true,
       "detail": "",
       "note": ""
@@ -286,7 +286,7 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.012,
+      "ms": 0.025,
       "pass": true,
       "detail": "",
       "note": ""
@@ -299,7 +299,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.032,
+      "ms": 0.028,
       "pass": true,
       "detail": "",
       "note": ""
@@ -314,7 +314,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.032,
+      "ms": 0.017,
       "pass": true,
       "detail": "",
       "note": ""
@@ -327,7 +327,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.028,
+      "ms": 0.016,
       "pass": true,
       "detail": "count=50",
       "note": ""
@@ -339,14 +339,15 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
-        "mode": "crowd"
+        "mode": "crowd",
+        "deviceId": "qa-device-001"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.049,
+      "ms": 0.024,
       "pass": true,
       "detail": "",
       "note": ""
@@ -358,14 +359,15 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
-        "mode": "crowd"
+        "mode": "crowd",
+        "deviceId": "qa-device-001"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.022,
+      "ms": 0.013,
       "pass": true,
       "detail": "",
       "note": ""
@@ -376,20 +378,26 @@
       "detail": "第一次=['o1'] 第二次=['o1']"
     },
     {
+      "name": "A1-个性化权重生效",
+      "pass": true,
+      "detail": "personalized=True weightsUsed=[0.4, 0.25, 0.2, 0.15]"
+    },
+    {
       "name": "A1-plan safe",
       "path": "/api/plan/options",
       "method": "GET",
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
-        "mode": "safe"
+        "mode": "safe",
+        "deviceId": "qa-device-001"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.034,
+      "ms": 0.013,
       "pass": true,
       "detail": "",
       "note": ""
@@ -401,14 +409,15 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
-        "mode": "fast"
+        "mode": "fast",
+        "deviceId": "qa-device-001"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.031,
+      "ms": 0.034,
       "pass": true,
       "detail": "",
       "note": ""
@@ -420,14 +429,104 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD",
-        "mode": "transfer"
+        "mode": "transfer",
+        "deviceId": "qa-device-001"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.03,
+      "ms": 0.033,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "闭环动作-受理",
+      "path": "/api/boarding-window/action",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "actionType": "taxi",
+        "deviceId": "qa-device-001",
+        "from": "春熙路",
+        "to": "犀浦",
+        "tripId": "l1-test",
+        "pBoard": 30,
+        "detail": "自动化测试叫车动作"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.012,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "闭环动作-流水回查",
+      "path": "/api/boarding-window/actions",
+      "method": "GET",
+      "params": {
+        "deviceId": "qa-device-001",
+        "limit": 10
+      },
+      "body": null,
+      "http": 200,
+      "biz": 0,
+      "ms": 0.006,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "闭环状态-ACCEPTED→COMPLETED",
+      "path": "/api/boarding-window/action/CALL-20261221-000016/status",
+      "method": "PUT",
+      "params": null,
+      "body": {
+        "status": "COMPLETED",
+        "deviceId": "qa-device-001"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.01,
+      "pass": true,
+      "detail": "",
+      "note": ""
+    },
+    {
+      "name": "闭环状态-非法流转",
+      "path": "/api/boarding-window/action/CALL-20261221-000016/status",
+      "method": "PUT",
+      "params": null,
+      "body": {
+        "status": "COMPLETED",
+        "deviceId": "qa-device-001"
+      },
+      "http": 400,
+      "biz": 400,
+      "ms": 0.027,
+      "pass": true,
+      "detail": "",
+      "note": "已完成不能再说已完成"
+    },
+    {
+      "name": "乘车反馈-关联动作FEEDBACK",
+      "path": "/api/feedback",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "deviceId": "qa-device-001",
+        "from": "春熙路",
+        "to": "犀浦",
+        "result": "caught",
+        "reason": "自动化测试",
+        "actionNo": "CALL-20261221-000016"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.038,
       "pass": true,
       "detail": "",
       "note": ""
@@ -439,13 +538,13 @@
       "params": {
         "from": "春熙路",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.008,
+      "ms": 0.006,
       "pass": true,
       "detail": "",
       "note": ""
@@ -457,13 +556,13 @@
       "params": {
         "from": "世纪城",
         "to": "犀浦",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 10.939,
+      "ms": 0.005,
       "pass": true,
       "detail": "",
       "note": ""
@@ -474,13 +573,13 @@
       "method": "GET",
       "params": {
         "name": "省体育馆",
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "calendar": "WKD"
       },
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.231,
+      "ms": 0.006,
       "pass": true,
       "detail": "",
       "note": ""
@@ -493,7 +592,7 @@
       "body": null,
       "http": 200,
       "biz": 0,
-      "ms": 0.016,
+      "ms": 0.004,
       "pass": true,
       "detail": "",
       "note": ""
@@ -508,9 +607,24 @@
       },
       "http": 200,
       "biz": 0,
-      "ms": 0.017,
+      "ms": 0.009,
       "pass": true,
       "detail": "",
+      "note": ""
+    },
+    {
+      "name": "AI-单站首末班正面回答",
+      "path": "/api/ai/chat",
+      "method": "POST",
+      "params": null,
+      "body": {
+        "question": "天府广场末班车几点"
+      },
+      "http": 200,
+      "biz": 0,
+      "ms": 0.008,
+      "pass": true,
+      "detail": "intent=STATION_TIME needClarify=False answer=「天府广场」的首末班（官方时刻数据）：\n· 1号线 开往 华阳：首班 06:16:00，末班 23:06:00（23:0",
       "note": ""
     }
   ]

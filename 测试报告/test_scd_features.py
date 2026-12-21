@@ -91,8 +91,15 @@ def main():
     # ---------- 1. S1 预测 ----------
     print("\n[1] S1 赶车成功率预测")
     pred_body = {"from": "春熙路", "to": "犀浦", "date": TODAY, "calendar": "WKD", "atTime": "22:30", "deviceId": DEV}
+    def check_s1(d):
+        ok, msg = has(d, "probability", "confidence", "level", "advice", "optimalDeparture",
+                      "factors", "modelVersion", "coldStart", "confidenceInterval")
+        ci = d.get("confidenceInterval") or {}
+        if ci.get("lower") is None or ci.get("upper") is None:
+            return False, "缺置信区间上下界"
+        return ok, msg or "ci=[%s,%s]" % (ci.get("lower"), ci.get("upper"))
     ok_pred, jp = case("S1-正常 success-rate", "/api/predict/success-rate", method="POST", body=pred_body,
-                       check=lambda d: has(d, "probability", "confidence", "level", "advice", "optimalDeparture", "factors", "modelVersion", "coldStart"))
+                       check=check_s1)
     if ok_pred:
         d = jp["data"]
         print("      probability=%s level=%s coldStart=%s factors=%d" %
@@ -111,8 +118,24 @@ def main():
     case("S1 attribution", "/api/predict/attribution",
          params={"from": "春熙路", "to": "犀浦", "date": TODAY, "calendar": "WKD", "atTime": "22:30"},
          check=lambda d: has(d, "factors"))
-    case("S1 model-status", "/api/predict/model-status",
-         check=lambda d: has(d, "version", "algorithm", "auc", "ece"))
+    def check_model_status(d):
+        ok, msg = has(d, "version", "algorithm", "auc", "ece",
+                      "stratified", "drift", "realRatio", "basis",
+                      "feedbackSeen", "evalMethod", "realHoldout", "evaluationScope")
+        if not ok:
+            return ok, msg
+        alg = str(d.get("algorithm", ""))
+        if str(d.get("version", "")).startswith("gbdt-") and not (
+                "GradientBoostedTrees" in alg or "GBDT" in alg):
+            return False, "版本为GBDT但算法描述不匹配"
+        auc, ece = d.get("auc"), d.get("ece")
+        # ECE/AUC 随真实反馈波动，属评估指标而非功能开关：取值异常才判失败；
+        # 未达验收线时如实标注在 note 留档（计划书要求预期收益与已实现改善分开记录，不夸大）。
+        if auc is None or ece is None or auc < 0 or ece < 0 or ece > 0.5:
+            return False, "AUC/ECE 取值异常: auc=%s ece=%s" % (auc, ece)
+        flag = " ✓达验收线" if (auc >= 0.80 and ece <= 0.05) else " ⚠评估线未达(需更多真实反馈)"
+        return True, "version=%s auc=%s ece=%s%s" % (d.get("version"), auc, ece, flag)
+    case("S1 model-status", "/api/predict/model-status", check=check_model_status)
 
     # ---------- 2. C1 时间线 ----------
     print("\n[2] C1 出行档案时间线")
@@ -155,7 +178,8 @@ def main():
 
     # ---------- 4. A1 排序可复现 ----------
     print("\n[4] A 级算法 可复现性与契约")
-    plan_params = {"from": "春熙路", "to": "犀浦", "date": TODAY, "calendar": "WKD", "mode": "crowd"}
+    plan_params = {"from": "春熙路", "to": "犀浦", "date": TODAY, "calendar": "WKD",
+                   "mode": "crowd", "deviceId": DEV}
     ok1, j1 = case("A1-plan crowd 第一次", "/api/plan/options", params=plan_params,
                    check=lambda d: has(d, "options", "recommended", "mode"))
     ok2, j2 = case("A1-plan crowd 第二次(可复现)", "/api/plan/options", params=plan_params,
@@ -172,9 +196,44 @@ def main():
         RESULT["cases"].append({"name": "A1-排序顺序一致", "pass": same,
                                 "detail": "第一次=%s 第二次=%s" % (r1, r2)})
         print("%-4s A1-排序顺序一致  %s" % ("PASS" if same else "FAIL", r1))
+    # D1 权重已落库 → A1 应标记 personalized 并输出实际权重
+    first_opts = (j1.get("data") or {}).get("options") or []
+    personalized = bool(first_opts) and all(o.get("personalized") is True for o in first_opts)
+    weights_ok = bool(first_opts) and all(len(o.get("weightsUsed") or []) == 4 for o in first_opts)
+    RESULT["summary"]["total"] += 1
+    if personalized and weights_ok:
+        RESULT["summary"]["pass"] += 1
+    else:
+        RESULT["summary"]["fail"] += 1
+    RESULT["cases"].append({"name": "A1-个性化权重生效", "pass": bool(personalized and weights_ok),
+                            "detail": "personalized=%s weightsUsed=%s" %
+                                      (personalized, (first_opts or [{}])[0].get("weightsUsed"))})
+    print("%-4s A1-个性化权重生效  personalized=%s" % ("PASS" if personalized and weights_ok else "FAIL", personalized))
     for mode in ["safe", "fast", "transfer"]:
         case("A1-plan %s" % mode, "/api/plan/options", params={**plan_params, "mode": mode},
              check=lambda d: has(d, "options", "mode"))
+
+    # ---------- 4.5 闭环动作状态机 ----------
+    print("\n[4.5] 闭环动作状态机 ACCEPTED→COMPLETED→FEEDBACK")
+    action_body = {"actionType": "taxi", "deviceId": DEV, "from": "春熙路", "to": "犀浦",
+                   "tripId": "l1-test", "pBoard": 30, "detail": "自动化测试叫车动作"}
+    ok_act, j_act = case("闭环动作-受理", "/api/boarding-window/action", method="POST", body=action_body,
+                         check=lambda d: has(d, "actionNo", "status", "acceptedAt"))
+    action_no = (j_act.get("data") or {}).get("actionNo") if ok_act else None
+    case("闭环动作-流水回查", "/api/boarding-window/actions", params={"deviceId": DEV, "limit": 10},
+         check=lambda d: has(d[0], "actionNo", "status", "createdAt")
+         if isinstance(d, list) and d else (False, "动作流水为空或格式错误"))
+    if action_no:
+        case("闭环状态-ACCEPTED→COMPLETED", "/api/boarding-window/action/%s/status" % action_no,
+             method="PUT", body={"status": "COMPLETED", "deviceId": DEV},
+             check=lambda d: has(d, "actionNo", "from", "status", "updatedAt"))
+        case("闭环状态-非法流转", "/api/boarding-window/action/%s/status" % action_no,
+             method="PUT", body={"status": "COMPLETED", "deviceId": DEV}, expect_code=400,
+             note="已完成不能再说已完成")
+        case("乘车反馈-关联动作FEEDBACK", "/api/feedback", method="POST",
+             body={"deviceId": DEV, "from": "春熙路", "to": "犀浦", "result": "caught",
+                   "reason": "自动化测试", "actionNo": action_no},
+             check=lambda d: has(d, "feedbackNo", "result", "linkedActionNo"))
 
     # ---------- 5. 回归基线（核心既有接口） ----------
     print("\n[5] 回归基线")
@@ -183,6 +242,17 @@ def main():
     case("REG-station-info", "/api/station/info", params={"name": "省体育馆", "date": TODAY, "calendar": "WKD"})
     case("REG-announcements", "/api/announcements")
     case("REG-ai-chat", "/api/ai/chat", method="POST", body={"question": "春熙路末班车几点"})
+    # AI 助手应正面回答单站首末班，而不是反问目的站
+    ok_si, j_si = case("AI-单站首末班正面回答", "/api/ai/chat", method="POST",
+                       body={"question": "天府广场末班车几点"},
+                       check=lambda d: (d.get("intent", {}).get("kind") == "STATION_TIME"
+                                        and d.get("needClarify") is False
+                                        and "首末班" in str(d.get("answer")),
+                                        "intent=%s needClarify=%s answer=%s" %
+                                        (d.get("intent", {}).get("kind"), d.get("needClarify"),
+                                         str(d.get("answer"))[:60])))
+    if ok_si:
+        print("      answer=%s" % str(j_si["data"].get("answer"))[:80].replace("\n", " "))
 
     # ---------- 汇总 ----------
     s = RESULT["summary"]

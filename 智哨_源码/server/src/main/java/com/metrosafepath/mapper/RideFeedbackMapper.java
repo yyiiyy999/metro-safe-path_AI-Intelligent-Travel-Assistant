@@ -51,4 +51,8 @@ public interface RideFeedbackMapper {
             + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt "
             + "FROM ride_feedback ORDER BY created_at DESC LIMIT #{limit}")
     List<Map<String, Object>> listForTraining(@Param("limit") int limit);
+
+    /** 当前反馈总量：用于判定是否需要增量重训（漂移监控） */
+    @Select("SELECT COUNT(*) FROM ride_feedback")
+    int count();
 }

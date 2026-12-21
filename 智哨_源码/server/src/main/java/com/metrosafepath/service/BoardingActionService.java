@@ -90,6 +90,39 @@ public class BoardingActionService {
         return mapper.listByDevice(deviceId, Math.max(1, Math.min(100, limit)));
     }
 
+    /**
+     * 闭环状态流转：ACCEPTED → COMPLETED → FEEDBACK。
+     * 未对接第三方平台，"已完成"由用户/运营确认，"已反馈"由乘车结果回流自动写入。
+     */
+    public Map<String, Object> transition(String actionNo, String target, String deviceId,
+                                          String feedbackResult) {
+        Map<String, Object> row = mapper.findByActionNo(actionNo);
+        if (row == null) throw new IllegalArgumentException("动作流水不存在：" + actionNo);
+        if (deviceId != null && !deviceId.isBlank()
+                && !deviceId.equals(String.valueOf(row.get("deviceId")))) {
+            throw new IllegalArgumentException("该动作流水不属于当前设备");
+        }
+        String current = String.valueOf(row.get("status"));
+        boolean ok = ("COMPLETED".equals(target) && "ACCEPTED".equals(current))
+                || ("FEEDBACK".equals(target)
+                    && ("ACCEPTED".equals(current) || "COMPLETED".equals(current)));
+        if (!ok) throw new IllegalArgumentException(
+                "不允许从 " + current + " 流转到 " + target);
+        if ("FEEDBACK".equals(target)
+                && !"caught".equals(feedbackResult) && !"missed".equals(feedbackResult)) {
+            throw new IllegalArgumentException("feedbackResult 应为 caught / missed");
+        }
+        mapper.updateStatus(actionNo, target, feedbackResult);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("actionNo", actionNo);
+        out.put("from", current);
+        out.put("status", target);
+        out.put("feedbackResult", feedbackResult);
+        out.put("updatedAt", LocalDateTime.now().format(TS));
+        out.put("note", "状态已真实写入 MySQL；平台未对接第三方，COMPLETED 表示用户/运营确认完成。");
+        return out;
+    }
+
     private String defaultDetail(String actionType, String from, String to) {
         return switch (actionType) {
             case "taxi" -> "叫车请求已受理：" + from + " → " + to + "（估算，未对接网约车平台）";

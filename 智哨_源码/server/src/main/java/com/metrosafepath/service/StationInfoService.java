@@ -52,6 +52,11 @@ public class StationInfoService {
 
     /** 线路基础信息只读缓存（routes 表体量小且静态） */
     private final Map<String, Route> routeCache = new ConcurrentHashMap<>();
+    /** 首末班查询缓存：原 SQL 需扫描 11.8 万 stop_times 行并在 Java 层聚合，并发下 P95 达 4s。
+     *  key = 站名 + 当日日历 serviceIds 签名；TTL 5 分钟，随时刻表日更自然失效。 */
+    private final Map<String, List<Map<String, Object>>> firstLastCache = new ConcurrentHashMap<>();
+    private final Map<String, Long> firstLastCacheAt = new ConcurrentHashMap<>();
+    private static final long FIRSTLAST_TTL_MS = 5L * 60L * 1000L;
 
     public StationInfoService(StopMapper stopMapper, RouteMapper routeMapper,
                               TransferMapper transferMapper, StationInfoMapper stationInfoMapper,
@@ -143,7 +148,24 @@ public class StationInfoService {
      * 首末班速查：同一站按 线路×方向 聚合，取最早到达 / 最晚出发。
      * 口径与末班车判定一致：仅载客车次（is_service=1）+ 当日实际日历。
      */
+    /** 供管理接口/重建时刻表时主动失效首末班缓存 */
+    public void clearFirstLastCache() {
+        firstLastCache.clear();
+        firstLastCacheAt.clear();
+    }
+
     private List<Map<String, Object>> firstLast(String name, TripService.QueryContext ctx) {
+        String cacheKey = name + "|" + String.join(",", ctx.getServiceIds());
+        long now = System.currentTimeMillis();
+        Long cachedAt = firstLastCacheAt.get(cacheKey);
+        List<Map<String, Object>> cached = firstLastCache.get(cacheKey);
+        if (cached != null && cachedAt != null && now - cachedAt < FIRSTLAST_TTL_MS) {
+            // 返回副本，避免调用方修改污染缓存
+            List<Map<String, Object>> copy = new ArrayList<>();
+            for (Map<String, Object> one : cached) copy.add(new LinkedHashMap<>(one));
+            return copy;
+        }
+
         List<Map<String, Object>> times =
                 stationInfoMapper.findServiceTimesByStopName(name, ctx.getServiceIds());
 
@@ -185,6 +207,11 @@ public class StationInfoService {
         }
         list.sort((a, b) -> String.valueOf(a.get("lineId"))
                 .compareToIgnoreCase(String.valueOf(b.get("lineId"))));
+
+        List<Map<String, Object>> snapshot = new ArrayList<>();
+        for (Map<String, Object> one : list) snapshot.add(new LinkedHashMap<>(one));
+        firstLastCache.put(cacheKey, snapshot);
+        firstLastCacheAt.put(cacheKey, System.currentTimeMillis());
         return list;
     }
 

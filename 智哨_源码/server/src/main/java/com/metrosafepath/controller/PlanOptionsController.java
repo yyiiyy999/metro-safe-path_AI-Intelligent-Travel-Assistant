@@ -41,7 +41,8 @@ public class PlanOptionsController {
                                               @RequestParam(value = "calendar", required = false) String calendar,
                                               @RequestParam(value = "atTime", required = false) String atTime,
                                               @RequestParam(value = "mode", required = false) String mode,
-                                              @RequestParam(value = "transferWalk", required = false) String transferWalk) {
+                                              @RequestParam(value = "transferWalk", required = false) String transferWalk,
+                                              @RequestParam(value = "deviceId", required = false) String deviceId) {
         if (transferWalk != null && !TransferTimeService.MODE_NORMAL.equals(transferWalk)
                 && !TransferTimeService.MODE_SLOW.equals(transferWalk)) {
             return bad("transferWalk 只支持 normal 或 slow");
@@ -51,7 +52,7 @@ public class PlanOptionsController {
         TransferTimeService.setWalkMode(transferWalk);
         try {
             return ResponseEntity.ok(ApiResponse.ok(
-                    routePlanService.plan(from, to, date, calendar, atTime, mode)));
+                    routePlanService.plan(from, to, date, calendar, atTime, mode, deviceId)));
         } catch (IllegalArgumentException e) {
             return bad(e.getMessage());
         } finally {

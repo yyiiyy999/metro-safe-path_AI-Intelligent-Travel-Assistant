@@ -1,0 +1,135 @@
+{
+  "generatedAt": "2026-12-21T19:33:01",
+  "source": "GET /api/predict/model-status（运行时实测）",
+  "version": "gbdt-iso-v4",
+  "algorithm": "GradientBoostedTrees(CART) + Isotonic(PAVA) + FusionCalibration",
+  "evalMethod": "holdout(80/20)",
+  "samples": {
+    "total": 501,
+    "real": 21,
+    "derived": 480,
+    "realRatio": 0.0419,
+    "realHoldout": 4,
+    "feedbackSeen": 21
+  },
+  "metrics": {
+    "auc": 0.899,
+    "ece": 0.061,
+    "aucThreshold": 0.8,
+    "eceThreshold": 0.05,
+    "aucPass": true,
+    "ecePass": false
+  },
+  "stratified": {
+    "period": {
+      "早高峰": {
+        "n": 19,
+        "auc": 0.5,
+        "ece": 0.01
+      },
+      "平峰": {
+        "n": 49,
+        "auc": 0.979,
+        "ece": 0.045
+      },
+      "晚高峰": {
+        "n": 17,
+        "auc": 0.5,
+        "ece": 0.01
+      },
+      "深夜": {
+        "n": 15,
+        "auc": 0.679,
+        "ece": 0.363
+      }
+    },
+    "line": {
+      "2": {
+        "n": 10,
+        "auc": 0.444,
+        "ece": 0.147
+      },
+      "13": {
+        "n": 4,
+        "auc": 0.5,
+        "ece": 0.191
+      },
+      "30": {
+        "n": 13,
+        "auc": 1.0,
+        "ece": 0.035
+      },
+      "19": {
+        "n": 5,
+        "auc": 0.5,
+        "ece": 0.01
+      },
+      "8": {
+        "n": 11,
+        "auc": 1.0,
+        "ece": 0.047
+      },
+      "未知": {
+        "n": 2,
+        "auc": null,
+        "ece": null,
+        "note": "样本不足 3 条，不输出分层指标"
+      },
+      "5": {
+        "n": 7,
+        "auc": 0.5,
+        "ece": 0.127
+      },
+      "10": {
+        "n": 14,
+        "auc": 0.917,
+        "ece": 0.165
+      },
+      "6": {
+        "n": 6,
+        "auc": 1.0,
+        "ece": 0.032
+      },
+      "7": {
+        "n": 6,
+        "auc": 1.0,
+        "ece": 0.156
+      },
+      "27": {
+        "n": 6,
+        "auc": 0.5,
+        "ece": 0.012
+      },
+      "4": {
+        "n": 4,
+        "auc": 0.5,
+        "ece": 0.01
+      },
+      "18": {
+        "n": 3,
+        "auc": 0.5,
+        "ece": 0.01
+      },
+      "9": {
+        "n": 3,
+        "auc": 0.5,
+        "ece": 0.01
+      },
+      "17": {
+        "n": 6,
+        "auc": 1.0,
+        "ece": 0.152
+      }
+    }
+  },
+  "drift": {
+    "hasBaseline": false,
+    "meanAbsDelta": 0.0,
+    "maxAbsDelta": 0.0,
+    "note": "首次训练无上一版基线，下次因反馈增量重训后开始输出"
+  },
+  "evaluationScope": "留出集含 GTFS 派生样本，其标签来自 is_service 真值且与派生特征同源，AUC 可能偏高；真实反馈留出仅 4 条，请以校准看板的真实赶上率为准。",
+  "basis": "DERIVED",
+  "basisNote": "realSamples 为真实乘车反馈（REAL）；derivedSamples 由 GTFS 时刻表车次特征派生（DERIVED/SIMULATED，非编造用户反馈）；auc/ece 在留出验证集上评估，并按线路/时段分层输出；drift 为反馈增量重训后相对上一版模型的概率偏移。",
+  "note": "指标来自留出集（80/20）实测；GTFS 派生样本标签与派生特征同源，AUC 可能偏高，真实反馈留出仅 4 条。"
+}

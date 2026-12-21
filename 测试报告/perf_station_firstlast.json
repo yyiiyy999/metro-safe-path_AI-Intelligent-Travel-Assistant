@@ -1,0 +1,35 @@
+{
+  "runAt": "2026-12-21T19:22:18",
+  "endpoint": "/api/station/info",
+  "params": {
+    "name": "省体育馆",
+    "date": "2026-12-21",
+    "calendar": "WKD"
+  },
+  "coldCallMs": 115.6,
+  "coldCallHttp": 200,
+  "levels": [
+    {
+      "concurrency": 10,
+      "requests": 60,
+      "success": 60,
+      "successRate": 1.0,
+      "wallSec": 0.232,
+      "qps": 258.4,
+      "avgMs": 20.7,
+      "p95Ms": 36.2,
+      "maxMs": 46.2
+    },
+    {
+      "concurrency": 20,
+      "requests": 60,
+      "success": 60,
+      "successRate": 1.0,
+      "wallSec": 0.128,
+      "qps": 469.9,
+      "avgMs": 29.8,
+      "p95Ms": 49.9,
+      "maxMs": 61.8
+    }
+  ]
+}

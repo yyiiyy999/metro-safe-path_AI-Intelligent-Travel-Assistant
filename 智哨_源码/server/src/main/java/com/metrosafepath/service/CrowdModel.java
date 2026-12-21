@@ -43,6 +43,17 @@ public class CrowdModel {
      * 线路数来自 stops 表的真实行数，不是编的权重表。
      */
     public int value(String station, int minuteOfDay, int lineCount) {
+        return value(station, minuteOfDay, lineCount, 0.0, false);
+    }
+
+    /**
+     * A2 完整口径：在基础曲线上叠加天气与节假日修正因子（仍为确定性 SIMULATED）。
+     *
+     * @param weatherSeverity 天气严重度 0–1（0=晴，1=雷雨；来自 WeatherService 的映射）
+     * @param holiday         是否节假日（工作日/周末已有星期修正，这里再叠加法定节假日）
+     */
+    public int value(String station, int minuteOfDay, int lineCount,
+                     double weatherSeverity, boolean holiday) {
         int m = Math.floorMod(minuteOfDay, 1440);
         // 运营时段外：按收班前（22:30）处理，避免 3:00 算出"舒适"这种误导
         if (m < OPEN_HOUR * 60 || m > CLOSE_HOUR * 60 + 59) {
@@ -53,8 +64,12 @@ public class CrowdModel {
         // 不引入外部时间，保证同输入同输出；接入真实 weekday 后只需替换此判定。
         boolean weekend = (hash(station) % 7) >= 5;
         double dayFactor = weekend ? 0.82 : 1.0;
+        // 节假日修正：节假日客流结构更平缓（通勤峰削减），确定性 -12%
+        if (holiday) dayFactor *= 0.88;
+        // 天气修正：恶劣天气更多人选择地铁，站内客流上浮（0–1 → +0~18%）
+        double weatherFactor = 1.0 + Math.max(0, Math.min(1, weatherSeverity)) * 0.18;
         double jitter = ((hash(station + ":" + (m / 30)) % 7) - 3) * 0.02;
-        double v = (12 + 78 * base) * dayFactor * (1 + jitter);
+        double v = (12 + 78 * base) * dayFactor * weatherFactor * (1 + jitter);
         // 换乘站按真实线路数加权：每多一条线路 +5（保持峰谷形状不变）
         v += Math.max(0, lineCount - 1) * 5;
         return (int) Math.round(Math.max(5, Math.min(95, v)));

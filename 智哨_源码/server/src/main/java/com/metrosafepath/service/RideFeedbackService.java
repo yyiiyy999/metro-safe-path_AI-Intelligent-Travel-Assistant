@@ -1,6 +1,7 @@
 package com.metrosafepath.service;
 
 import com.metrosafepath.mapper.RideFeedbackMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -22,12 +23,19 @@ public class RideFeedbackService {
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final RideFeedbackMapper mapper;
+    /** 可选：乘车反馈回流时把关联动作流水推进到 FEEDBACK */
+    private BoardingActionService actionService;
     private final AtomicInteger seq = new AtomicInteger(0);
     private volatile String seqDay = LocalDate.now().format(DAY);
 
     public RideFeedbackService(RideFeedbackMapper mapper) {
         this.mapper = mapper;
         this.seq.set(maxSeqOfDay(seqDay));
+    }
+
+    @Autowired(required = false)
+    public void setBoardingActionService(BoardingActionService actionService) {
+        this.actionService = actionService;
     }
 
     private int maxSeqOfDay(String day) {
@@ -49,7 +57,8 @@ public class RideFeedbackService {
     }
 
     public Map<String, Object> submit(String deviceId, String from, String to, String result,
-                                      String reason, String tripId, Integer pBoard, String queryDate) {
+                                      String reason, String tripId, Integer pBoard, String queryDate,
+                                      String actionNo) {
         String no = null;
         for (int attempt = 0; attempt < 3; attempt++) {
             no = nextNo();
@@ -61,10 +70,19 @@ public class RideFeedbackService {
                 seq.set(maxSeqOfDay(LocalDate.now().format(DAY)));
             }
         }
+        // 闭环：若本次反馈关联了叫车/站务/推送流水，推进动作状态到 FEEDBACK
+        if (actionNo != null && !actionNo.isBlank() && actionService != null) {
+            try {
+                actionService.transition(actionNo, "FEEDBACK", deviceId, result);
+            } catch (IllegalArgumentException ignored) {
+                // 流水已完成/状态不允许时不阻断反馈落库，前端仍提示反馈成功
+            }
+        }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("feedbackNo", no);
         out.put("result", result);
         out.put("submittedAt", LocalDateTime.now().format(TS));
+        out.put("linkedActionNo", actionNo);
         out.put("note", "真实结果已写入 MySQL；将用于模型校准与效果验证。");
         return out;
     }

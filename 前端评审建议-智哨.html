@@ -656,6 +656,17 @@ onEnter($('#chatInput'), sendChat, () =&gt; chatBusy);</span>
   </div>
 </section>
 
+<div class="foot" style="margin-top:20px">
+  <div style="font-weight:800;color:var(--brand-d,#4B4BC4);margin-bottom:8px">2026-12-21 修复回填（本评审稿为改动前基线，以下项已实施）</div>
+  <div style="line-height:1.9">
+    <b>第 1 批已修：</b>F8 错误人话+重试、F9 失败空态、F11 结果骨架三态、F14 健康 30s 轮询+visibilitychange、F15 机器码契约（<code>window.__zhishaoBasis</code> + data-basis-code）、F16 可信度收敛为单卡片、BUG-09 时间校验（核查为已修）、BUG-10 线路配色改从 /api/routes 读权威色。<br/>
+    <b>第 2 批已修：</b>跨线换乘「沿途停靠核对」补齐（renderJourney 按段渲染）、仪表盘数字与弧线重叠修正、首页问一问同步到 AI 助手抽屉、AI 助手正面回答单站首末班（STATION_TIME 意图）。<br/>
+    <b>工程化（第 3 批部分完成）：</b>CSS/JS 拆模块（app.css / app.js / enhance.js）、GitHub Actions CI、单测累计 54 个、跳转链接与键盘焦点样式、PWA manifest。<br/>
+    <b>仍未做：</b>TypeScript 全量迁移、design token 化主题、Playwright 基线（零构建约束下作为后续专项）。
+  </div>
+  <div style="margin-top:10px">验证：接口测试 37/37、回归基线 0 失败、单测 54/54；截图见 <code class="mono">接口测试证据/前端改动截图/</code>。</div>
+</div>
+
 <div class="foot">
   <div>评审范围：<code class="mono">智哨_源码/server/src/main/resources/static/index.html</code>（全量逐行）＋ 接口契约抽检 <code class="mono">AiChatController / GlobalExceptionHandler / LastTrainController</code>。</div>
   <div style="margin-top:8px">行号对应 2026-11-12 的代码基线；所有结论均可在文中所列行号处复核。</div>

@@ -177,6 +177,23 @@ class AiChatServiceTest {
         assertTrue(!c.usable());
     }
 
+    @Test
+    @DisplayName("只给站名问首末班：识别为单站查询且可用（不再反问目的站）")
+    void stationTimeIntentUsableWithOnlyStation() {
+        // 规则解析层会把「天府广场末班车几点」判为 LAST_TRAIN；
+        // AiChatService 的兜底转换在缺目的站+含时刻词时改为 STATION_TIME，
+        // 该意图只需站名即可 usable，从而正面回答该站首末班。
+        AiIntent a = new AiIntent();
+        a.kind = AiIntent.Kind.STATION_TIME;
+        a.from = "天府广场";
+        assertTrue(a.usable(), "单站首末班只需站名，不应因缺目的站被判不可用");
+
+        AiIntent b = new AiIntent();
+        b.kind = AiIntent.Kind.STATION_TIME;
+        assertTrue(!b.usable(), "没有站名的单站查询仍不可用");
+        assertFalse(b.slots.contains("from"));
+    }
+
     // ================================================================
     //  ② 编排一致性：问答层结论 == 算法层结论
     // ================================================================

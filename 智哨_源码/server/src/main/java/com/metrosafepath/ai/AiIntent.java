@@ -15,7 +15,8 @@ public class AiIntent {
 
     /** 意图枚举 */
     public enum Kind {
-        LAST_TRAIN,     // 末班车查询
+        LAST_TRAIN,     // 末班车查询（OD）
+        STATION_TIME,   // 单站首末班查询（只给站名，问"末班车几点"）
         JOURNEY,        // 换乘路径
         TRAP,           // 坑人车次 / 虚假末班车风险
         TRIP_DETAIL,    // 单趟车次明细
@@ -54,6 +55,10 @@ public class AiIntent {
     public boolean usable() {
         if (kind == Kind.LAST_TRAIN || kind == Kind.JOURNEY || kind == Kind.TRAP) {
             return from != null && to != null;
+        }
+        // 单站首末班只需站名，不要求目的站
+        if (kind == Kind.STATION_TIME) {
+            return from != null && !from.isBlank();
         }
         return kind != Kind.UNKNOWN;
     }

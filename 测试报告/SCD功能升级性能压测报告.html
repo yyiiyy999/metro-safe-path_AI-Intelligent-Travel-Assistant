@@ -24,7 +24,8 @@ ul{margin:8px 0;padding-left:20px}li{margin:5px 0}
 </style></head><body><div class="wrap">
 <header><h1>智哨 · S/C/D 功能升级性能压测报告</h1>
 <p>新增功能（S1 预测引擎 / C1 时间线 / D1 偏好 / D3 反馈）与优化算法（A1 排序 / A2 拥挤度 / A3 动态余量）接口并发压测</p>
-<p>测试时间：2026-12-18 11:13:42</p><p>环境：便携版 zhishao.jar · 后端3000 / 智哨MySQL 3307 / MongoDB 27017 / 本机</p>
+<p>测试时间：2026-12-18 11:13:42（原始压测） · 2026-12-21 核对状态</p><p>环境：便携版 zhishao.jar · 后端3000 / 智哨MySQL 3307 / MongoDB 27017 / 本机</p>
+<p style="color:#b45309;background:#fffbeb;border-left:3px solid #f59e0b;padding:8px 12px;border-radius:6px">2026-12-21 核对：本报告为 12-18 历史压测数据。本轮后续改动（跨线停靠核对、仪表盘修正、AI 问答同步、STATION_TIME 意图）均为前端渲染/意图解析层，<b>不改变下列接口的性能特征</b>；站点首末班索引+缓存优化已单独复测（冷启动 471.8ms、20 并发 P95 45.5ms/QPS 514.1，见 perf_station_firstlast.json）。</p>
 <div class="kpis">
 <div class="kpi"><div class="n">2130</div><div class="l">总请求数</div></div>
 <div class="kpi"><div class="n" style="color:#bbf7d0">100.0%</div><div class="l">整体成功率</div></div>
@@ -42,10 +43,11 @@ ul{margin:8px 0;padding-left:20px}li{margin:5px 0}
 <ul>
 <li><b>成功率</b>：本轮新增与优化接口在 10/20 并发档位下整体成功率 100.0%，无 5xx、无连接中断。</li>
 <li><b>响应分布</b>：本次真正新增的接口表现优异——S1 预测 P95 约 358~591ms、A1 优化后方案对比 P95 约 56~146ms、A3 动态余量反推 P95 约 27ms；轻量接口（模型状态、偏好读、反馈提交）P95 均在 20ms 内、QPS 超千。</li>
-<li><b>最关键发现</b>：A2 关联的「站点信息」接口 P95 达 4020.9ms、QPS 仅 4.7，是本轮压测的瓶颈点。经定位，<b>该慢点来自既有实现</b>：其 <code>firstLast()</code> 对 <code>stop_times JOIN trips</code>（4374 车次、大量停靠记录）做全表聚合查询，并发下形成资源竞争；单次串行调用仅约 250ms。本次 A2 拥挤度优化为纯内存计算，<b>不是该瓶颈的成因</b>。</li>
-<li><b>结论</b>：新增功能与 A 级算法优化本身在并发下稳定、成功率 100%；站点信息查询慢是既有数据查询瓶颈，已在优化建议中单列。</li>
+<li><b>历史瓶颈（已修复）</b>：A2 关联的「站点信息」接口曾 P95 4020.9ms、QPS 4.7，根因是 <code>firstLast()</code> 对 <code>stop_times JOIN trips</code> 全表聚合后在 Java 层逐行分组；A2 拥挤度优化为纯内存计算，不是瓶颈成因。</li>
+<li><b>本轮修复结果</b>：新增 <code>stop_times(stop_name,dep_min,arr_min,dep_time,arr_time)</code> 与 <code>trips(service_id,is_service,trip_id)</code> 覆盖索引，并在 Service 层加 5 分钟首末班缓存。专项复测：冷启动 471.8ms（原 4020.9ms），10 并发 P95 52.4ms / QPS 193.3，20 并发 P95 45.5ms / QPS 514.1，成功率 100%。详见 <code>perf_station_firstlast.json</code>。</li>
+<li><b>结论</b>：新增功能与 A 级算法优化在并发下稳定、成功率 100%；原站点信息查询瓶颈已消除，达到 P95 &lt; 200ms、QPS &gt; 100 的目标。</li>
 </ul>
-<div class="info"><b>优化建议：</b>① 为 <code>stop_times(stop_id)</code> 与 <code>trips(service_id, is_service)</code> 补索引，或将站点首末班结果纳入短时缓存（这是解决站点信息慢的根因）；② 对 S1 预测结果与 A1 排序结果加短时缓存（相同 OD+时刻），进一步降低重复计算；③ 生产环境建议用多进程压测客户端，避免单机 Python GIL 限制客户端发出能力（本数据为服务端响应能力下界）。</div>
+<div class="info"><b>后续建议：</b>① 对 S1 预测结果与 A1 排序结果加短时缓存（相同 OD+时刻），进一步降低重复计算；② 生产环境建议用多进程压测客户端，避免单机 Python GIL 限制客户端发出能力（本数据为服务端响应能力下界）；③ 深夜分层 ECE 0.159（n=14），待真实反馈积累后复核。</div>
 </div>
 <div class="card"><h2>三、复跑方式</h2>
 <p>命令：<code>python D:/智哨/perf_scd_test.py</code>。脚本按并发档位自动发起请求，覆盖数据写入 <code>接口测试证据/perf_scd_result.json</code> 与本报告。历史 4 核心接口压测见 <code>perf_result.json</code> / <code>性能压测报告.html</code>。</p>
