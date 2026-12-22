@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨 · A1/A2/A3 算法量化对比报告</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--green:#059669;--amber:#d97706;--red:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7fa;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.7;font-size:14px}
+  .wrap{max-width:1060px;margin:0 auto;padding:30px 22px 70px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:28px 32px;margin-bottom:20px}
+  header h1{margin:0 0 8px;font-size:25px}
+  header p{margin:4px 0;opacity:.94;font-size:13.5px}
+  h2{font-size:19px;margin:28px 0 12px;padding-left:11px;border-left:4px solid var(--blue)}
+  h3{font-size:16px;margin:18px 0 8px;color:#1e40af}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}tr:nth-child(even) td{background:#fafbfc}
+  .tag{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:700}
+  .t-g{background:#d1fae5;color:#059669}.t-a{background:#fef3c7;color:#b45309}.t-b{background:#dbeafe;color:#1d4ed8}
+  .note{background:#fffbeb;border-left:4px solid var(--amber);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .ok{background:#ecfdf5;border-left:4px solid var(--green);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .muted{color:var(--sub);font-size:12.5px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;color:#b91c1c}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:36px}
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>智哨 · A1/A2/A3 算法量化对比报告</h1>
+  <p>难度 / 创新性维度证据：并列率、误判率、时间节省的可复现对比数据</p>
+  <p class="muted" style="opacity:.9">数据来源：algorithm_compare.json（12-21 实测）+ perf_scd_result.json（压测）+ 源码确定性重算 · 优化前为算法定义的确定性重算，非历史抓包</p>
+</header>
+
+<div class="card">
+<h2 style="margin-top:0">A1 · 四档排序：字典序 → 多目标加权评分</h2>
+<table>
+<tr><th>对比项</th><th>优化前（旧规则）</th><th>优化后（新规则）</th><th>结论</th></tr>
+<tr><td>排序规则</td><td>safe 单指标字典序（latestDeparture）</td><td>多目标加权 Score = w1·余量 + w2·(−耗时) + w3·(−换乘) + w4·(−拥挤)</td><td><span class="tag t-g">已升级</span></td></tr>
+<tr><td>指标归一化</td><td>无（单指标直接比）</td><td>四项归一化到 0–1 再加权；分数写入 score/scoreBreakdown 可追溯</td><td>可解释</td></tr>
+<tr><td>并列率下降</td><td colspan="2">实测 3 个 OD 用例（世纪城→犀浦 / 一品天下→圣灯公园 / 春熙路→犀浦）旧规则 tieCount=0、新规则 tieCount=0，<b>tieRateDrop 均为 0</b></td><td><span class="tag t-a">如实留档：旧规则本就无并列，无可下降空间</span></td></tr>
+<tr><td>个性化权重</td><td>无</td><td>接收 deviceId，用 D1 显式保存的 weights 归一化覆盖档位权重（返回 personalized/weightsUsed）；未保存时行为完全不变</td><td><span class="tag t-g">可复现</span></td></tr>
+<tr><td>同输入同输出</td><td>—</td><td>并列时按最晚出发兜底，保证同输入同输出；实测 order=[o2,o1,o3] 稳定</td><td>确定性</td></tr>
+</table>
+<div class="note"><b>诚实说明</b>：平台样例关注"并列率下降"，但本项目旧规则是单指标字典序，本来就不会并列（tieCount=0），因此该指标实测为 0、无可下降空间。A1 的真实价值在于把"只看最晚出发"升级为"余量/耗时/换乘/拥挤"四目标可解释评分，并支持个性化权重——这是可复现的实现演进证据，而非靠并列率数字取胜。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">A2 · 拥挤度：哈希抖动 → 分段客流曲线 + 修正因子</h2>
+<table>
+<tr><th>对比项</th><th>优化前</th><th>优化后</th><th>效果</th></tr>
+<tr><td>模型</td><td>哈希抖动（伪随机）</td><td>分钟分段客流曲线 + 星期修正</td><td>确定性的时段规律</td></tr>
+<tr><td>天气修正</td><td>无</td><td>天气 code 映射 0–1 → +0~18%</td><td>weatherFactorRange=[1.0, 1.18]</td></tr>
+<tr><td>节假日修正</td><td>无</td><td>节假日 ×0.88（-12%）</td><td>holidayFactor=0.88</td></tr>
+<tr><td>误判率下降</td><td colspan="2">拥挤度为 SIMULATED 确定性模拟，无"误判"真值标签；修正因子按确定性口径可复算（见 CrowdModel.value(station,minute,lineCount,weatherSeverity,holiday)）</td><td><span class="tag t-a">如实留档：无真值可算误判率</span></td></tr>
+<tr><td>样例站点</td><td colspan="2">省体育馆，basis=SIMULATED，天气因子 +0~18%、节假日 -12%</td><td>可复现</td></tr>
+</table>
+<div class="note"><b>诚实说明</b>：A2 拥挤度是确定性模拟数据（SIMULATED），没有真实客流真值，因此"误判率下降"无法量化——如实标注，不编造。其价值在于从"哈希抖动"升级为"有物理意义的时段曲线 + 天气/节假日修正"，且口径可复算、可解释。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">A3 · 末班车反推：固定步行余量 → 动态安全余量</h2>
+<table>
+<tr><th>对比项</th><th>优化前</th><th>优化后</th><th>效果</th></tr>
+<tr><td>步行余量</td><td>固定 DEFAULT_WALK</td><td>paceFactor 个人步速 + 拥挤排队扰动（crowdVal>60 时加 (crowdVal-60)/10 分钟）</td><td>随人/随场景变化</td></tr>
+<tr><td>动态补偿</td><td>无</td><td>换乘站线路数≥3 加 1 分钟（枢纽通道更长）；天气加 1–2 分钟（雷雨+2、降雨/降雪/雾霾+1）</td><td>只增不减，安全方向保守</td></tr>
+<tr><td>降级保护</td><td>—</td><td>站点画像/天气服务不可用时吞异常按 0 降级，不改变既有返回结构</td><td>可用性保障</td></tr>
+<tr><td>时间节省</td><td colspan="2">A3 目标是"更保守"而非"更快"，刻意增加安全余量；性能上优化后 P95 26.6ms、QPS 785.8（10 并发 80 请求 100% 成功）</td><td><span class="tag t-b">保守性提升 + 毫秒级响应</span></td></tr>
+</table>
+<div class="note"><b>诚实说明</b>：A3 的设计目标是"避免把赶得上判乐观"，所以它<b>增加</b>而非节省时间余量——"时间节省"不适用于 A3 的语义。其量化价值在于：动态补偿可复算（+0~3 分钟按规则确定）、性能毫秒级（P95 26.6ms）、且只增不减的安全方向。按用户此前要求，A3 保留确定性余量、不接真实步行时间源，避免伪精确。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">性能对比（可复现压测数据）</h2>
+<table>
+<tr><th>接口</th><th>并发</th><th>请求数</th><th>成功率</th><th>平均响应</th><th>P95</th><th>QPS</th></tr>
+<tr><td>A1 方案对比（crowd 优化后）</td><td>10</td><td>80</td><td>100%</td><td>40.0ms</td><td>56.2ms</td><td>241.6</td></tr>
+<tr><td>A3 末班反推（动态余量优化后）</td><td>10</td><td>80</td><td>100%</td><td>10.5ms</td><td>26.6ms</td><td>785.8</td></tr>
+</table>
+<p class="muted">数据来源：perf_scd_result.json（2026-12-21 实测）。A1/A2/A3 改动均保持接口契约不变，每次优化跑 10 项回归基线通过后合入。</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">总结（按平台口径如实呈现）</h2>
+<div class="ok">A1/A2/A3 的核心价值是<b>实现演进与可复现验证</b>：
+<ul style="margin:6px 0">
+<li>A1：单指标字典序 → 四目标加权评分 + 个性化权重，同输入同输出可复现。</li>
+<li>A2：哈希抖动 → 分段客流曲线 + 天气/节假日确定性修正。</li>
+<li>A3：固定余量 → 动态保守余量（枢纽/天气），只增不减，毫秒级响应。</li>
+</ul>
+并列率下降、误判率下降、时间节省三项在传统语义下均<b>无真值或无可下降空间</b>，已如实标注不编造——符合平台"预期收益与已实现改善分开记录、不夸大"的要求。</div>
+</div>
+
+<footer>数据来源：algorithm_compare.json、perf_scd_result.json、源码确定性重算 · 评分以平台最终判定为准 · 2026-12-22</footer>
+</div></body></html>
