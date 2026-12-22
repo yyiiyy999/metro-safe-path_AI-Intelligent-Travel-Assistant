@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨 · 端到端验收单</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--green:#059669;--blue:#2563eb;--amber:#d97706}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7fa;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.7;font-size:14px}
+  .wrap{max-width:1060px;margin:0 auto;padding:30px 22px 70px}
+  header{background:linear-gradient(135deg,#065f46,#059669);color:#fff;border-radius:14px;padding:28px 32px;margin-bottom:20px}
+  header h1{margin:0 0 8px;font-size:25px}
+  header p{margin:4px 0;opacity:.94;font-size:13.5px}
+  h2{font-size:19px;margin:28px 0 12px;padding-left:11px;border-left:4px solid var(--green)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}tr:nth-child(even) td{background:#fafbfc}
+  .tag{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:700}
+  .t-g{background:#d1fae5;color:#059669}.t-b{background:#dbeafe;color:#1d4ed8}
+  .note{background:#fffbeb;border-left:4px solid var(--amber);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .ok{background:#ecfdf5;border-left:4px solid var(--green);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .muted{color:var(--sub);font-size:12.5px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;color:#b91c1c}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:36px}
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>智哨 · 端到端验收单</h1>
+  <p>完整业务链路验收：注册→登录→查末班车→看行动→设提醒→反馈，每步真实接口调用 + 界面截图</p>
+  <p class="muted" style="opacity:.9">验收时间：2026-12-22 13:52　·　测试设备：e2e-accept-1797918720　·　数据源：e2e_acceptance_result.json（真实调用留档）</p>
+</header>
+
+<div class="card">
+<h2 style="margin-top:0">验收结论</h2>
+<div class="ok"><b>12/12 步全部通过</b>——HTTP 200、业务码 code=0，端到端主链路完整可用，无阻塞。闭环状态机 ACCEPTED→COMPLETED→FEEDBACK 真实落库回读一致。</div>
+<table>
+<tr><th>维度</th><th>结果</th></tr>
+<tr><td>接口步骤通过率</td><td>12 / 12（100%）</td></tr>
+<tr><td>业务码</td><td>全部 code=0</td></tr>
+<tr><td>登录态</td><td>token 签发 + /me 校验通过</td></tr>
+<tr><td>闭环状态机</td><td>ACCEPTED → COMPLETED → FEEDBACK，回读一致</td></tr>
+<tr><td>界面截图</td><td>4 张（首页 / 查末班车 / 末班规划 / 反推最晚出门）</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">逐步骤验收记录</h2>
+<table>
+<tr><th style="width:5%">序</th><th style="width:20%">步骤</th><th style="width:20%">接口</th><th style="width:12%">结果</th><th>关键返回 / 说明</th></tr>
+<tr><td>1</td><td>注册</td><td><code>POST /api/account/register</code></td><td><span class="tag t-g">200 / 0</span></td><td>用户 id=11，provider=phone，identifier 脱敏显示</td></tr>
+<tr><td>2</td><td>登录</td><td><code>POST /api/account/login</code></td><td><span class="tag t-g">200 / 0</span></td><td>签发 token，登录态建立</td></tr>
+<tr><td>3</td><td>登录态校验</td><td><code>GET /api/account/me</code></td><td><span class="tag t-g">200 / 0</span></td><td>带 token 回读当前用户，与注册一致</td></tr>
+<tr><td>4</td><td>查末班车</td><td><code>GET /api/last-train</code></td><td><span class="tag t-g">200 / 0</span></td><td>春熙路→犀浦 22:30，返回车次 L20239 与工作日图定判定</td></tr>
+<tr><td>5</td><td>看行动窗口</td><td><code>GET /api/boarding-window</code></td><td><span class="tag t-g">200 / 0</span></td><td>pBoard=0.667（67%），level=medium，含行动秒数与兜底</td></tr>
+<tr><td>6</td><td>设提醒</td><td><code>POST /api/user/reminders</code></td><td><span class="tag t-g">200 / 0</span></td><td>"已添加提醒"，服务端落库</td></tr>
+<tr><td>7</td><td>提交闭环动作</td><td><code>POST /api/boarding-window/action</code></td><td><span class="tag t-g">200 / 0</span></td><td>生成流水号 STAFF-20261222-000002，status=ACCEPTED</td></tr>
+<tr><td>8</td><td>回读动作</td><td><code>GET /api/boarding-window/actions</code></td><td><span class="tag t-g">200 / 0</span></td><td>回读命中本次流水，status=ACCEPTED</td></tr>
+<tr><td>9</td><td>流转 COMPLETED</td><td><code>PUT /action/{no}/status</code></td><td><span class="tag t-g">200 / 0</span></td><td>ACCEPTED → COMPLETED，updatedAt 写入</td></tr>
+<tr><td>10</td><td>回读 COMPLETED</td><td><code>GET /api/boarding-window/actions</code></td><td><span class="tag t-g">200 / 0</span></td><td>回读 status=COMPLETED，一致</td></tr>
+<tr><td>11</td><td>乘车反馈</td><td><code>POST /api/feedback</code></td><td><span class="tag t-g">200 / 0</span></td><td>FB-20261222-000002，result=caught，关联 actionNo</td></tr>
+<tr><td>12</td><td>回读 FEEDBACK</td><td><code>GET /api/boarding-window/actions</code></td><td><span class="tag t-g">200 / 0</span></td><td>status=FEEDBACK，feedbackResult=caught，链路闭合</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">界面验收截图</h2>
+<table>
+<tr><th style="width:30%">截图</th><th>验收点</th></tr>
+<tr><td><code>验收截图/01_首页.png</code></td><td>首页渲染正常：天气、公告、AI 问答、赶车成功率仪表盘均在</td></tr>
+<tr><td><code>验收截图/02_查末班车结果.png</code></td><td>热门 OD 点击进入路线规划，日常出行方案呈现</td></tr>
+<tr><td><code>验收截图/03_末班规划结果.png</code></td><td>切末班规划后结果页渲染，含"赶上了/没赶上"反馈按钮</td></tr>
+<tr><td><code>验收截图/04_反推最晚出门.png</code></td><td>"反推最晚出门"行动窗口展示正常</td></tr>
+</table>
+<p class="muted">截图目录：<code>接口测试证据/验收截图/</code>；接口原始响应见 <code>e2e_acceptance_result.json</code>。</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">验收中发现并修复的问题</h2>
+<div class="note">
+<b>问题</b>：首次验收时，回读动作接口报 500，日志显示 <code>Unknown column 'feedback_result' in 'field list'</code>。<br>
+<b>根因</b>：当前数据库（portable-data）未导入状态机补丁，boarding_actions 缺 feedback_result / updated_at 列（手动启动未走启动脚本的补丁步骤）。<br>
+<b>修复</b>：导入幂等补丁 <code>sql/boarding_actions_status_patch.sql</code>，验证两列已加上，重跑后 12/12 全过。
+</div>
+</div>
+
+<footer>端到端验收单 · 数据来自真实接口调用与浏览器截图 · 2026-12-22</footer>
+</div></body></html>
