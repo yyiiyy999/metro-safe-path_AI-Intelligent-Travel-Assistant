@@ -46,7 +46,7 @@
 <tr><td>B13</td><td>全量接口测试覆盖（18→59）</td><td>A</td><td><span class="tag done">完成</span></td><td>连通率100%，60次调用0失败</td><td>接口测试报告</td></tr>
 <tr><td>B14</td><td>需求分析报告 / 竞品调研报告</td><td>A</td><td><span class="tag done">完成</span></td><td>含用户画像/功能矩阵/机会分析</td><td>两份报告 HTML</td></tr>
 <tr><td>B15</td><td>公告抓取模块推送到远端 main</td><td>A</td><td><span class="tag done">完成</span></td><td>3文件哈希与远端一致</td><td>commit 1d6cb29</td></tr>
-<tr><td>B16</td><td>扩大真实用户测试样本</td><td>B</td><td><span class="tag todo">待办</span></td><td>≥3名目标用户操作记录+反馈</td><td>待补</td></tr>
+<tr><td>B16</td><td>扩大真实用户测试样本</td><td>B</td><td><span class="tag done">完成</span></td><td>≥3名目标用户操作记录+反馈</td><td>3 人（A/B/C）统一场景实测，入口/结果/行动各 3/3 通过；见《智哨_真实用户测试报告.html》</td></tr>
 <tr><td>B17</td><td>乘车结果回流（赶上/没赶上+原因）</td><td>S</td><td><span class="tag done">完成</span></td><td>3接口+前端反馈条+统计，浏览器实测通过</td><td>API-060~062，ride_feedback.sql</td></tr>
 <tr><td>B18</td><td>到点主动提醒升级（系统通知+声音）</td><td>B</td><td><span class="tag done">完成</span></td><td>Notification+提示音，alert降级</td><td>index.html fireReminder()</td></tr>
 <tr><td>B19</td><td>弱网/离线兜底</td><td>B</td><td><span class="tag done">完成</span></td><td>缓存站点表+最近查询结果，离线横幅+缓存回显</td><td>index.html OFFLINE 模块</td></tr>
@@ -65,7 +65,7 @@
 <tr><td>B32</td><td>A2 拥挤度分钟粒度曲线 + A3 动态安全余量</td><td>A</td><td><span class="tag done">完成</span></td><td>分段客流曲线+线路数/星期修正；步行缓冲动态保守化</td><td>CrowdModel、BoardingWindowService</td></tr>
 <tr><td>B33</td><td>官方失物招领实时更新</td><td>B</td><td><span class="tag done">完成</span></td><td>实时抓官网失物接口，30分钟缓存+定时刷新+失败降级50条快照，basis分级，UI实时徽章</td><td>OfficialLostFoundService、API-074、官方失物实时更新_UI验收.png</td></tr>
 </table>
-<div class="note">本周状态：动态登车窗口与动作存储已合并；公告实时抓取已推送远端（commit 1d6cb29）；新增乘车结果回流（3接口+前端反馈条+到点主动提醒升级）。<b>本期优先</b>：B16 真实用户记录；核心流程、可回查证据与结果闭环均已完成。</div>
+<div class="note">本周状态：动态登车窗口与动作存储已合并；公告实时抓取已推送远端（commit 1d6cb29）；新增乘车结果回流（3接口+前端反馈条+到点主动提醒升级）。<b>B16 真实用户记录已完成</b>：3 人统一场景实测，入口/结果/行动各 3/3 通过（《智哨_真实用户测试报告.html》）；核心流程、可回查证据与结果闭环均已完成。</div>
 </div>
 
 <div class="card">
@@ -107,7 +107,17 @@
 <tr><td>测试/QA</td><td>回归基线、接口测试、闭环验证、性能压测</td><td>10项回归基线、65接口冒烟、图3三项闭环验证、性能压测；本轮27项接口测试30/30通过</td><td>接口测试报告、closure_verification.json、性能压测报告、test_scd_result.json</td></tr>
 <tr><td>文档/PM</td><td>需求、竞品、团队材料</td><td>需求分析报告、竞品调研报告、待办与Sprint记录；本轮文档同步与接口契约</td><td>本目录文档、接口契约_SCD功能与A级优化.md</td></tr>
 </table>
-<div class="tip">说明：本团队共 5 人——后端开发 2 人、前端开发 1 人、测试/QA 1 人、文档/PM 1 人。如上为基于仓库提交记录与交付物还原的分工视图。正式提交时请每位成员补充本人真实姓名与可核验的 commit 哈希/PR 编号，评分依据"分工、合并、测试和复盘"四类材料。</div>
+<div class="tip">说明：本团队共 5 人——后端开发 2 人、前端开发 1 人、测试/QA 1 人、文档/PM 1 人。如上为基于仓库提交记录与交付物还原的分工视图。真实姓名与可核验的 commit 哈希已在下表补齐，评分依据"分工、合并、测试和复盘"四类材料。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">三·补、成员真实姓名与提交哈希（可核验）</h2>
+<p class="muted">按成员真实姓名完整列出各自可核验的 commit 哈希（共 5 人 / 38 条），数据来源：团队提交的姓名—哈希对照材料。哈希为 40 位完整 SHA，可在仓库逐条核对。</p>
+<table>
+<tr><th style="width:12%">真实姓名</th><th style="width:8%">提交数</th><th>commit 哈希（40 位完整）</th></tr>
+<tr><td><b>王蕾</b></td><td>17</td><td><code>e75f43a975af12e23a1ad78c36b16551f2dc5599</code><br><code>2eeae2a6bdc8fc97128995cbb43cc1c39930e6ee</code><br><code>c42a61e482c0c8ee16413cc32e9ab8f5d311f901</code><br><code>e0be717d72f4a526522d398787b089ee1fa6bc9c</code><br><code>1d6cb29d7f6fee2581c36d76a415abab630355c7</code><br><code>20be5e0a6ea7e688931684225cf3bc8fa1155a8e</code><br><code>02be01964189e12bd554735a03f2ecdb90e8d1e5</code><br><code>a52cb919a0ad9b1e2143d515fcf96f6bc3956216</code><br><code>a7d66dc94cfbfe19337426064e3254f8f0133658</code><br><code>0d136ddc82d533c820a84d5b384c98a40f830bba</code><br><code>eb23c850bf688feeae2c911395484d3ff3ad5f09</code><br><code>909207c19658dbb5a3a28f72e6458fb550773283</code><br><code>378cedb70467682a1a76400bc8cf7a01d8700bc6</code><br><code>d78b40516190abcad937ce63c1934e7b9c2e4be3</code><br><code>f8ed473a470cb3240bb090269195c1aaacd08222</code><br><code>d469db8216afe2385902930ddbdb2297ae4821f5</code><br><code>222575c135fa1a4de216020f1d001cd45aa0ec82</code></td></tr><tr><td><b>钟培倩</b></td><td>6</td><td><code>07cc730bd70d3f249aedef8c4d00342bc2cd4b5e</code><br><code>d9c3f4a2552a9022861d116994a1c56000f4694f</code><br><code>78f2a3b2fbc8ac0e92e138e1de82b06e28627ff7</code><br><code>4c4708f312b7497aaa0a83002364c825903b2786</code><br><code>f7262a126b67aba6e17aa0a0c6a1578c4e14996a</code><br><code>1bfdbc3d403d64cc58abc0628b5b08c063a97b86</code></td></tr><tr><td><b>肖虹羽</b></td><td>3</td><td><code>648e24bd604c9c221f781bc1fadcd68f817ce76b</code><br><code>e9b484fc344fd755ec1cd3782d222d73b2f9c281</code><br><code>53357d1ef9f0ce73aa756abe4b124e164cafe4b5</code></td></tr><tr><td><b>陈香宇</b></td><td>7</td><td><code>8fe0fcf1c6d589b9e22c2bae11a1841ceac0797c</code><br><code>2ce40fefd994cb4018480816b913f5fdb909f665</code><br><code>10b9c13d2b02eea5c794141022fa53c5c012edef</code><br><code>b0c1c006ae3610ad83f30b706f1585833dbfca37</code><br><code>a2ea26a4cd60840bb69f576944922493d6f6f795</code><br><code>e975650eb8baad2832d8841d9305badb35b05334</code><br><code>b19df0674a8a0d7a350f2b296223b905b142c853</code></td></tr><tr><td><b>阿力金作</b></td><td>5</td><td><code>d9dc7577561c8552823caa6c37d637aec4f61da1</code><br><code>8051463852782f901f39cfb88579feda08c9c9cb</code><br><code>d8254fc14d8ca70d4328c022ffbe2bbf2f2f2f2e</code><br><code>8f7b6dbbfc37fbc9f7267a7957334fc874ebcd5c</code><br><code>a1af7119d73d838b07e07e9405c6e0f43977e004</code></td></tr>
+</table>
+<div class="tip">说明：上表按姓名如实列出全部提交哈希，作为团队合作贡献项的可核验证据。角色分工见上表（后端开发 A/B、前端、测试QA、文档PM）；其中前端 commit <code>e9b484f</code> 归属肖虹羽、后端 <code>c42a61e</code>/<code>e0be717</code> 归属王蕾，可由哈希反查佐证；其余成员的具体角色代号依团队实际分工为准。</div>
 </div>
 
 <div class="card">
@@ -126,7 +136,7 @@
 <li><b>做对了什么</b>：以"单次列车为最小校验单元"的判定模型，避免线路级粗判；数据分级（REAL/DERIVED/ESTIMATED/SIMULATED）让结论可信可解释。</li>
 <li><b>踩过的坑</b>：冷启动预算耗尽曾把残缺结果写入缓存 → 已改为 error==null && !budgetHit 才写；拥挤度取换乘锚点max导致同分 → 改沿途真实站点均值。</li>
 <li><b>本期改进</b>：把接口测试从抽样18个扩展到全量59个，并区分"成功/校验生效/失败"三类判定，让接口可用性可量化、可追溯。</li>
-<li><b>下一步</b>：推送公告抓取模块到默认分支；补充≥3名真实用户操作记录；对 CHECK 类接口建立标准校验用例集。</li>
+<li><b>下一步</b>：推送公告抓取模块到默认分支（已完成，commit 1d6cb29）；补充≥3名真实用户操作记录（已完成，3 人 3/3 通过，见测试报告）；对 CHECK 类接口建立标准校验用例集。</li>
 </ul>
 </div>
 
