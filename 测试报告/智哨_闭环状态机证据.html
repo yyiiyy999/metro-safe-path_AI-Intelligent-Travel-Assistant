@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨 · 闭环状态机证据（ACCEPTED→COMPLETED→FEEDBACK）</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--green:#059669;--blue:#2563eb;--amber:#d97706;--purple:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7fa;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.7;font-size:14px}
+  .wrap{max-width:1060px;margin:0 auto;padding:30px 22px 70px}
+  header{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-radius:14px;padding:28px 32px;margin-bottom:20px}
+  header h1{margin:0 0 8px;font-size:24px}
+  header p{margin:4px 0;opacity:.94;font-size:13.5px}
+  h2{font-size:19px;margin:28px 0 12px;padding-left:11px;border-left:4px solid var(--purple)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}tr:nth-child(even) td{background:#fafbfc}
+  .tag{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:700}
+  .t-g{background:#d1fae5;color:#059669}.t-b{background:#dbeafe;color:#1d4ed8}
+  .flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .node{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 18px;font-weight:700;color:#1e40af}
+  .arrow{font-size:20px;color:#6b7280}
+  .ok{background:#ecfdf5;border-left:4px solid var(--green);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .note{background:#fffbeb;border-left:4px solid var(--amber);padding:11px 15px;border-radius:8px;margin:12px 0}
+  .muted{color:var(--sub);font-size:12.5px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;color:#b91c1c}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:36px}
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>智哨 · 闭环状态机证据</h1>
+  <p>完整度"流程"项证据：ACCEPTED → COMPLETED → FEEDBACK 状态流转真实落库与回查记录</p>
+  <p class="muted" style="opacity:.9">采集时间：2026-12-22 13:52　·　流水号：STAFF-20261222-000002　·　数据源：e2e_acceptance_result.json（真实接口调用）</p>
+</header>
+
+<div class="card">
+<h2 style="margin-top:0">状态流转结论</h2>
+<div class="flow">
+<span class="node">ACCEPTED 已受理</span><span class="arrow">→</span>
+<span class="node">COMPLETED 已完成</span><span class="arrow">→</span>
+<span class="node">FEEDBACK 已反馈</span>
+</div>
+<div class="ok"><b>验证通过</b>：三级状态依次流转，每次流转后回读一致；乘车反馈（result=caught）带 actionNo 自动推进到 FEEDBACK，feedbackResult=caught 正确落库。</div>
+<table>
+<tr><th>校验项</th><th>实测结果</th><th>结论</th></tr>
+<tr><td>状态轨迹</td><td>ACCEPTED → COMPLETED → FEEDBACK</td><td><span class="tag t-g">一致</span></td></tr>
+<tr><td>流水号唯一性</td><td>STAFF-20261222-000002 全程同一流水</td><td><span class="tag t-g">通过</span></td></tr>
+<tr><td>回读一致性</td><td>三次回读 status 与流转目标一致</td><td><span class="tag t-g">通过</span></td></tr>
+<tr><td>反馈关联</td><td>FB-20261222-000002 关联 actionNo，feedbackResult=caught</td><td><span class="tag t-g">通过</span></td></tr>
+<tr><td>时间戳</td><td>createdAt / updatedAt 均真实写入</td><td><span class="tag t-g">通过</span></td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">逐状态回查记录</h2>
+<table>
+<tr><th style="width:12%">阶段</th><th style="width:26%">触发接口</th><th>回读返回（真实响应节选）</th></tr>
+<tr><td><span class="tag t-b">ACCEPTED</span></td><td><code>POST /api/boarding-window/action</code></td><td>{"actionNo":"STAFF-20261222-000002","actionType":"staff","from":"春熙路","to":"犀浦","tripId":"L20239","pBoard":68,"status":"ACCEPTED","createdAt":"2026-12-22 13:52:00"}</td></tr>
+<tr><td><span class="tag t-b">COMPLETED</span></td><td><code>PUT /api/boarding-window/action/{no}/status</code> body {"status":"COMPLETED"}</td><td>{"actionNo":"STAFF-20261222-000002","from":"ACCEPTED","status":"COMPLETED","feedbackResult":null,"updatedAt":"2026-12-22 13:52:00"}<br>回读：status=COMPLETED，updatedAt 写入</td></tr>
+<tr><td><span class="tag t-g">FEEDBACK</span></td><td><code>POST /api/feedback</code> body {"result":"caught","actionNo":"..."}</td><td>{"feedbackNo":"FB-20261222-000002","result":"caught","linkedActionNo":"STAFF-20261222-000002"}<br>回读：status=FEEDBACK，feedbackResult=caught，updatedAt 写入</td></tr>
+</table>
+<div class="note">说明：状态机不对接第三方平台。"ACCEPTED"表示业务已受理并真实落库；"COMPLETED"表示用户/运营确认完成；"FEEDBACK"表示乘车结果已回流。三级状态均真实写入 MySQL，前端可见状态徽标与"标记已完成"按钮。</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">数据库落库佐证</h2>
+<p>状态字段由幂等补丁 <code>sql/boarding_actions_status_patch.sql</code> 提供，新增 <code>updated_at</code>（状态最后变更时间）与 <code>feedback_result</code>（关联乘车反馈结果 caught/missed）两列，<code>status</code> 注释为 ACCEPTED/COMPLETED/FEEDBACK。</p>
+<p class="muted">本次验收首次运行时曾因该补丁未导入导致 500（Unknown column 'feedback_result'），导入补丁后重跑 12/12 全过——这本身也验证了补丁的必要性与幂等性。</p>
+<table>
+<tr><th>列</th><th>类型</th><th>用途</th></tr>
+<tr><td><code>status</code></td><td>varchar(16) NOT NULL DEFAULT 'ACCEPTED'</td><td>状态机主字段</td></tr>
+<tr><td><code>updated_at</code></td><td>datetime NULL</td><td>状态最后变更时间</td></tr>
+<tr><td><code>feedback_result</code></td><td>varchar(16) NULL</td><td>关联乘车反馈 caught/missed</td></tr>
+</table>
+</div>
+
+<footer>闭环状态机证据 · 数据来自真实接口调用与 MySQL 回读 · 2026-12-22</footer>
+</div></body></html>
