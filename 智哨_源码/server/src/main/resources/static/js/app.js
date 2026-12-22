@@ -1404,7 +1404,7 @@
       const time = r.time||r.leaveTime;
       return `<div class="rem-row"><span>${esc(r.from||r.from_station)} → ${esc(r.to||r.to_station)} · 最晚 <b>${esc(time)}</b> 出门</span>
         <span><button class="x" data-del="${i}">✕</button></span></div>`;
-    }).join('') : '<div class="note">反推出门时间后，可一键添加提醒；到点前浏览器会弹窗提示（需保持页面打开）。</div>';
+    }).join('') : '<div class="note">反推出门时间后，可一键添加提醒；到点前弹系统通知，页面关闭也能提醒（浏览器需保持运行）。</div>';
     $$('#remList [data-del]').forEach(b=>b.addEventListener('click', ()=>removeReminder(rems[+b.dataset.del])));
   }
   function renderMe(){
