@@ -193,7 +193,62 @@ public class ProfileService {
         out.put("topFrom", topKey(fromCount));
         out.put("topTo", topKey(toCount));
         out.put("joinDays", joinDays(allTimes));
+        // O3 个人准确率与数据飞轮：基于本人真实反馈的预测-实际分档命中与贡献说明
+        out.put("accuracy", personalAccuracy(feedbackMapper.listByDevice(deviceId, 1000)));
         return out;
+    }
+
+    /**
+     * O3：个人预测-实际分档命中统计。
+     * 仅使用本人真实反馈，样本不足时明确标注 basisNote，不冒充全局校准结论。
+     */
+    private Map<String, Object> personalAccuracy(List<Map<String, Object>> rows) {
+        Map<String, Object> acc = new LinkedHashMap<>();
+        int n = rows == null ? 0 : rows.size();
+        acc.put("sampleCount", n);
+        if (n == 0) {
+            acc.put("basisNote", "暂无本人真实乘车反馈；完成一次「赶上/没赶上」回填后即可看到个人准确率。");
+            acc.put("buckets", List.of());
+            acc.put("avgPredicted", null);
+            acc.put("avgActual", null);
+            return acc;
+        }
+        // 三档：high(80-100) / mid(50-79) / low(0-49)
+        Map<String, int[]> grouped = new LinkedHashMap<>();
+        grouped.put("high(80-100)", new int[3]); // [cnt, caught, sumPred]
+        grouped.put("mid(50-79)", new int[3]);
+        grouped.put("low(0-49)", new int[3]);
+        int sumPred = 0, predCnt = 0, caught = 0;
+        for (Map<String, Object> r : rows) {
+            boolean hit = "caught".equals(str(r.get("result")));
+            if (hit) caught++;
+            Object pb = r.get("pBoard");
+            if (!(pb instanceof Number p)) continue;
+            int pVal = p.intValue();
+            sumPred += pVal; predCnt++;
+            String bucket = pVal >= 80 ? "high(80-100)" : (pVal >= 50 ? "mid(50-79)" : "low(0-49)");
+            int[] a = grouped.get(bucket);
+            a[0]++; if (hit) a[1]++; a[2] += pVal;
+        }
+        List<Map<String, Object>> buckets = new ArrayList<>();
+        for (Map.Entry<String, int[]> e : grouped.entrySet()) {
+            int[] a = e.getValue();
+            if (a[0] == 0) continue;
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("bucket", e.getKey());
+            b.put("cnt", a[0]);
+            b.put("avgPredicted", Math.round(a[2] * 10.0 / a[0]) / 10.0);
+            b.put("actualRate", Math.round(a[1] * 1000.0 / a[0]) / 10.0);
+            buckets.add(b);
+        }
+        acc.put("buckets", buckets);
+        acc.put("avgPredicted", predCnt == 0 ? null : Math.round(sumPred * 10.0 / predCnt) / 10.0);
+        acc.put("avgActual", Math.round(caught * 1000.0 / n) / 10.0);
+        acc.put("basis", "REAL");
+        acc.put("basisNote", n < 20
+                ? "基于本人 " + n + " 条真实反馈，样本不足 20 条仅供个人参考，不作为模型调参依据。"
+                : "基于本人 " + n + " 条真实反馈的预测概率与实际赶上率对比。");
+        return acc;
     }
 
     private static void bump(Map<String, Integer> map, String key) {

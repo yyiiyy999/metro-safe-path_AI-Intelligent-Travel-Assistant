@@ -31,7 +31,7 @@ def request(method, path, params=None, json_body=None, form=None, token=False):
     req = urllib.request.Request(url, data=data, headers=h, method=method)
     t0 = time.time()
     try:
-        resp = urllib.request.urlopen(req, timeout=90)
+        resp = urllib.request.urlopen(req, timeout=12)
         return resp.status, resp.read().decode("utf-8", "replace"), time.time()-t0
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace"), time.time()-t0

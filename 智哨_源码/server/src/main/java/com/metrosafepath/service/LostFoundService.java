@@ -177,10 +177,28 @@ public class LostFoundService {
 
     /* ==================== 论坛（帖子 / 附件 / 回复） ==================== */
 
+    /** O12 内容治理：手机号/身份证落库前脱敏，防止实名信息经帖子外泄 */
+    private static String sanitizePrivacy(String text) {
+        if (text == null) return text;
+        return text.replaceAll("(?<!\\d)(1[3-9]\\d)\\d{4}(\\d{4})(?!\\d)", "$1****$2")
+                   .replaceAll("(?<!\\d)(\\d{6})\\d{8}(\\d{3}[\\dXx])(?!\\d)", "$1********$2");
+    }
+
+    /** O12 内容治理：轻量违禁词拦截，返回命中词或 null */
+    private static String bannedWord(String text) {
+        if (text == null) return null;
+        for (String w : new String[]{"代开发票", "刷单", "赌博", "色情", "办证"}) {
+            if (text.contains(w)) return w;
+        }
+        return null;
+    }
+
     /** 发帖：需登录+实名+已加入频道；可带图片/视频附件（真实存磁盘） */
     public Map<String, Object> createPost(String token, String lineKey, String kind,
                                           String title, String content, MultipartFile[] files) {
         long uid = requireUser(token);
+        String ban = bannedWord(title + " " + content);
+        if (ban != null) throw new IllegalArgumentException("内容含违禁词「" + ban + "」，请修改后发布");
         checkLine(lineKey);
         String lk = normLine(lineKey);
         Map<String, Object> rn = mapper.findRealname(uid);
@@ -193,7 +211,8 @@ public class LostFoundService {
         String k = (kind == null || !Set.of("lost", "found", "help").contains(kind)) ? "help" : kind;
         // 实名仅作准入门槛；论坛对外展示用账号昵称，不公开真实姓名
         String realName = displayName(uid, String.valueOf(rn.get("realName")));
-        mapper.insertPost(lk, uid, realName, k, title.trim(), content.trim());
+        mapper.insertPost(lk, uid, realName, k,
+                sanitizePrivacy(title.trim()), sanitizePrivacy(content.trim()));
         long postId = mapper.forumLastInsertId();
         // 保存附件
         int saved = 0;
@@ -227,7 +246,8 @@ public class LostFoundService {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("id", postId); out.put("lineKey", lk); out.put("kind", k);
-        out.put("title", title.trim()); out.put("mediaSaved", saved);
+        out.put("title", sanitizePrivacy(title.trim())); out.put("mediaSaved", saved);
+        out.put("privacyGuard", "手机号/身份证已脱敏存储；对外展示用昵称，不公开实名");
         return out;
     }
 
@@ -307,10 +327,13 @@ public class LostFoundService {
         if (mapper.isMember(uid, lk) == 0) throw new IllegalArgumentException("请先加入该线路频道再回复");
         if (content == null || content.trim().isEmpty()) throw new IllegalArgumentException("回复内容不能为空");
         if (content.trim().length() > 1000) throw new IllegalArgumentException("回复不能超过 1000 字");
-        // 实名仅作准入门槛；评论对外展示用账号昵称
+        String ban = bannedWord(content);
+        if (ban != null) throw new IllegalArgumentException("内容含违禁词「" + ban + "」，请修改后回复");
+        // 实名仅作准入门槛；评论对外展示用账号昵称；手机号/身份证脱敏后落库
         String realName = displayName(uid, String.valueOf(mapper.findRealname(uid).get("realName")));
-        mapper.insertReply(postId, uid, realName, content.trim());
-        return Map.of("postId", postId, "realName", realName, "content", content.trim());
+        String safeContent = sanitizePrivacy(content.trim());
+        mapper.insertReply(postId, uid, realName, safeContent);
+        return Map.of("postId", postId, "realName", realName, "content", safeContent);
     }
 
     /** 解析媒体文件名（仅安全文件名，防目录穿越） */

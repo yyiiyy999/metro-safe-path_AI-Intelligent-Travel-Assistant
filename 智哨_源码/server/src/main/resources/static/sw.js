@@ -40,11 +40,12 @@ async function checkDue() {
 
     let notified = 0;
     for (const r of json.data) {
-      const title = '出门提醒';
-      const body = `${r.from} → ${r.to}，最晚 ${r.leaveTime} 出门，该动身了！`;
+      const title = '⏰ 该出门了 · 智哨提醒';
+      const body = `前往 ${r.to}（从 ${r.from} 出发），最晚 ${r.leaveTime} 出门，现在该动身了！点击回到页面查看乘车方案。`;
       await self.registration.showNotification(title, {
         body, tag: 'zhishao-remind-' + r.id, icon: '/favicon.svg',
         data: { queueId: r.id, deviceId }, requireInteraction: false,
+        vibrate: [200, 100, 200],
       });
       await fetch('/api/reminders/due/ack', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

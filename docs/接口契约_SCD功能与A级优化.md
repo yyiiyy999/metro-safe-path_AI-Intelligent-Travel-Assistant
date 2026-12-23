@@ -218,3 +218,23 @@
 - `CrowdModel.value(station, minute, lineCount)` 保持原签名与行为（兼容既有调用）；
 - 新增重载 `value(station, minute, lineCount, weatherSeverity, holiday)`：在分钟分段曲线+星期修正基础上叠加天气因子（严重度 0–1 → +0~18%）与节假日因子（-12%），仍为确定性 SIMULATED。
 - `RoutePlanService` 通过可选注入 `WeatherService` 取当前天气 code 映射严重度，并按当天日期判定节假日；`crowd` 对象新增 `weatherSeverity`/`holiday` 字段，note 说明修正口径。
+
+---
+
+## 十、V2 功能优化字段增补（2026-12-23 追加，全部向后兼容）
+
+V2 完成 8 项独立可实现的优化，均为**响应字段增量**，不改动既有请求参数与契约。
+
+| 端点 | 新增字段 | 说明 | 关联 |
+|---|---|---|---|
+| `GET /api/health` | `optimizationVersion=V2-20261223`、`staticVersion=20261223`、3 条 reminders 接口清单 | 版本与接口清单同步 | O14 |
+| `GET /api/profile/summary` | `accuracy:{sampleCount, buckets:[{bucket,cnt,avgPredicted,actualRate}], avgPredicted, avgActual, basis, basisNote}` | 本人真实反馈的预测-实际分档命中；样本 <20 明示仅参考 | O3 |
+| `GET /api/reminders/status` | 可选 `deviceId` 参数；`pendingCount`、`notifyTypes`、`reachability` | 提醒可达边界与类型说明 | O4 |
+| `POST /api/reminders/due/ack` | `reason`（ACKED 或失败重试提示） | 确认失败可重新拉取再确认 | O4 |
+| `POST /api/boarding-window/action` | `receipt:{receiptNo, acceptedAt, fulfillmentCode, disclaimer}` | 业务受理回执，非第三方真实下单 | O6 |
+| `GET /api/model/selftest` | `cacheHit=true`（命中 60s 缓存时） | 逐树遍历结果缓存 | O13 |
+| `GET /api/stats/risk-report`、`/api/stats/trap-trips` | `cacheHit=true`（命中 300s 缓存时） | 聚合密集接口缓存 | O13 |
+| `POST /api/lf/post`、`/api/lf/reply` | `privacyGuard`（发帖响应）；脱敏后的 title/content | 手机号/身份证落库前脱敏、违禁词拦截（400） | O12 |
+| 全部响应 | 头 `X-Content-Type-Options:nosniff`、`X-Frame-Options:SAMEORIGIN`、`Referrer-Policy`、`X-Trace-Id`；/api/** 的 `Cache-Control:no-store` | 安全响应头 + 登录接口 120 次/分限流 + 敏感操作审计日志 | O15 |
+
+**验收（2026-12-23 实测）**：V2 契约 14/14、全量接口冒烟 66/66（0 失败）、单测 54/54、回归基线 0 失败、浏览器 UI 无 JS 报错。详见《智哨_V2优化实施与验收报告.html》。

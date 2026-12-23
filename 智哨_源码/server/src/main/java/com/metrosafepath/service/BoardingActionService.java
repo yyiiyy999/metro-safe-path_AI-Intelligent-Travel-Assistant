@@ -83,6 +83,11 @@ public class BoardingActionService {
         out.put("detail", d);
         out.put("acceptedAt", LocalDateTime.now().format(TS));
         out.put("note", "已真实写入 MySQL 动作流水表；尚未对接第三方平台，当前为业务受理状态。");
+        out.put("receipt", Map.of(
+                "receiptNo", no,
+                "acceptedAt", LocalDateTime.now().format(TS),
+                "fulfillmentCode", "ACCEPTED",
+                "disclaimer", "业务受理回执；非第三方真实下单，可通过 GET /api/boarding-window/actions 凭设备回查。"));
         return out;
     }
 

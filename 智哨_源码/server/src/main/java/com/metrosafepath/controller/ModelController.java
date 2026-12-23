@@ -1,6 +1,7 @@
 package com.metrosafepath.controller;
 
 import com.metrosafepath.common.ApiResponse;
+import com.metrosafepath.common.SimpleTtlCache;
 import com.metrosafepath.service.TripClassifyService;
 import com.metrosafepath.service.TripService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +26,8 @@ public class ModelController {
 
     private final TripClassifyService classifyService;
     private final TripService tripService;
+    /** O13：模型自检逐树遍历 4701 条约 1s，按 limit 缓存 60s，避免重复高 CPU 扫描 */
+    private final SimpleTtlCache selftestCache = new SimpleTtlCache(60, 32);
 
     public ModelController(TripClassifyService classifyService, TripService tripService) {
         this.classifyService = classifyService;
@@ -42,11 +45,22 @@ public class ModelController {
 
     @GetMapping("/selftest")
     public ApiResponse selftest(@RequestParam(value = "limit", defaultValue = "300") int limit) {
-        return ApiResponse.ok(classifyService.selfTest(Math.min(Math.max(limit, 1), 5000)));
+        int n = Math.min(Math.max(limit, 1), 5000);
+        String key = "selftest:" + n;
+        Map<String, Object> cached = selftestCache.get(key);
+        if (cached != null) {
+            Map<String, Object> out = new LinkedHashMap<>(cached);
+            out.put("cacheHit", true);
+            return ApiResponse.ok(out);
+        }
+        Map<String, Object> fresh = classifyService.selfTest(n);
+        selftestCache.put(key, fresh);
+        return ApiResponse.ok(fresh);
     }
 
     @PostMapping("/reload")
     public ApiResponse reload() {
+        selftestCache.clear();
         return ApiResponse.ok(tripService.reloadCaches());
     }
 

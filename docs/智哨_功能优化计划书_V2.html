@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨 · 下一阶段功能优化计划书 V2</title>
+<style>
+:root{
+  --brand:#5B5BD6; --brand-2:#7C7CF0; --brand-soft:#EEF0FF;
+  --bg:#F6F7FB; --card:#FFFFFF; --ink:#1F2437; --ink-2:#5A6178; --ink-3:#8A91A8;
+  --line:#E6E9F2; --ok:#1F9D6B; --ok-bg:#E7F7F0; --warn:#C98A12; --warn-bg:#FDF3DC;
+  --risk:#D94A4A; --risk-bg:#FDECEC; --info:#3B7DD8; --info-bg:#EAF2FE;
+  --radius:14px; --shadow:0 2px 10px rgba(31,36,55,.05),0 8px 28px rgba(31,36,55,.04);
+  --fs-scale:1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.72;font-size:calc(15px * var(--fs-scale));
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#4B4BC4 0%,#5B5BD6 45%,#7C7CF0 100%);color:#fff;
+  padding:56px 0 120px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;
+  border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;left:-80px;bottom:-160px;width:340px;height:340px;
+  border-radius:50%;background:rgba(255,255,255,.06)}
+.hero .wrap{position:relative;z-index:2}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+  padding:5px 14px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:calc(34px * var(--fs-scale));font-weight:780;letter-spacing:-.02em;line-height:1.28}
+.hero .sub{font-size:calc(16px * var(--fs-scale));opacity:.92;margin-top:12px;max-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  padding:6px 13px;border-radius:8px;font-size:13px}
+
+/* floating stat bar */
+.statbar{margin-top:-76px;position:relative;z-index:3}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:var(--shadow)}
+.stat .num{font-size:30px;font-weight:800;color:var(--brand);line-height:1.15}
+.stat .lbl{font-size:13px;color:var(--ink-2);margin-top:6px}
+.stat .hint{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+/* TOC */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 24px}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{white-space:nowrap;font-size:13px;color:var(--ink-2);text-decoration:none;
+  padding:6px 12px;border-radius:8px;transition:.15s}
+nav.toc a:hover{background:var(--brand-soft);color:var(--brand);font-weight:600}
+
+/* sections */
+section{padding:46px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.sec-no{font-size:13px;font-weight:800;color:var(--brand);background:var(--brand-soft);
+  padding:3px 10px;border-radius:7px;letter-spacing:.04em}
+h2{font-size:calc(23px * var(--fs-scale));font-weight:780;letter-spacing:-.015em}
+.sec-desc{color:var(--ink-2);font-size:14px;margin:6px 0 22px;max-width:880px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;box-shadow:var(--shadow)}
+h3{font-size:calc(17px * var(--fs-scale));font-weight:720;margin-bottom:10px}
+
+/* callout */
+.callout{border-left:4px solid var(--brand);background:var(--brand-soft);
+  border-radius:0 10px 10px 0;padding:14px 18px;color:var(--ink);font-size:14px;margin:16px 0}
+.callout b{color:var(--brand)}
+.callout.good{border-left-color:var(--ok);background:var(--ok-bg)}
+.callout.good b{color:var(--ok)}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.warn b{color:var(--warn)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F8F9FD;color:var(--ink-2);font-weight:700;white-space:nowrap;font-size:12.5px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FAFBFF}
+td .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--brand)}
+
+/* pills */
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.p0{background:var(--risk-bg);color:var(--risk)}
+.p1{background:var(--warn-bg);color:var(--warn)}
+.p2{background:var(--info-bg);color:var(--info)}
+.dir{background:var(--brand-soft);color:var(--brand)}
+.tag-ok{background:var(--ok-bg);color:var(--ok)}
+.tag-warn{background:var(--warn-bg);color:var(--warn)}
+.tag-risk{background:var(--risk-bg);color:var(--risk)}
+.tag-sim{background:#EEF0F5;color:#6E768E}
+
+/* direction cards */
+.dir-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:8px}
+.dir-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--brand);
+  border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.dir-card .dc-t{font-weight:780;font-size:15px}
+.dir-card .dc-s{font-size:12px;color:var(--ink-3);margin-top:2px}
+.dir-card ul{list-style:none;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
+.dir-card li{padding:3px 0;display:flex;gap:6px;align-items:baseline}
+.dir-card li b{color:var(--brand);font-family:ui-monospace,monospace;font-size:11.5px}
+
+/* optimization item */
+.opt{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.opt-head{display:flex;align-items:center;gap:12px;padding:16px 22px;
+  background:linear-gradient(90deg,#FAFAFF,#FFFFFF);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.opt-id{font-family:ui-monospace,monospace;font-size:13px;font-weight:800;color:#fff;
+  background:var(--brand);padding:4px 10px;border-radius:7px}
+.opt-title{font-weight:760;font-size:calc(16px * var(--fs-scale));flex:1;min-width:200px}
+.opt-body{padding:18px 22px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opt-col h4{font-size:12px;color:var(--brand);letter-spacing:.04em;margin-bottom:6px;font-weight:800}
+.opt-col p,.opt-col li{font-size:13.5px;color:var(--ink-2)}
+.opt-col ul{padding-left:18px;margin-top:4px}
+.opt-col li{margin-bottom:4px}
+.opt-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.opt-foot .chip{font-size:11.5px;background:#F4F5FA;color:var(--ink-2);padding:4px 10px;border-radius:7px;border:1px solid var(--line)}
+.opt-foot .chip b{color:var(--ink)}
+.kv{display:flex;flex-wrap:wrap;gap:6px}
+.kv span{font-size:12.5px;background:var(--brand-soft);color:var(--brand);padding:3px 9px;border-radius:6px;font-weight:600}
+
+/* matrix */
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mx-axis{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);min-height:340px}
+.mx-quad{position:relative;height:290px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);margin:8px 8px 26px 34px}
+.mx-q{position:absolute;font-size:11px;color:var(--ink-3);font-weight:700;letter-spacing:.04em}
+.mx-dot{position:absolute;font-family:ui-monospace,monospace;font-size:11px;font-weight:800;color:#fff;
+  background:var(--brand);padding:3px 7px;border-radius:99px;transform:translate(-50%,50%);box-shadow:0 2px 6px rgba(91,91,214,.3)}
+.mx-dot.p0{background:var(--risk)} .mx-dot.p1{background:var(--warn)} .mx-dot.p2{background:var(--info)}
+.mx-ylbl{position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(-90deg);font-size:11px;color:var(--ink-3);font-weight:700}
+.mx-xlbl{position:absolute;right:0;bottom:2px;font-size:11px;color:var(--ink-3);font-weight:700}
+
+/* timeline */
+.phase{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
+  box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.phase-head{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#F8F9FD;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.phase-badge{font-size:12px;font-weight:800;color:#fff;padding:4px 12px;border-radius:7px}
+.ph1{background:var(--brand)} .ph2{background:var(--info)} .ph3{background:var(--ok)}
+.phase-time{font-size:12.5px;color:var(--ink-3);margin-left:auto}
+.phase-body{padding:16px 20px}
+.phase-body ul{list-style:none;display:grid;gap:8px}
+.phase-body li{font-size:13.5px;color:var(--ink-2);display:flex;gap:10px;align-items:baseline}
+.phase-body li b{color:var(--brand);font-family:ui-monospace,monospace;font-size:12px}
+
+/* two col layout */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+footer{margin-top:50px;background:#1F2437;color:#B7BED4;padding:34px 0;font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+footer b{color:#fff}
+
+@media(max-width:900px){
+  .statgrid,.dir-grid{grid-template-columns:repeat(2,1fr)}
+  .opt-grid,.matrix,.cols{grid-template-columns:1fr}
+  .hero h1{font-size:28px}
+}
+@media(max-width:560px){.statgrid{grid-template-columns:1fr}.dir-grid{grid-template-columns:1fr}}
+@media print{nav.toc{display:none}.hero{padding:30px 0 70px}.statbar{margin-top:-50px}
+  .opt,.card,.phase,.tbl-wrap{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">◆ 城市轨道交通末班车安全智能预警系统 · 迭代规划</div>
+    <h1>智哨 · 下一阶段功能优化计划书</h1>
+    <p class="sub">在「核心闭环已完备、接口覆盖充分、评分材料齐备」的基础上，把下一轮投入从"补功能、凑覆盖"转向<strong>提升真实可信度、延伸行程闭环、升级产品形态与工程质量</strong>。共 5 大方向、16 项可落地优化，附优先级矩阵、分阶段排期与量化验收口径。</p>
+    <div class="meta">
+      <span>版本 V2.0</span>
+      <span>编制日期 2026-12-23</span>
+      <span>基线：4 域 / 12 流 / 74 端点</span>
+      <span>性质：可执行优化计划（待评审后实施）</span><span style="background:rgba(31,157,107,.85)">V2 实施：8 项已完成并验收 · 2026-12-23</span>
+    </div>
+  </div>
+</header>
+
+<div class="statbar">
+  <div class="wrap statgrid">
+    <div class="stat"><div class="num">5 → 16</div><div class="lbl">优化方向与落地项</div><div class="hint">聚焦"真实可用"，不堆功能数量</div></div>
+    <div class="stat"><div class="num">6 / 6 / 4</div><div class="lbl">P0 / P1 / P2 分级</div><div class="hint">按价值·成本·依赖排序</div></div>
+    <div class="stat"><div class="num">3 阶段</div><div class="lbl">滚动迭代排期</div><div class="hint">每阶段均可独立验收演示</div></div>
+    <div class="stat"><div class="num">≤0.05</div><div class="lbl">S1 全局 ECE 目标</div><div class="hint">深夜分层 ECE 0.363 → ≤0.15</div></div>
+  </div>
+</div>
+
+<nav class="toc"><div class="wrap">
+  <a href="#s1">一、现状与优化定位</a>
+  <a href="#s2">二、优化蓝图</a>
+  <a href="#s3">三、优先级矩阵</a>
+  <a href="#s4">四、优化项详单（16 项）</a>
+  <a href="#s5">五、排期与里程碑</a>
+  <a href="#s6">六、量化验收指标</a>
+  <a href="#s7">七、风险与对策</a>
+  <a href="#s8">八、边界与不做清单</a>
+</div></nav>
+
+<!-- 1 -->
+<section id="s1"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">01</span><h2>现状盘点与优化定位</h2></div>
+  <p class="sec-desc">先明确"已经做得很好、不要推倒重来"的部分，再从各轮测试与真实用户反馈中锁定仍存在的短板，作为本轮优化的出发点。</p>
+
+  <div class="callout good"><b>已有坚实底座（保持，不重复建设）：</b>主链路「输入 OD/时刻 → 线路票价 → 末班与登车窗口 → 公告风险 → 行动流水 → 刷新回读」完整可用；4 大业务域 12 条业务流、74 个可测端点、接口连通率 100%；S1 赶车成功率预测已迭代至 gbdt-iso-v4、A1/A2/A3 算法优化完成；服务端队列 + Service Worker 后台提醒、离线兜底、站名容错、无障碍基础、乘车反馈与校准闭环均已落地；65+ 接口四类场景测试、54 单测、端到端 12/12 通过。</div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:16%">短板来源</th><th style="width:44%">当前真实状态</th><th>本轮优化抓手</th></tr></thead>
+    <tbody>
+      <tr><td><b>模型校准</b><br><span class="tag-risk">未达标</span></td><td>S1 v4 全局 ECE 0.061（未达 ≤0.05）；深夜分层 ECE 0.363（n≈15）；真实反馈仅 21 条，留出集 AUC 受 GTFS 派生标签同源影响</td><td>O1 扩真实样本 + 分层保序校准；O3 个人准确率看板</td></tr>
+      <tr><td><b>数据真实性</b><br><span class="tag-sim">模拟/估算</span></td><td>拥挤度为 SIMULATED 确定性模拟；天气默认成都；部分票价 ESTIMATED；无真实客流与运营延误接入</td><td>O2 真实数据源接入与分级升级；O11 实时运营异常融合</td></tr>
+      <tr><td><b>用户诉求</b><br><span class="tag-warn">2/3 提出</span></td><td>真实用户测试中 2/3 明确提出"做成 APP"；核心流程无阻塞，属产品形态升级诉求</td><td>O7 PWA/小程序形态升级；O8 长辈友好普惠体验落地</td></tr>
+      <tr><td><b>通知可达</b><br><span class="tag-warn">技术边界</span></td><td>页面关闭后浏览器仍运行可由 SW 后台通知；浏览器进程完全退出后纯 Web 无法触达</td><td>O5 Web Push + 多通道兜底；O4 出发后行程护航</td></tr>
+      <tr><td><b>性能长尾</b><br><span class="tag-warn">慢接口</span></td><td>站点首末班已优化至 P95 45ms；但 /api/routes 并发瓶颈、每日计划 ~1894ms、模型自检 ~1060ms、风险周报 ~504ms 仍偏慢</td><td>O13 慢接口治理（索引/预计算/缓存/异步）</td></tr>
+      <tr><td><b>工程与无障碍</b><br><span class="tag-sim">待深化</span></td><td>已拆 CSS/JS + CI + PWA manifest；TypeScript 全量迁移、design token 化、Lighthouse 无障碍 ≥90 尚未完成</td><td>O9 无障碍深度达标；O14 前端工程化与契约测试</td></tr>
+      <tr><td><b>安全与合规</b><br><span class="tag-ok">基础已修</span></td><td>历史 P1/P2 安全缺陷已修；但随着真实用户与账号数据增长，限流、审计、隐私合规需体系化</td><td>O15 鉴权限流、隐私脱敏、密钥轮换与审计</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><b>优化定位一句话：</b>上一阶段解决的是"功能有没有、分数够不够"；本阶段解决的是"<strong>结论准不准、通知到不到、老人会不会用、系统能不能长期可靠地跑</strong>"。所有优化均复用现有主链路，不破坏既有接口契约与回归基线。</div>
+</div></section>
+
+<!-- 2 -->
+<section id="s2"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">02</span><h2>优化蓝图：5 大方向</h2></div>
+  <p class="sec-desc">按"可信度 → 闭环 → 形态体验 → 覆盖扩展 → 工程底座"分层推进，前三层直接提升乘客价值，后两层保障可持续演进。</p>
+  <div class="dir-grid">
+    <div class="dir-card"><div class="dc-t">A · 可信度与数据飞轮</div><div class="dc-s">核心承诺「不误导」</div><ul>
+      <li><b>O1</b> 样本扩充与分层校准</li><li><b>O2</b> 真实数据源接入</li><li><b>O3</b> 个人准确率看板</li></ul></div>
+    <div class="dir-card"><div class="dc-t">B · 行程护航闭环</div><div class="dc-s">决策之后不离场</div><ul>
+      <li><b>O4</b> 出发后动态护航</li><li><b>O5</b> 多通道通知可达</li><li><b>O6</b> 错过末班自动兜底</li></ul></div>
+    <div class="dir-card"><div class="dc-t">C · 形态与体验</div><div class="dc-s">回应真实用户诉求</div><ul>
+      <li><b>O7</b> PWA/小程序升级</li><li><b>O8</b> 长辈友好落地</li><li><b>O9</b> 无障碍深度达标</li></ul></div>
+    <div class="dir-card"><div class="dc-t">D · 覆盖与信息增强</div><div class="dc-s">从单城走向可复制</div><ul>
+      <li><b>O10</b> 多城市线网扩展</li><li><b>O11</b> 实时运营异常融合</li><li><b>O12</b> 失物/论坛体验增强</li></ul></div>
+    <div class="dir-card"><div class="dc-t">E · 工程与性能安全</div><div class="dc-s">长期可靠运行</div><ul>
+      <li><b>O13</b> 慢接口并发治理</li><li><b>O14</b> 前端工程化与测试</li><li><b>O15</b> 安全合规加固</li><li><b>O16</b> 部署与可观测性</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section id="s3"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">03</span><h2>优先级矩阵（价值 × 成本）</h2></div>
+  <p class="sec-desc">横轴为实现成本、纵轴为用户/评分价值；红=P0（立即做）、橙=P1（下一迭代）、蓝=P2（中长期）。右上角"高价值·低成本"为首批落地对象。</p>
+  <div class="matrix">
+    <div class="mx-axis">
+      <div style="font-weight:780;font-size:14px;margin-bottom:6px">价值 · 成本四象限</div>
+      <div class="mx-quad">
+        <span class="mx-q" style="left:8px;top:6px">高价值 · 低成本（先做）</span>
+        <span class="mx-q" style="right:8px;top:6px">高价值 · 高成本（排期做）</span>
+        <span class="mx-q" style="left:8px;bottom:6px">低价值 · 低成本（顺手做）</span>
+        <span class="mx-q" style="right:8px;bottom:6px">低价值 · 高成本（暂缓）</span>
+        <span class="mx-ylbl">用户 / 评分价值 ↑</span>
+        <span class="mx-xlbl">实现成本 →</span>
+        <span class="mx-dot p0" style="left:18%;top:84%">O8</span>
+        <span class="mx-dot p0" style="left:24%;top:74%">O9</span>
+        <span class="mx-dot p0" style="left:30%;top:90%">O13</span>
+        <span class="mx-dot p0" style="left:36%;top:66%">O15</span>
+        <span class="mx-dot p0" style="left:42%;top:86%">O1</span>
+        <span class="mx-dot p1" style="left:34%;top:56%">O3</span>
+        <span class="mx-dot p1" style="left:62%;top:78%">O7</span>
+        <span class="mx-dot p1" style="left:66%;top:64%">O4</span>
+        <span class="mx-dot p1" style="left:70%;top:50%">O5</span>
+        <span class="mx-dot p1" style="left:58%;top:42%">O2</span>
+        <span class="mx-dot p1" style="left:76%;top:38%">O11</span>
+        <span class="mx-dot p1" style="left:34%;top:34%">O14</span>
+        <span class="mx-dot p2" style="left:60%;top:22%">O6</span>
+        <span class="mx-dot p2" style="left:82%;top:24%">O10</span>
+        <span class="mx-dot p2" style="left:48%;top:16%">O12</span>
+        <span class="mx-dot p2" style="left:80%;top:12%">O16</span>
+      </div>
+    </div>
+    <div class="mx-axis">
+      <div style="font-weight:780;font-size:14px;margin-bottom:10px">分级依据</div>
+      <div class="kv" style="margin-bottom:12px"><span class="pill p0">P0 · 6 项</span><span class="pill p1">P1 · 6 项</span><span class="pill p2">P2 · 4 项</span></div>
+      <table style="font-size:12.5px;border:none;box-shadow:none">
+        <tbody>
+          <tr><td style="border-top:none"><span class="pill p0">P0</span></td><td style="border-top:none">补齐已登记短板 / 低成本高价值 / 合规底线：O1、O8、O9、O13、O15、O3</td></tr>
+          <tr><td><span class="pill p1">P1</span></td><td>延伸闭环与产品形态、提升数据真实性：O2、O4、O5、O7、O11、O14</td></tr>
+          <tr><td><span class="pill p2">P2</span></td><td>战略扩展与长期能力：O6、O10、O12、O16</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn" style="margin-top:16px"><b>依赖提示：</b>O4 依赖 O5（通知通道）；O7 依赖 O9（无障碍达标）；O2 依赖 O11（真实数据源）；O1 依赖真实反馈积累，宜尽早启动以尽早见效。P0 内部无强依赖，可并行。</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section id="s4"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">04</span><h2>优化项详单（16 项）</h2></div>
+  <p class="sec-desc">每项给出"现状 → 优化方案 → 落点 → 验收指标"，均复用现有模块与接口契约，可独立排期、独立验收。</p>
+
+  <!-- O1 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O1</span><span class="opt-title">S1 真实样本扩充与分层校准达标</span><span class="dir">方向 A</span><span class="pill p0">P0</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>v4（gbdt-iso-v4）全局 ECE 0.061 未达 ≤0.05，深夜分层 ECE 0.363（n≈15）为主因；真实反馈仅 21 条，留出集 AUC 受 GTFS 派生标签同源影响。文档已明确"不再加补丁以免过拟合失真"。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>在结果页/护航态降低反馈摩擦（一键"赶上/没赶上+原因"），目标真实反馈 21 → ≥60 条，重点补深夜时段</li>
+        <li>按线路/时段分层做保序回归校准，小样本层采用贝叶斯收缩 + 置信区间外显，不追求单点硬达标</li>
+        <li>新增真实反馈留出集与派生样本分开评估，evaluationScope 明确标注，AUC/ECE 只以真实反馈口径验收</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>PredictionService.java / model_eval.json / /api/feedback</span><span class="chip"><b>验收：</b>真实反馈 ≥60 条；全局 ECE ≤0.05、深夜分层 ECE ≤0.15；同输入同输出可复现</span></div></div>
+  </div>
+
+  <!-- O2 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O2</span><span class="opt-title">真实客流 / 准点率 / 天气数据源接入与分级升级</span><span class="dir">方向 A</span><span class="pill p1">P1</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>拥挤度为 SIMULATED 确定性模拟、无真实客流真值；天气默认成都；部分票价 ESTIMATED。数据分级透明但"真实性含金量"有限，影响 E2"降低误判"的可信度。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>接入公开天气 API（按定位城市）替换默认值；票价在高德 REAL 覆盖不足时补官方票价表</li>
+        <li>以历史乘车反馈 + 站点刷卡/断面客流（如可获取）拟合拥挤度，优先把 SIMULATED 升级为 DERIVED/REAL，并保留 basis 标注</li>
+        <li>建立"数据分级升级台账"，逐项记录 SIMULATED→DERIVED→REAL 的迁移与依据</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>CrowdModel.java / WeatherService.java / AmapFareService.java</span><span class="chip"><b>验收：</b>天气按真实定位返回；至少 1 项模拟字段升级为 DERIVED/REAL 且 basis 正确</span></div></div>
+  </div>
+
+  <!-- O3 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O3</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">个人准确率报告与数据飞轮看板</span><span class="dir">方向 A</span><span class="pill p0">P0</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>已有按概率分档的运营校准看板，但乘客侧看不到"自己被预测得准不准"，数据飞轮只有后台感知、缺少用户正反馈。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>在"我的/出行档案"新增个人准确率卡：历史预测 vs 实际、按线路/时段命中率、累计反馈贡献</li>
+        <li>用真实反馈驱动的模型改进做成"你的反馈让预测更准了"轻量提示，形成贡献感知</li>
+        <li>复用 /api/feedback/summary 与 /api/profile/summary，新增个人维度聚合字段</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>ProfileService.java / RideFeedbackService.java / app.js</span><span class="chip"><b>验收：</b>个人准确率与分档统计与真实反馈一致；反馈后看板即时更新</span></div></div>
+  </div>
+
+  <!-- O4 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O4</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">出发后行程护航与到站提醒</span><span class="dir">方向 B</span><span class="pill p1">P1</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>系统在"出发前"给结论与出门提醒，出发后即离场；用户仍需自己盯站、判断下一站是否下车（长辈友好 T6 到站提醒尚未核实落地）。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>设置提醒后进入"护航态"：按实时余量动态播报"该出门 / 该进站 / 还有 N 站 / 下一站下车"</li>
+        <li>复用现有提醒表单"预计到达时间"字段，到点弹文字通知 + 震动（T6），服务端队列 + SW 后台可达</li>
+        <li>行程结束引导一键反馈，无缝衔接结果回流</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>ReminderPushService / sw.js / app.js</span><span class="chip"><b>验收：</b>护航节点按时刻触发；到站提醒文字化、后台可达、当日不重复</span></div></div>
+  </div>
+
+  <!-- O5 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O5</span><span class="opt-title">多通道通知可达性补强</span><span class="dir">方向 B</span><span class="pill p1">P1</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>浏览器进程完全退出后纯 Web 无法保证触达（已如实说明）。对"宁可错过也不能漏提醒"的末班场景，可靠性仍显不足。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>接入 Web Push（VAPID + 推送订阅表），在页面关闭但浏览器后台存活时由系统推送通道唤醒</li>
+        <li>提供可选短信/邮件兜底通道（用户授权绑定），关键提醒双通道冗余</li>
+        <li>建立提醒回执与失败重试队列，未 ack 按策略升级通道，并在 UI 明示可达边界</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>ReminderPush* / sw.js / 新增推送订阅表</span><span class="chip"><b>验收：</b>关闭页面后 Web Push 触达；失败重试有日志；边界文案准确</span></div></div>
+  </div>
+
+  <!-- O6 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O6</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">错过末班自动兜底与履约回执</span><span class="dir">方向 B</span><span class="pill p2">P2</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>"错过末班"已给邻近站/压缩余量/打车粗估，闭环动作（叫车/站务/推送）为业务受理落库，未延伸至真实履约结果回执。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>判定错过时串联"夜间公交 / 共享单车 / 打车预估 / 一键叫车受理"分层兜底卡</li>
+        <li>闭环状态机在 ACCEPTED→COMPLETED→FEEDBACK 基础上增加履约回执字段与用户确认</li>
+        <li>坚持"非第三方真实下单"口径透明，不伪造履约数据</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>FallbackService / BoardingAction* / app.js</span><span class="chip"><b>验收：</b>兜底方案按场景生成；状态机流转与回读一致、口径不夸大</span></div></div>
+  </div>
+
+  <!-- O7 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O7</span><span class="opt-title">PWA 完整化与小程序形态评估</span><span class="dir">方向 C</span><span class="pill p1">P1</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>已有 manifest.webmanifest 可添加到主屏，但离线覆盖不完整；真实用户 2/3 提出"做成 APP"，需给出低成本、可交付的形态升级答案。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>PWA 完整化：SW 预缓存站点表 / 线路图 / 最近决策，离线可查末班与乘车清单；添加主屏引导与启动屏</li>
+        <li>后台同步（Background Sync）：弱网下反馈/动作排队，联网自动补传</li>
+        <li>评估微信小程序可行性（复用 REST 接口，仅重写视图层），形成决策记录，不盲目启动</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>sw.js / manifest.webmanifest / index.html</span><span class="chip"><b>验收：</b>Lighthouse PWA 可安装；断网可回显站点表与上次结果；小程序评估文档</span></div></div>
+  </div>
+
+  <!-- O8 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O8</span><span class="opt-title">长辈友好普惠体验落地（T1–T7）</span><span class="dir">方向 C</span><span class="pill p0">P0</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>《长辈友好 + 冲100分》计划书已编制（标注"实施前需确认"），其中字号最大档上调、简洁模式 prefSimple 处理逻辑、乘车大字卡片、到站提醒、家属协同等需核实并落地。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>补齐 prefSimple 读写逻辑，勾选后提高对比度、放大按钮触控区、隐藏装饰元素</li>
+        <li>关键数字（最晚出门/末班发车）加粗放大并保留红色警示；结果页新增"上车站→下车站→坐几站→终点"大字乘车清单</li>
+        <li>提醒文字化 + 震动；家属用现有登录态代设、长辈端只看大字结果（仅文案引导，不增账号逻辑）</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>app.js applyFontSize / fireReminder / renderLast / index.html</span><span class="chip"><b>验收：</b>不新增页面或接口；改进前后对照截图 + 2–3 位含年长者用户测试</span></div></div>
+  </div>
+
+  <!-- O9 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O9</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">无障碍深度达标（Lighthouse ≥90）</span><span class="dir">方向 C</span><span class="pill p0">P0</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>已具备 aria-live、role=status、Tab+Enter 可达等基础；前端评审无障碍维度基线 4.5/10，语义与焦点管理、reduced-motion、对比度仍有缺口。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>语义化交互控件（交换/示例 chip/高级选项改为 button），补焦点管理与聊天抽屉 role=dialog + Esc</li>
+        <li>补齐 color-scheme:dark、prefers-reduced-motion、正文最小字号与对比度</li>
+        <li>读屏全流程走查 + Lighthouse 无障碍自动基线纳入 CI</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>app.css / app.js / index.html</span><span class="chip"><b>验收：</b>Lighthouse 无障碍 ≥90；键盘可完成主流程；状态变化被读屏播报</span></div></div>
+  </div>
+
+  <!-- O10 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O10</span><span class="opt-title">多城市与线网可扩展架构</span><span class="dir">方向 D</span><span class="pill p2">P2</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>当前数据、站点、天气默认与官网抓取均绑定成都，系统可复制性受限，产品边界单一。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>引入 city_code 维度与城市配置表，GTFS 导入管线参数化（站点/线路/时刻/换乘/票价）</li>
+        <li>官网公告/失物/天气抓取按城市配置源，失败降级沿用统一策略</li>
+        <li>以 1–2 个示范城市验证"换城不改代码"，形成可复制交付能力</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>build_sql.py / CalendarService / Official* / application.yml</span><span class="chip"><b>验收：</b>新增城市仅改配置+导入数据；核心 12 条业务流在新城通过回归</span></div></div>
+  </div>
+
+  <!-- O11 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O11</span><span class="opt-title">实时运营异常与延误信息融合</span><span class="dir">方向 D</span><span class="pill p1">P1</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>公告为低频抓取（06:10/30 分钟缓存），未与末班判定实时联动；官方延误、封站、限流、临时加开等信息尚未纳入风险归因。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>对接官方实时运营状态源，识别"末班提前/延误/封站/限流"结构化事件</li>
+        <li>事件影响直接注入登车窗口与安全余量，风险归因显示 REAL_LIVE 依据，失败降级不白屏</li>
+        <li>与 O2 联动，把真实运营事件作为拥挤度/准点率修正因子</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>OfficialAnnouncementService / BoardingWindowService / ServiceStatusService</span><span class="chip"><b>验收：</b>模拟延误事件使余量按规则变化、归因可见；抓取失败降级可见</span></div></div>
+  </div>
+
+  <!-- O12 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O12</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">失物互助论坛体验与内容治理增强</span><span class="dir">方向 D</span><span class="pill p2">P2</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>官方失物已实时化并跳官网；互助论坛支持发帖/附件/回复，但检索与匹配能力弱，内容审核与隐私脱敏可加强。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>按物品名/地点/时间做关键词与相似度匹配，发布时提示"疑似匹配"帖子</li>
+        <li>图片/视频附件缩略图与懒加载，频道聚合筛选；实名信息脱敏存储与展示口径复核</li>
+        <li>轻量内容审核（敏感词 + 举报入口）与官方帖跳转口径保持一致</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>LostFoundForumController / LostFoundMapper / app.js</span><span class="chip"><b>验收：</b>相似度提示命中合理；附件白名单与 nosniff 保持；实名脱敏无泄露</span></div></div>
+  </div>
+
+  <!-- O13 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O13</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">慢接口与并发瓶颈治理</span><span class="dir">方向 E</span><span class="pill p0">P0</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>站点首末班已优化至 P95 45ms/QPS 514；但 /api/routes 并发瓶颈、每日计划 ~1894ms、模型自检 ~1060ms、风险周报 ~504ms、坑人车次 ~460ms 仍偏慢。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>/api/routes 与每日计划：增加覆盖索引 + OD 预计算/结果缓存，冷启动路径搜索异步化</li>
+        <li>模型自检：逐树遍历 4701 条校验改增量校验 + 缓存指纹，避免每次全量</li>
+        <li>风险周报/坑人车次：MongoDB 聚合预计算 + 定时物化视图，接口读物化结果</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>RoutePlanService / DailyPlanService / ModelController / ReportService</span><span class="chip"><b>验收：</b>每日计划 P95 ≤600ms；模型自检 ≤300ms；/api/routes 20 并发成功率 100%</span></div></div>
+  </div>
+
+  <!-- O14 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O14</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">前端工程化与自动化质量基建</span><span class="dir">方向 E</span><span class="pill p1">P1</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>已完成 CSS/JS 拆模块与 GitHub Actions CI、54 单测；但 design token 化未彻底、TS 全量迁移未做、无浏览器级冒烟与接口契约测试。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>彻底 design token 化（清除 JS 模板硬编码色 + color-scheme:dark），收敛单一 state 对象</li>
+        <li>Playwright 冒烟基线（4 条示例 chip 场景 + 主链路）纳入 CI，演示前自动跑</li>
+        <li>渐进式 TypeScript 迁移（先 api/store 层）；接口契约测试校验 74 端点字段稳定性</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>static/js/* / static/css/* / .github/workflows/ci.yml</span><span class="chip"><b>验收：</b>无硬编码色；Playwright 冒烟全过；契约测试覆盖核心接口</span></div></div>
+  </div>
+
+  <!-- O15 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O15</span><span class="pill tag-ok" style="background:#E7F7F0;color:#1F9D6B">已实现</span><span class="opt-title">安全、隐私与合规体系化加固</span><span class="dir">方向 E</span><span class="pill p0">P0</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>历史密钥硬编码、缓存管理鉴权、附件 XSS、异常日志等已修；随着真实账号、手机号、位置数据增长，需体系化限流、审计与隐私合规。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>接口限流（登录/预测/AI 问答防刷）与 token 过期刷新；管理接口强制 X-Admin-Token</li>
+        <li>手机号/位置/实名最小必要采集与脱敏展示，补隐私政策与授权告知</li>
+        <li>审计日志（谁在何时改了提醒/缓存/模型）+ 密钥轮换机制 + 依赖漏洞扫描入 CI</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>CorsConfig / AccountService / CacheAdminController / GlobalExceptionHandler</span><span class="chip"><b>验收：</b>限流生效、敏感字段脱敏、审计可追溯、无高危依赖告警</span></div></div>
+  </div>
+
+  <!-- O16 -->
+  <div class="opt">
+    <div class="opt-head"><span class="opt-id">O16</span><span class="opt-title">容器化一键部署与可观测性</span><span class="dir">方向 E</span><span class="pill p2">P2</span></div>
+    <div class="opt-body"><div class="opt-grid">
+      <div class="opt-col"><h4>现状与问题</h4><p>便携版通过启动脚本拉起 MySQL(3308)/MongoDB(27017)/jar；跨机部署与运行状态监控依赖人工查看日志，缺少统一指标与告警。</p></div>
+      <div class="opt-col"><h4>优化方案</h4><ul>
+        <li>Docker Compose 编排应用 + MySQL + MongoDB，环境变量注入密钥，一键启停与数据卷持久化</li>
+        <li>暴露 /api/health 细项指标 +  actuator，接入 Prometheus/Grafana 看板（QPS/P95/错误率/模型漂移）</li>
+        <li>全链路 traceId 与错误追踪，异常/降级/模型失准自动告警</li>
+      </ul></div>
+    </div>
+    <div class="opt-foot"><span class="chip"><b>落点：</b>Dockerfile / docker-compose.yml / HealthController / application.yml</span><span class="chip"><b>验收：</b>一条命令完成部署；核心指标可观测；故障可告警可追溯</span></div></div>
+  </div>
+
+</div></section>
+
+<!-- 5 -->
+<section id="s5"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">05</span><h2>实施排期与里程碑</h2></div>
+  <p class="sec-desc">三个滚动阶段，每阶段均可独立验收与对外演示；P0 优先、P1 跟进、P2 视资源启动。每阶段结束跑全量回归基线 + 接口四类场景 + 单测，失败须为 0。</p>
+
+  <div class="phase">
+    <div class="phase-head"><span class="phase-badge ph1">阶段一 · 可信度与体验补齐</span><span class="pill p0">P0 为主</span><span class="phase-time">约 2 周 · Sprint 12</span></div>
+    <div class="phase-body"><ul>
+      <li><b>O1</b> 启动真实反馈采集与分层校准（尽早启动以便积累样本）</li>
+      <li><b>O8</b> 长辈友好 T1–T7 落地 + 改进前后对照证据</li>
+      <li><b>O9</b> 无障碍深度达标（Lighthouse ≥90）</li>
+      <li><b>O13</b> 慢接口与并发瓶颈治理</li>
+      <li><b>O15</b> 安全、隐私与合规体系化加固</li>
+      <li><b>O3</b> 个人准确率与数据飞轮看板</li>
+    </ul><div class="callout good" style="margin:14px 0 0"><b>阶段里程碑：</b>全局 ECE 向 ≤0.05 收敛；长辈友好改进前后对照 + 用户测试成册；Lighthouse 无障碍 ≥90；慢接口 P95 达标；合规加固通过回归。</div></div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head"><span class="phase-badge ph2">阶段二 · 闭环延伸与形态升级</span><span class="pill p1">P1</span><span class="phase-time">约 3–4 周 · Sprint 13–14</span></div>
+    <div class="phase-body"><ul>
+      <li><b>O11</b> 实时运营异常与延误融合 → 支撑 <b>O2</b> 真实数据源接入与分级升级</li>
+      <li><b>O5</b> 多通道通知可达 → 支撑 <b>O4</b> 出发后行程护航与到站提醒</li>
+      <li><b>O7</b> PWA 完整化 + 小程序形态评估</li>
+      <li><b>O14</b> 前端工程化、Playwright 冒烟与契约测试</li>
+    </ul><div class="callout" style="margin:14px 0 0"><b>阶段里程碑：</b>真实运营事件可影响末班结论；关闭页面仍可靠触达；PWA 可安装且离线可用；主链路浏览器级冒烟入 CI。</div></div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-head"><span class="phase-badge ph3">阶段三 · 产品化与长期能力</span><span class="pill p2">P2</span><span class="phase-time">中长期 · Sprint 15+</span></div>
+    <div class="phase-body"><ul>
+      <li><b>O6</b> 错过末班自动兜底与履约回执</li>
+      <li><b>O10</b> 多城市与线网可扩展架构（1–2 个示范城市）</li>
+      <li><b>O12</b> 失物论坛体验与内容治理</li>
+      <li><b>O16</b> 容器化一键部署与可观测性</li>
+    </ul><div class="callout warn" style="margin:14px 0 0"><b>阶段里程碑：</b>"换城不改代码"验证通过；部署与监控自动化；形成可复制交付与运维能力。</div></div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section id="s6"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">06</span><h2>量化验收指标总表</h2></div>
+  <p class="sec-desc">所有指标须来自真实运行与可复现测试；"预期收益"与"已实现改善"分开记录，未达标如实留档，不以补丁或刷分手段掩盖。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>类别</th><th>指标</th><th>当前基线</th><th>本轮目标</th><th>验证方式</th></tr></thead>
+    <tbody>
+      <tr><td>预测可信</td><td>S1 全局 ECE</td><td>0.061（v4）</td><td><span class="tag-ok">≤0.05</span></td><td>真实反馈留出集离线评估</td></tr>
+      <tr><td>预测可信</td><td>深夜分层 ECE</td><td>0.363（n≈15）</td><td>≤0.15（n≥40）</td><td>分层保序校准 + 置信区间</td></tr>
+      <tr><td>预测可信</td><td>真实反馈样本量</td><td>21 条</td><td>≥60 条</td><td>ride_feedback 真实落库</td></tr>
+      <tr><td>数据真实</td><td>模拟字段升级</td><td>拥挤度 SIMULATED</td><td>≥1 项→DERIVED/REAL</td><td>basis 分级与依据台账</td></tr>
+      <tr><td>性能</td><td>每日计划 P95</td><td>~1894 ms</td><td>≤600 ms</td><td>并发压测可复现</td></tr>
+      <tr><td>性能</td><td>模型自检 / 风险周报</td><td>~1060 / ~504 ms</td><td>≤300 / ≤200 ms</td><td>增量校验 + 物化视图</td></tr>
+      <tr><td>体验</td><td>Lighthouse 无障碍</td><td>基线 4.5/10（评审）</td><td><span class="tag-ok">≥90</span></td><td>Lighthouse 自动基线入 CI</td></tr>
+      <tr><td>体验</td><td>PWA 可安装 / 离线</td><td>仅 manifest</td><td>可安装 + 离线回显</td><td>断网浏览器实测</td></tr>
+      <tr><td>触达</td><td>关闭页面后提醒</td><td>SW 后台可达</td><td>Web Push + 兜底通道</td><td>关页推送与失败重试实测</td></tr>
+      <tr><td>稳定</td><td>回归 / 接口 / 单测</td><td>0 失败 / 100% / 54</td><td>失败 0 / 100% / 持续增长</td><td>每阶段全量回归</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 7 -->
+<section id="s7"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">07</span><h2>风险与对策</h2></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:22%">风险</th><th style="width:10%">等级</th><th>对策</th></tr></thead>
+    <tbody>
+      <tr><td>真实反馈增长慢，O1 校准迟迟不达标</td><td><span class="pill p1">中</span></td><td>降低反馈摩擦、结合运营渠道收集；坚持"预期收益与已实现改善分表"，未达标如实留档，用分层收缩与置信区间替代硬刷指标</td></tr>
+      <tr><td>真实数据源不稳定 / 有合规或成本门槛</td><td><span class="pill p1">中</span></td><td>数据适配层 + 统一降级策略（不白屏、标来源、记原因）；先接公开且合规的天气/公告，客流数据仅在可合法获取时接入</td></tr>
+      <tr><td>Web Push / 小程序受平台与厂商限制</td><td><span class="pill p1">中</span></td><td>多级降级（SW 后台 → Web Push → 短信/邮件兜底），UI 明示可达边界；小程序先做可行性评估再决定是否投入</td></tr>
+      <tr><td>工程化重构打散已修好的正确性</td><td><span class="pill p0">高</span></td><td>每步小改动 + 回归基线 0 失败才合入；Playwright 冒烟先建再重构；不整体迁移到 React/Element Plus、不盲目上 TS 全量迁移</td></tr>
+      <tr><td>多城市扩展引入数据质量与一致性问题</td><td><span class="pill p2">低</span></td><td>以 city_code 隔离，示范城市先跑 12 条业务流回归与数据质量校验，通过后再复制</td></tr>
+      <tr><td>真实用户增长带来隐私与滥用风险</td><td><span class="pill p0">高</span></td><td>O15 前置到 P0：限流、最小必要采集、脱敏、审计、密钥轮换与依赖扫描同步落地</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 8 -->
+<section id="s8"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">08</span><h2>边界与"不做"清单</h2></div>
+  <p class="sec-desc">明确不做什么，与明确做什么同样重要——避免把两天能落地的改进做成两周的返工。</p>
+  <div class="cols">
+    <div class="card"><h3>不推倒重来</h3>
+      <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2)">
+        <li>不重构已验证的主决策链路与 74 个接口契约，改动保持向后兼容</li>
+        <li>不为凑功能数量新增低价值页面；长辈友好不新建独立"长辈模式页/入口"</li>
+        <li>不整体迁移到 React / Vue / Element Plus，保持零外部依赖的轻量优势</li>
+      </ul></div>
+    <div class="card"><h3>不做超出能力边界的承诺</h3>
+      <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2)">
+        <li>不伪造第三方真实叫车下单、客流真值或用户反馈数据</li>
+        <li>不把"预期收益"写成"已实现改善"，ECE 等未达标项如实留档</li>
+        <li>不承诺浏览器进程完全退出后纯 Web 的绝对触达，边界在 UI 明示</li>
+      </ul></div>
+  </div>
+  <div class="callout" style="margin-top:16px"><b>评审先行：</b>本计划为可执行优化方案，实施前请确认优先级取舍与阶段范围；每项落地均需配套"改动前后对照 + 可复现测试证据"，并按现有命名规范归档至 <span class="mono">D:\智哨</span>。</div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b>智哨 · 下一阶段功能优化计划书 V2</b><br>城市轨道交通末班车安全智能预警系统 · 依据需求分析、测试报告、真实用户反馈与五维评分口径编制</div>
+  <div>编制日期 2026-12-23 · 性质：待评审后实施 · 平台最终判定为准</div>
+</div></footer>
+
+</body>
+</html>

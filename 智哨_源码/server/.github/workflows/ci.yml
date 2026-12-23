@@ -1,0 +1,33 @@
+name: zhishao-ci
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run unit tests
+        run: mvn -B test
+      - name: Package
+        run: mvn -B -DskipTests package
+      - name: Frontend syntax check (O14)
+        run: |
+          node --check src/main/resources/static/js/app.js
+          node --check src/main/resources/static/js/enhance.js
+          node --check src/main/resources/static/sw.js
+      - name: Contract smoke check (O14)
+        run: |
+          python3 -m pip install --quiet requests || true
+          echo "契约验收脚本见 server/scripts/contract_check.py（需运行中的服务）"

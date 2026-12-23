@@ -33,7 +33,9 @@ public class HealthController {
         data.put("ok", true);
         data.put("service", "智哨 MetroSafePath API");
         data.put("version", "1.0.0");
-        data.put("statusText", "Spring Boot 3.3.5 · MySQL 8（GTFS 三层数据模型）· MongoDB（查询日志）· 机器学习在线推理");
+        data.put("optimizationVersion", "V2-20261223");
+        data.put("staticVersion", "20261223");
+        data.put("statusText", "Spring Boot 3.3.5 · MySQL 8（GTFS 三层数据模型）· MongoDB（查询日志）· 机器学习在线推理 · V2 优化（安全/性能/无障碍/闭环）");
         data.put("time", Instant.now().toString());
         data.put("uptimeSec", ManagementFactory.getRuntimeMXBean().getUptime() / 1000);
         data.put("calendarServices", calendarService.allServiceIds());
@@ -76,7 +78,10 @@ public class HealthController {
                 ep("/api/feedback/submit", "POST", "D3 系统意见反馈提交"),
                 ep("/api/lf/official", "GET", "官网官方失物招领实时抓取（30分钟缓存+降级快照）"),
                 ep("/api/user/reminders", "GET/POST", "出门提醒增删查（MySQL 持久化 + Service Worker 后台通知）"),
-                ep("/api/user/favorites", "GET/POST/DELETE", "常用路线收藏（MySQL 持久化 + 本地降级）")));
+                ep("/api/user/favorites", "GET/POST/DELETE", "常用路线收藏（MySQL 持久化 + 本地降级）"),
+                ep("/api/reminders/status", "GET", "O4 提醒后台扫描器状态与可达边界（可传 deviceId）"),
+                ep("/api/reminders/due", "GET", "O4 拉取待推送提醒队列（Service Worker 后台）"),
+                ep("/api/reminders/due/ack", "POST", "O4 确认提醒推送并标记当天已触发")));
         return ApiResponse.ok(data);
     }
 

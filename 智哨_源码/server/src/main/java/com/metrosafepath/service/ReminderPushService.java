@@ -67,7 +67,7 @@ public class ReminderPushService {
         return mapper.listPending(deviceId, Math.max(1, Math.min(50, limit)));
     }
 
-    /** 确认推送：队列标 ACKED，并把对应提醒标记当天已触发 */
+    /** 确认推送：队列标 ACKED，并把对应提醒标记当天已触发（O4：补失败原因与重试提示） */
     public Map<String, Object> ack(long id, String deviceId) {
         int q = mapper.ack(id, deviceId);
         String today = LocalDate.now().format(DAY);
@@ -76,6 +76,8 @@ public class ReminderPushService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("acked", q > 0);
         out.put("queueId", id);
+        out.put("reason", q > 0 ? "ACKED"
+                : "队列项不存在、已确认或设备不匹配；可重新拉取 GET /api/reminders/due 后再确认");
         return out;
     }
 

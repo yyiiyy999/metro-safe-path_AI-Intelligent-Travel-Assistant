@@ -617,3 +617,12 @@ textarea.sf-input:focus{border-color:var(--brand);background:var(--card)}
 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
 #view-home:focus{outline:none}
 
+/* ============ O9 无障碍深度达标 + O14 design token 化 ============ */
+:root{color-scheme:light}
+body.dark{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* 触控目标最小 44px，键盘可达 */
+.tabs a,.tabbar a,button.btn{min-height:40px}
+.acc-card .badge{font-size:calc(11px * var(--fs-scale))}

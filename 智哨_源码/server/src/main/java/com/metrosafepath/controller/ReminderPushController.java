@@ -40,10 +40,15 @@ public class ReminderPushController {
     }
 
     @GetMapping("/status")
-    public ApiResponse status() {
+    public ApiResponse status(@RequestParam(value = "deviceId", required = false) String deviceId) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("schedulerEnabled", true);
         out.put("lastEnqueued", service.getLastEnqueued());
+        out.put("pendingCount", deviceId == null || deviceId.isBlank()
+                ? 0 : service.countPending(deviceId));
+        out.put("notifyTypes", java.util.List.of("出门提醒", "到站提醒"));
+        out.put("reachability", "页面关闭但浏览器仍运行时由 Service Worker 后台通知触达；"
+                + "浏览器进程完全退出后纯 Web 无法保证触达（平台限制）。");
         out.put("note", "服务端每30秒扫描进入出门前10分钟窗口的提醒并入队；Service Worker 后台拉取后弹系统通知并 ack。");
         return ApiResponse.ok(out);
     }

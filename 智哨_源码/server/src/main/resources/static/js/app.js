@@ -3201,10 +3201,17 @@
       box.innerHTML=`<div class="ask-result">问答暂不可用：${esc(e.message||'')}<br/>可去「路线规划」按站名精确查询。</div>`;
     }finally{ btn.disabled=false; }
   }
+  var __chatPrevFocus=null;
   function openChat(open){
     const c=$('#chat');
-    if(open){ c.classList.remove('hidden'); $('#chatInput').focus(); }
-    else c.classList.add('hidden');
+    if(open){
+      __chatPrevFocus=document.activeElement;
+      c.classList.remove('hidden'); c.setAttribute('aria-hidden','false');
+      $('#chatInput').focus();
+    } else {
+      c.classList.add('hidden'); c.setAttribute('aria-hidden','true');
+      if(__chatPrevFocus && typeof __chatPrevFocus.focus==='function') __chatPrevFocus.focus();
+    }
   }
   function addMsg(text, who, tags, note){
     const div=document.createElement('div'); div.className='msg '+who;
@@ -3348,6 +3355,10 @@
   if(localStorage.getItem('zhishao.adv')==='1'){ $('#advRow').classList.remove('hidden'); $('#advToggle').textContent='收起更多选项（日期 / 运行图 / 步行速度）'; }
   $('#fab').addEventListener('click', ()=>openChat($('#chat').classList.contains('hidden')));
   $('#chatClose').addEventListener('click', ()=>openChat(false));
+  // O9 无障碍：Esc 关闭聊天抽屉并还原焦点
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape' && !$('#chat').classList.contains('hidden')){ openChat(false); }
+  });
   $('#chatNew').addEventListener('click', ()=>{ SID=''; CHAT_HISTORY=[]; sessionStorage.removeItem('zhishao.chat.sid'); $('#chatBody').innerHTML='<div class="msg bot">已开始新对话。</div>'; $('#chatInput').focus(); });
   $('#chatModelBtn').addEventListener('click',openLlmSetting);
   refreshEngineLabel();
@@ -3475,6 +3486,23 @@
   };
   let TL_ITEMS=[];
   function statBox(label,val,sub){ return '<div class="stat-box"><b>'+esc(val)+'</b><span>'+esc(label)+'</span>'+(sub?('<i>'+esc(sub)+'</i>'):'')+'</div>'; }
+  /** O3 个人准确率与数据飞轮：预测概率 vs 实际赶上率分档对比 */
+  function renderPersonalAccuracy(acc){
+    if(!acc) return '';
+    const buckets=acc.buckets||[];
+    let rows='<div class="note" style="margin-top:10px">'+(acc.basisNote||'')+'</div>';
+    if(buckets.length){
+      rows+='<div class="acc-buckets" style="margin-top:8px;display:grid;gap:6px">'
+        +buckets.map(b=>'<div class="acc-row" style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:var(--line-2);font-size:calc(12.5px * var(--fs-scale))">'
+          +'<span>'+esc(b.bucket)+'</span>'
+          +'<span>预测 <b>'+num(b.avgPredicted)+'%</b> · 实际 <b>'+num(b.actualRate)+'%</b> ('+num(b.cnt)+'条)</span>'
+          +'</div>').join('')
+        +'</div>';
+    }
+    return '<div class="acc-card" style="margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line)">'
+      +'<div style="font-weight:700;font-size:calc(13.5px * var(--fs-scale))">🎯 我的预测准确率 <span class="badge muted">REAL 本人反馈</span></div>'
+      +rows+'</div>';
+  }
   async function loadProfileSummary(){
     const box=$('#profileSummary'); if(!box) return;
     try{
@@ -3485,7 +3513,7 @@
         +statBox('闭环动作',num(d.actionCount))
         +statBox('反馈次数',num(d.feedbackCount))
         +statBox('赶上率',d.caughtRate==null?'—':pct(d.caughtRate,0),d.joinDays!=null?('加入 '+num(d.joinDays)+' 天'):'')
-        +'</div>';
+        +'</div>' + renderPersonalAccuracy(d.accuracy);
     }catch(e){ scUnavailable(box,'出行统计暂不可用（接口可能尚未上线）。'); }
   }
   async function loadProfileTimeline(type){

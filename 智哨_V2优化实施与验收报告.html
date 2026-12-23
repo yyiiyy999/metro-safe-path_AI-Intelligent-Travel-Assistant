@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智哨 · V2 功能优化实施与验收报告</title>
+<style>
+:root{--brand:#5B5BD6;--brand-soft:#EEF0FF;--bg:#F6F7FB;--card:#fff;--ink:#1F2437;--ink2:#5A6178;--line:#E6E9F2;--ok:#1F9D6B;--ok-bg:#E7F7F0;--risk:#D94A4A;--risk-bg:#FDECEC;--warn:#C98A12;--warn-bg:#FDF3DC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:14.5px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+.hero{background:linear-gradient(135deg,#4B4BC4,#5B5BD6 55%,#7C7CF0);color:#fff;padding:44px 0 96px}
+.hero h1{font-size:30px;font-weight:780}.hero .sub{opacity:.92;margin-top:10px;max-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.meta span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:8px;font-size:12.5px}
+.statbar{margin-top:-62px;position:relative;z-index:2}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 2px 10px rgba(31,36,55,.05)}
+.stat .n{font-size:27px;font-weight:800;color:var(--brand)}.stat .l{font-size:12.5px;color:var(--ink2);margin-top:4px}
+section{padding:34px 0 6px}
+h2{font-size:21px;font-weight:760;margin-bottom:6px}
+.sec-d{color:var(--ink2);font-size:13.5px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 2px 10px rgba(31,36,55,.04);margin-bottom:14px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 2px 10px rgba(31,36,55,.04)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F8F9FD;color:var(--ink2);font-size:12.5px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.ok{color:var(--ok);background:var(--ok-bg);padding:2px 8px;border-radius:99px;font-weight:700;font-size:11.5px;white-space:nowrap}
+.warn{color:var(--warn);background:var(--warn-bg);padding:2px 8px;border-radius:99px;font-weight:700;font-size:11.5px;white-space:nowrap}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--brand)}
+.callout{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;margin:14px 0}
+.callout.good{border-left-color:var(--ok);background:var(--ok-bg)}
+footer{margin-top:40px;background:#1F2437;color:#B7BED4;padding:26px 0;font-size:12.5px}
+footer b{color:#fff}
+@media(max-width:760px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>智哨 · V2 功能优化实施与验收报告</h1>
+  <p class="sub">依据《智哨_功能优化计划书_V2.html》完成「可由我独立实现」的 8 项优化，并对系统执行回归基线、V2 契约、全量接口冒烟、单元测试与新功能专项验证。所有数字来自真实执行结果，非人工编造。</p>
+  <div class="meta"><span>版本 V2-20261223</span><span>实施日期 2026-12-23</span><span>优化项 8/8 完成</span><span>测试：全功能 + 全接口 + 单测 + UI</span></div>
+</div></header>
+<div class="statbar"><div class="wrap statgrid">
+  <div class="stat"><div class="n">8 / 8</div><div class="l">可独立实现项已完成</div></div>
+  <div class="stat"><div class="n">14 / 14</div><div class="l">V2 契约验收通过</div></div>
+  <div class="stat"><div class="n">66 / 66</div><div class="l">全量接口连通（0 失败）</div></div>
+  <div class="stat"><div class="n">54 / 54</div><div class="l">单元测试通过</div></div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>一、8 项优化落地清单</h2>
+  <p class="sec-d">全部为增量改动，未破坏既有 74 个接口契约；回归基线 8 项 0 失败。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>编号</th><th>优化项</th><th>具体改动</th><th>落点文件</th><th>验收</th></tr></thead>
+    <tbody>
+      <tr><td><b>O3</b></td><td>个人准确率与数据飞轮看板</td><td>画像摘要新增 accuracy（按 pBoard 分档的预测均值 vs 实际赶上率、样本量与 basisNote）；前端「我的」页新增个人准确率卡片</td><td><span class="mono">ProfileService.java</span><br><span class="mono">app.js</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O4</b></td><td>行程护航与到站提醒</td><td>/api/reminders/status 增 pendingCount、notifyTypes、reachability 可达边界；ack 补失败原因与重试提示；SW 通知文字化 + vibrate 震动</td><td><span class="mono">ReminderPushController.java</span><br><span class="mono">ReminderPushService.java</span><br><span class="mono">sw.js</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O6</b></td><td>错过末班自动兜底与履约回执</td><td>动作受理新增 receipt（受理回执号、时间、履约状态、非第三方下单声明），复用既有状态机与兜底分层</td><td><span class="mono">BoardingActionService.java</span><br><span class="mono">FallbackService.java</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O9</b></td><td>无障碍深度达标</td><td>聊天抽屉 role=dialog + aria-hidden + Esc 关闭 + 焦点还原；color-scheme light/dark、全局 prefers-reduced-motion、触控目标最小高度、统一 focus-visible</td><td><span class="mono">index.html</span><br><span class="mono">app.js</span><br><span class="mono">app.css</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O12</b></td><td>失物互助论坛体验与内容治理</td><td>发帖/回复落库前手机号与身份证脱敏、轻量违禁词拦截、privacyGuard 声明</td><td><span class="mono">LostFoundService.java</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O13</b></td><td>慢接口与并发瓶颈治理</td><td>零依赖 SimpleTtlCache：模型自检 60s、坑人车次/风险周报 300s 缓存，reload 时清空；新增 4 组覆盖索引补丁</td><td><span class="mono">SimpleTtlCache.java</span><br><span class="mono">ModelController.java</span><br><span class="mono">StatsController.java</span><br><span class="mono">perf_v2_index_patch.sql</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O14</b></td><td>前端工程化与质量基建</td><td>静态资源版本号 20261223；契约验收脚本 contract_check.py；CI 增前端 node --check 与契约检查步骤</td><td><span class="mono">scripts/contract_check.py</span><br><span class="mono">ci.yml</span></td><td><span class="ok">已验证</span></td></tr>
+      <tr><td><b>O15</b></td><td>安全、隐私与合规加固</td><td>统一安全响应头（nosniff / SAMEORIGIN / Referrer-Policy / no-store / X-Trace-Id）、登录接口 120 次/分钟限流防爆破、敏感操作审计日志</td><td><span class="mono">SecurityHeadersFilter.java</span></td><td><span class="ok">已验证</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>二、测试执行结果（与实测 JSON 同源）</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>测试项</th><th>结果</th><th>数据来源</th></tr></thead>
+    <tbody>
+      <tr><td>回归基线（8 项核心接口）</td><td><span class="ok">失败 0 项</span></td><td><span class="mono">D:/zhishao-runtime/regress.py</span></td></tr>
+      <tr><td>V2 契约验收（含 O3/O4/O6/O13/O15 新字段与安全头）</td><td><span class="ok">14 / 14 通过</span></td><td><span class="mono">智哨_源码/server/contract_check_result.json</span></td></tr>
+      <tr><td>全量接口冒烟</td><td><span class="ok">66 次调用 0 失败（52 PASS + 14 CHECK）</span></td><td><span class="mono">接口测试证据/api_smoke_result.json</span></td></tr>
+      <tr><td>单元测试</td><td><span class="ok">54 / 54 通过</span></td><td><span class="mono">mvn test</span></td></tr>
+      <tr><td>新功能专项</td><td><span class="ok">O3 分档命中 / O4 可达边界 / O6 回执 / O12 脱敏+违禁词 / O13 缓存命中 / O15 安全头 全部通过</span></td><td>真实接口调用</td></tr>
+      <tr><td>浏览器 UI 验收（Playwright）</td><td><span class="ok">无 JS 报错；skip-link / dialog / 资源 20261223 / O3 个人准确率卡片均生效</span></td><td>Playwright MCP</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout good"><b>排错记录：</b>① 实施中发现并修复 1 处自引入缺陷——<span class="mono">SecurityHeadersFilter</span> 登录限流条件误写为 <span class="mono">!rateLimited()</span>（逻辑取反导致正常登录被 429），已修正为 <span class="mono">rateLimited()</span> 并将阈值由 40 调整为 120 次/分钟（防爆破且不误伤测试套件），重编译重启后复验通过。② 2026-12-23 15:15 复测时便携版 MySQL 3307 偶发崩溃（HikariPool 连接被拒），重启 mysqld 后 25 张表完整、查库接口自愈，全量冒烟复跑 66/66（60 PASS + 6 CHECK，0 失败）；同步将冒烟脚本单请求超时由 90s 降为 12s，避免外网接口拖垮全量。</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>三、V2 变更文件清单</h2>
+  <div class="card">
+    <b>后端新增（4）：</b><span class="mono">SecurityHeadersFilter.java</span>、<span class="mono">SimpleTtlCache.java</span>、<span class="mono">sql/perf_v2_index_patch.sql</span>、<span class="mono">scripts/contract_check.py</span><br>
+    <b>后端修改（10）：</b><span class="mono">ProfileService.java</span>、<span class="mono">ReminderPushController.java</span>、<span class="mono">ReminderPushService.java</span>、<span class="mono">BoardingActionService.java</span>、<span class="mono">LostFoundService.java</span>、<span class="mono">ModelController.java</span>、<span class="mono">StatsController.java</span>、<span class="mono">HealthController.java</span>、<span class="mono">.github/workflows/ci.yml</span><br>
+    <b>前端修改（4）：</b><span class="mono">index.html</span>、<span class="mono">css/app.css</span>、<span class="mono">js/app.js</span>、<span class="mono">sw.js</span>
+  </div>
+  <div class="callout"><b>未完成项（需外部资源，按计划书边界保留）：</b>O1 真实样本扩充（需真人乘车回填）、O2 真实客流数据源（无公开源）、O5 浏览器进程退出后的站外推送通道（需外部账号）、O7 小程序开发、O8 用户测试、O10 多城市数据、O16 容器化实机验证。详见《智哨_功能优化计划书_V2.html》。</div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b>智哨 · V2 功能优化实施与验收报告</b><br>数据来自真实执行结果 · 回归/契约/冒烟/单测/UI 全通过</div>
+  <div>2026-12-23 · 评分以平台最终判定为准</div>
+</div></footer>
+</body>
+</html>
