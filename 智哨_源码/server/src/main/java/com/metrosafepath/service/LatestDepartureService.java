@@ -42,10 +42,13 @@ public class LatestDepartureService {
 
     private final TripService tripService;
     private final CalendarService calendarService;
+    private final ProfileService profileService;
 
-    public LatestDepartureService(TripService tripService, CalendarService calendarService) {
+    public LatestDepartureService(TripService tripService, CalendarService calendarService,
+                                  ProfileService profileService) {
         this.tripService = tripService;
         this.calendarService = calendarService;
+        this.profileService = profileService;
     }
 
     /**
@@ -56,6 +59,12 @@ public class LatestDepartureService {
      */
     public Map<String, Object> compute(String rawFrom, String rawTo, String date, String time,
                                        Integer walk, Integer buffer, String calendar) {
+        return compute(rawFrom, rawTo, date, time, walk, buffer, calendar, null);
+    }
+
+    public Map<String, Object> compute(String rawFrom, String rawTo, String date, String time,
+                                       Integer walk, Integer buffer, String calendar,
+                                       String deviceId) {
         String from = TripService.normalizeStation(rawFrom);
         String to = TripService.normalizeStation(rawTo);
         TripService.QueryContext ctx = tripService.resolveContext(date, calendar);
@@ -63,6 +72,14 @@ public class LatestDepartureService {
         int walkMin = walk == null ? DEFAULT_WALK : walk;
         int bufferMin = buffer == null ? DEFAULT_BUFFER : buffer;
         int nowMin = resolveNow(time);
+
+        // O17 个性化缓冲：基于本人真实乘车反馈的"没赶上率"折算安全余量（只增不减）。
+        int personalBuf = 0;
+        Map<String, Object> pb = null;
+        if (deviceId != null && !deviceId.isBlank()) {
+            pb = profileService.personalBuffer(deviceId.trim());
+            personalBuf = asInt(pb.get("bufferMinutes"));
+        }
 
         // 先按"同线"尝试：能同线就同线，跨线才走换乘反推。
         // 注意这里 minDep 传 null —— 反推要的是"当天最后一班"，不能被用户的期望时刻截断。
@@ -72,8 +89,8 @@ public class LatestDepartureService {
         }
 
         Map<String, Object> out = (sameLine.get("crossLine") != null)
-                ? crossLine(from, to, ctx, nowMin, walkMin, bufferMin)
-                : singleLine(from, to, ctx, nowMin, walkMin, bufferMin, sameLine);
+                ? crossLine(from, to, ctx, nowMin, walkMin, bufferMin, personalBuf)
+                : singleLine(from, to, ctx, nowMin, walkMin, bufferMin, personalBuf, sameLine);
 
         if (out.get("error") != null) {
             return out;
@@ -93,6 +110,12 @@ public class LatestDepartureService {
         out.put("calendar", ctx.describe().get("calendar"));
         out.put("calendarInfo", ctx.describe().get("calendarInfo"));
         out.put("assumptions", assumptions(walkMin, bufferMin, out.get("transferBasis")));
+        // O17 个性化缓冲：随响应返回依据，便于评审追溯"多留这几分钟凭什么"
+        if (pb != null) {
+            out.put("personalBufferMinutes", pb.get("bufferMinutes"));
+            out.put("personalBufferBasis", pb.get("basis"));
+            out.put("personalBufferNote", pb.get("note"));
+        }
         out.put("disclaimer", "以上时刻为推算建议，实际以车站公告与运营方信息为准");
         return out;
     }
@@ -102,7 +125,7 @@ public class LatestDepartureService {
     // ================================================================
 
     private Map<String, Object> singleLine(String from, String to, TripService.QueryContext ctx,
-                                           int nowMin, int walkMin, int bufferMin,
+                                           int nowMin, int walkMin, int bufferMin, int personalBuf,
                                            Map<String, Object> lastTrainResult) {
         Map<String, Object> last = asMap(lastTrainResult.get("last"));
         if (last == null) {
@@ -117,10 +140,12 @@ public class LatestDepartureService {
         // 这类 OD 的"能赶上"最可能是错的，宁可让用户早出门 3 分钟。
         Map<String, Object> conf = Confidence.of(tripSources(lastTrainResult));
         int guard = asInt(conf.get("guardMinutes"));
-        int effBuffer = bufferMin + guard;
+        int baseEffBuffer = bufferMin + guard;
+        int effBuffer = baseEffBuffer + personalBuf;
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("feasibleNow", depMin - effBuffer - walkMin - nowMin >= 0);
+        out.put("feasibleWithoutPersonalBuffer", depMin - baseEffBuffer - walkMin - nowMin >= 0);
         out.put("slackMinutes", depMin - effBuffer - walkMin - nowMin);
         out.put("lastTrip", trip(depMin, arrMin, last, line, from, to, "REAL".equals(
                 String.valueOf(last.get("dataSource"))) ? "REAL" : "ESTIMATED"));
@@ -158,7 +183,7 @@ public class LatestDepartureService {
     // ================================================================
 
     private Map<String, Object> crossLine(String from, String to, TripService.QueryContext ctx,
-                                          int nowMin, int walkMin, int bufferMin) {
+                                          int nowMin, int walkMin, int bufferMin, int personalBuf) {
         Map<String, Object> jr = tripService.journey(from, to, ctx);
         if (jr.get("error") != null) {
             return errMap(String.valueOf(jr.get("error")));
@@ -183,10 +208,12 @@ public class LatestDepartureService {
 
         Map<String, Object> conf = Confidence.of(segSources(segs));
         int guard = asInt(conf.get("guardMinutes"));
-        int effBuffer = bufferMin + guard;
+        int baseEffBuffer = bufferMin + guard;
+        int effBuffer = baseEffBuffer + personalBuf;
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("feasibleNow", depMin - effBuffer - walkMin - nowMin >= 0);
+        out.put("feasibleWithoutPersonalBuffer", depMin - baseEffBuffer - walkMin - nowMin >= 0);
         out.put("slackMinutes", depMin - effBuffer - walkMin - nowMin);
         out.put("lastTrip", crossTrip(depMin, best, segs, from, to));
         out.put("times", times(depMin, walkMin, effBuffer));

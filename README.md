@@ -24,6 +24,23 @@
 
 数据库地址、MongoDB 地址等默认配置见 `智哨_源码/server/src/main/resources/application.yml`。大模型解析默认关闭，API Key、高德 Key、管理 Token 均通过环境变量注入；未配置时系统自动降级为本地规则/估算模式。
 
+环境变量一览：
+
+| 变量 | 用途 | 未配置时 |
+| --- | --- | --- |
+| `METRO_LLM_ENDPOINT` / `METRO_LLM_API_KEY` / `METRO_LLM_MODEL` | 大模型意图解析 | 降级为本地规则解析 |
+| `AMAP_KEY` | 高德 Web 服务 Key（`/api/fare` 真实票价） | 降级为站序估算 |
+| `AMAP_JS_KEY` | 高德 JS SDK Key（前端真实地图底图，经 `GET /api/config/amap` 下发） | 前端降级为 SVG 路线示意 |
+| `METRO_ADMIN_TOKEN` | 管理接口鉴权（`/api/cache/**` 写操作） | 仅允许本机直连 |
+
+## O17 近期优化
+
+| 功能 | 说明 |
+| --- | --- |
+| 个性化缓冲时间 | `/api/latest-departure` 新增可选 `deviceId`。基于本人真实乘车反馈的"没赶上率"折算安全余量（只增不减，上限 5 分钟）；无反馈时按偏好「步速档位」（`pace=slow/normal/fast`，设置页可选）做冷启动代理。响应新增 `personalBufferMinutes/Basis/Note` 与 `feasibleWithoutPersonalBuffer`（显式暴露"个人缓冲是否让临界结论翻转"）。 |
+| 换乘失败联程退路 | `/api/fallback` 在跨线换乘于末班时段接续失败时，输出 `PARTIAL_TAXI` 方案（先坐地铁到最近换乘站，剩余里程打车），直打车方案里程依据升级为 `TRANSFER_ROUTE`。 |
+| 高德 Key 环境变量化 | 前端不再硬编码高德 Key，改由后端 `GET /api/config/amap` 从 `AMAP_JS_KEY` 下发；未配置时前端自动降级为 SVG 路线示意。 |
+
 ## 说明
 
 仓库仅包含项目代码、脚本、数据与文档；压缩包、jar 包、数据库运行文件、密钥及便携版运行时未纳入版本管理。

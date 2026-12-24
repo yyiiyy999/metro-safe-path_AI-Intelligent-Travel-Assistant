@@ -38,12 +38,14 @@ public class ProfileService {
     private final RideFeedbackMapper feedbackMapper;
     private final BoardingActionMapper actionMapper;
     private final MongoTemplate mongoTemplate;
+    private final PreferenceStore preferenceStore;
 
     public ProfileService(RideFeedbackMapper feedbackMapper, BoardingActionMapper actionMapper,
-                          MongoTemplate mongoTemplate) {
+                          MongoTemplate mongoTemplate, PreferenceStore preferenceStore) {
         this.feedbackMapper = feedbackMapper;
         this.actionMapper = actionMapper;
         this.mongoTemplate = mongoTemplate;
+        this.preferenceStore = preferenceStore;
     }
 
     /** 时间线：三源合并，按时间倒序，最多 limit 条 */
@@ -195,6 +197,67 @@ public class ProfileService {
         out.put("joinDays", joinDays(allTimes));
         // O3 个人准确率与数据飞轮：基于本人真实反馈的预测-实际分档命中与贡献说明
         out.put("accuracy", personalAccuracy(feedbackMapper.listByDevice(deviceId, 1000)));
+        return out;
+    }
+
+    /**
+     * O17 个性化缓冲（V2 加码）：真实反馈 + 冷启动代理，只增不减，宁早勿晚。
+     *
+     *   - 样本 ≥ 3 条：buffer = round(没赶上率 × 5)，上限 5 分钟（basis=REAL）；
+     *   - 样本 < 3 条（冷启动）：按偏好设置里的"步速档位"做代理——
+     *     slow=慢行 → 预加 2 分钟（basis=PACE），其余档位 0 分钟；
+     *   - 赶上率 100% → 0 分钟（不扣减默认余量，安全优先）。
+     */
+    public Map<String, Object> personalBuffer(String deviceId) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        int n = 0, caught = 0;
+        try {
+            List<Map<String, Object>> rows = feedbackMapper.listByDevice(deviceId, 1000);
+            if (rows != null) {
+                n = rows.size();
+                for (Map<String, Object> r : rows) {
+                    if ("caught".equals(str(r.get("result")))) caught++;
+                }
+            }
+        } catch (Exception ignored) {
+            // 反馈表不可用时不加缓冲，保证主流程可用
+        }
+        // 冷启动代理：无反馈时用步速档位兜底（默认 normal）
+        String pace = "normal";
+        try {
+            Object p = preferenceStore.get(deviceId).get("pace");
+            if (p != null) {
+                pace = String.valueOf(p);
+            }
+        } catch (Exception ignored) {
+        }
+        int buffer;
+        String basis;
+        String note;
+        double caughtRate = n == 0 ? 0.0 : Math.round(caught * 1000.0 / n) / 10.0;
+        if (n >= 3) {
+            buffer = (int) Math.round((n - caught) * 5.0 / n);
+            if (buffer > 5) {
+                buffer = 5;
+            }
+            basis = "REAL";
+            note = "基于本人 " + n + " 条乘车反馈（赶上率 " + caughtRate + "%）叠加 "
+                    + buffer + " 分钟个人缓冲。";
+        } else if ("slow".equals(pace)) {
+            buffer = 2;
+            basis = "PACE";
+            note = "暂无足够乘车反馈，按你设置的「慢行」步速预加 2 分钟缓冲（可在「我的 → 预测偏好设置」调整）。";
+        } else {
+            buffer = 0;
+            basis = "PACE";
+            note = "暂无足够乘车反馈，未叠加缓冲；在「我的 → 预测偏好设置」选「慢行」可预加保守余量。";
+        }
+        out.put("bufferMinutes", buffer);
+        out.put("caughtRate", caughtRate);
+        out.put("sampleCount", n);
+        out.put("basis", basis);
+        out.put("pace", pace);
+        out.put("note", note);
         return out;
     }
 

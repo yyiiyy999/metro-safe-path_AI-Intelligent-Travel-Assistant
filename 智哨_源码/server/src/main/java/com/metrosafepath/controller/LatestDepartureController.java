@@ -53,6 +53,7 @@ public class LatestDepartureController {
             @RequestParam(value = "time", required = false) String time,
             @RequestParam(value = "walk", required = false) Integer walk,
             @RequestParam(value = "buffer", required = false) Integer buffer,
+            @RequestParam(value = "deviceId", required = false) String deviceId,
             @RequestParam(value = "calendar", required = false) String calendar) {
 
         if (walk != null && (walk < 0 || walk > 120)) {
@@ -63,7 +64,7 @@ public class LatestDepartureController {
         }
 
         Map<String, Object> data = latestDepartureService.compute(
-                from, to, date, time, walk, buffer, calendar);
+                from, to, date, time, walk, buffer, calendar, deviceId);
         if (data.get("error") != null) {
             return bad(String.valueOf(data.get("error")));
         }

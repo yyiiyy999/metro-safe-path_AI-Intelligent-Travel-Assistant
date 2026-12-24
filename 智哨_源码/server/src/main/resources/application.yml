@@ -63,6 +63,9 @@ metro:
   # 若需真实票价，请在运行环境的环境变量中配置 AMAP_KEY，切勿写入代码/配置库。
   amap:
     key: ${AMAP_KEY:}
+    # 前端高德 JS SDK Key（Web 端 JS API 类型）：经环境变量注入，前端源码不硬编码密钥。
+    # 未配置时前端自动降级为 SVG 路线示意（不影响查询主流程）。
+    js-key: ${AMAP_JS_KEY:}
 
 # LF forum upload dir
 lf:

@@ -132,7 +132,22 @@ public class FallbackService {
         int nowMin = LatestDepartureService.resolveNow(time);
         options.addAll(neighborOptions(from, to, ctx, mainTrip, walkMin, bufferMin,
                 intOf(main.get("effectiveBuffer")), nowMin));
-        options.add(taxiOption(from, to, mainTrip));
+        // 换乘失败联程退路：跨线且主判定无方案时，给出"地铁坐到最近换乘站 + 打车"的分段方案，
+        // 而不是把用户丢给一句"无可用方案"。
+        boolean crossLineNoService = mainTrip == null && "NO_SERVICE".equals(status);
+        if (crossLineNoService) {
+            List<Map<String, Object>> plans = partialPlans(from, to, ctx);
+            options.addAll(partialTaxiOptions(from, to, plans, walkMin, bufferMin, nowMin));
+            if (!plans.isEmpty()) {
+                Map<String, Object> best = plans.get(0);
+                options.add(taxiOptionHops(from, to,
+                        intOf(best.get("hopsA")) + intOf(best.get("hopsB")), "TRANSFER_ROUTE"));
+            } else {
+                options.add(taxiOption(from, to, mainTrip));
+            }
+        } else {
+            options.add(taxiOption(from, to, mainTrip));
+        }
         options.add(busUnavailable());
         options.sort(OPTION_ORDER);
 
@@ -321,8 +336,12 @@ public class FallbackService {
                 }
             }
         }
+        return taxiOptionHops(from, to, hops, hopsBasis);
+    }
 
-        if (hops == null) {
+    /** 站间里程估算的公共出口：mainTrip 缺失（如换乘失败）时由调用方显式传 hops 与依据 */
+    private Map<String, Object> taxiOptionHops(String from, String to, Integer hops, String hopsBasis) {
+        if (hops == null || hops <= 0) {
             return option("TAXI_ESTIMATE", "打车预估",
                     detailNote("缺少可用的站间里程信息，无法估算车程"), "NONE", false);
         }
@@ -342,6 +361,137 @@ public class FallbackService {
                 + (int) TAXI_KMH_LOW + "–" + (int) TAXI_KMH_HIGH
                 + "km/h；不含等车、上下车与绕行时间");
         return option("TAXI_ESTIMATE", "打车/网约车（估算）", detail, "ESTIMATED", true);
+    }
+
+    // ================================================================
+    //  ⑤ PARTIAL_TAXI —— 换乘失败联程退路
+    // ================================================================
+
+    /**
+     * 跨线换乘在末班时段接续失败时，把"先坐一段地铁到最近换乘站，剩余里程打车"作为一个可执行选项。
+     *
+     * 为什么不直接判死：换乘失败只说明"整条换乘链"走不通，第一段地铁本身往往还能坐；
+     * 让用户坐到最后一段能到的最远站，再用出租车覆盖剩余距离，比空手等车强得多。
+     */
+    private List<Map<String, Object>> partialTaxiOptions(String from, String to,
+                                                         List<Map<String, Object>> plans,
+                                                         int walkMin, int bufferMin, int nowMin) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        int shown = 0;
+        for (Map<String, Object> p : plans) {
+            if (shown >= 2) {
+                break;
+            }
+            String station = p.get("station") == null ? "" : String.valueOf(p.get("station"));
+            String lineNum = p.get("lineNum") == null ? "地铁" : String.valueOf(p.get("lineNum"));
+            int boardMin = intOf(p.get("boardMin"));
+            int hopsB = intOf(p.get("hopsB"));
+            double km = round1(hopsB * KM_PER_HOP);
+            int lo = (int) Math.ceil(km / TAXI_KMH_HIGH * 60);
+            int hi = (int) Math.ceil(km / TAXI_KMH_LOW * 60);
+            int mustLeaveBy = boardMin - walkMin - bufferMin;
+            boolean ok = mustLeaveBy >= nowMin;
+
+            Map<String, Object> detail = new LinkedHashMap<>();
+            detail.put("railTo", station);
+            detail.put("lineNum", lineNum);
+            detail.put("tripId", p.get("tripId"));
+            detail.put("boardTime", p.get("boardTime"));
+            detail.put("arriveTransfer", p.get("arriveTime"));
+            detail.put("taxiFrom", station);
+            detail.put("taxiTo", to);
+            detail.put("taxiDistanceKm", km);
+            detail.put("taxiMinutesRange", List.of(lo, hi));
+            detail.put("mustLeaveBy", TripService.fmt(mustLeaveBy));
+            detail.put("remainingHops", hopsB);
+            detail.put("urgencyMinutes", boardMin - nowMin);
+
+            Map<String, Object> o = option("PARTIAL_TAXI", "坐地铁到「" + station + "」再打车",
+                    detail, "ESTIMATED", ok);
+            o.put("note", ok
+                    ? "末班接续已断，但可先乘 " + lineNum + " 到「" + station + "」（"
+                    + p.get("arriveTime") + " 到），再打车约 " + km + " 公里到「" + to + "」"
+                    : "第一段末班 " + p.get("boardTime") + " 也赶不上（需 "
+                    + TripService.fmt(mustLeaveBy) + " 前出门），仅列出供参考");
+            out.add(o);
+            shown++;
+        }
+        return out;
+    }
+
+    /** 枚举"起点线 → 换乘站"的第一段可行末班车，并计算换乘站到目的站的剩余站间里程 */
+    private List<Map<String, Object>> partialPlans(String from, String to, TripService.QueryContext ctx) {
+        List<Map<String, Object>> plans = new ArrayList<>();
+        List<String> fromLines = stopMapper.findLineIdsByStopName(from);
+        List<String> toLines = stopMapper.findLineIdsByStopName(to);
+        Set<String> seen = new LinkedHashSet<>();
+        for (String a : fromLines) {
+            for (String b : toLines) {
+                if (a.equals(b)) {
+                    continue;
+                }
+                for (String t : stopMapper.findCommonStations(a, b)) {
+                    if (t == null || t.equals(from) || t.equals(to)) {
+                        continue;
+                    }
+                    if (!seen.add(a + '|' + b + '|' + t)) {
+                        continue;
+                    }
+                    Map<String, Object> leg = tripService.lastTrainInLine(from, t, a, null, ctx);
+                    if (leg == null || leg.get("error") != null || leg.get("crossLine") != null) {
+                        continue;
+                    }
+                    Map<String, Object> last = asMap(leg.get("last"));
+                    if (last == null) {
+                        continue;
+                    }
+                    Integer hopsA = hopsBetween(a, from, t);
+                    Integer hopsB = hopsBetween(b, t, to);
+                    if (hopsA == null || hopsB == null) {
+                        continue;
+                    }
+                    Map<String, Object> line = asMap(leg.get("line"));
+                    Map<String, Object> plan = new LinkedHashMap<>();
+                    plan.put("station", t);
+                    plan.put("lineNum", line == null ? null : line.get("num"));
+                    plan.put("boardMin", last.get("depMin"));
+                    plan.put("boardTime", last.get("depTime"));
+                    plan.put("arriveMin", last.get("arrMin"));
+                    plan.put("arriveTime", last.get("arrTime"));
+                    plan.put("tripId", last.get("tripId"));
+                    plan.put("dataSource", last.get("dataSource"));
+                    plan.put("hopsA", hopsA);
+                    plan.put("hopsB", hopsB);
+                    plans.add(plan);
+                }
+            }
+        }
+        // 剩余打车里程越小越优；同里程取第一段发车更晚者
+        plans.sort((x, y) -> {
+            int hx = intOf(x.get("hopsB"));
+            int hy = intOf(y.get("hopsB"));
+            if (hx != hy) {
+                return Integer.compare(hx, hy);
+            }
+            return Integer.compare(intOf(y.get("boardMin")), intOf(x.get("boardMin")));
+        });
+        return plans;
+    }
+
+    /** 同一条线上两站相隔的站数；任一站不在该线返回 null（不猜） */
+    private Integer hopsBetween(String lineId, String s1, String s2) {
+        List<Stop> stops = stopMapper.findByLine(lineId);
+        int i1 = -1, i2 = -1;
+        for (int i = 0; i < stops.size(); i++) {
+            String n = stops.get(i).getStopName();
+            if (s1.equals(n)) {
+                i1 = i;
+            }
+            if (s2.equals(n)) {
+                i2 = i;
+            }
+        }
+        return (i1 < 0 || i2 < 0) ? null : Math.abs(i2 - i1);
     }
 
     // ================================================================
@@ -375,6 +525,9 @@ public class FallbackService {
         boolean ok = Boolean.TRUE.equals(o.get("feasible"));
         if ("EARLIER_TRIP".equals(type)) {
             return 0;
+        }
+        if ("PARTIAL_TAXI".equals(type)) {
+            return ok ? 1 : 3;
         }
         if ("NEIGHBOR_STOP".equals(type)) {
             return ok ? 1 : 3;

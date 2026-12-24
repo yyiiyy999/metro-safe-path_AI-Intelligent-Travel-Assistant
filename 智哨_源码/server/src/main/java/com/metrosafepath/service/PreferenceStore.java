@@ -23,9 +23,10 @@ public class PreferenceStore {
 
     private static final String COLLECTION = "user_preferences";
     private static final Set<String> ALLOWED = Set.of(
-            "notify", "theme", "fontSize", "defaultFrom", "defaultTo", "weights");
+            "notify", "theme", "fontSize", "defaultFrom", "defaultTo", "weights", "pace");
     private static final Set<String> THEMES = Set.of("auto", "light", "dark");
     private static final Set<String> FONT_SIZES = Set.of("normal", "small", "large");
+    private static final Set<String> PACES = Set.of("slow", "normal", "fast");
     private static final String[] WEIGHT_KEYS = {"safety", "time", "transfer", "crowd"};
 
     private final MongoTemplate mongoTemplate;
@@ -105,6 +106,7 @@ public class PreferenceStore {
         m.put("notify", true);
         m.put("theme", "auto");
         m.put("fontSize", "normal");
+        m.put("pace", "normal");
         m.put("defaultFrom", "春熙路");
         m.put("defaultTo", "犀浦");
         Map<String, Object> w = new LinkedHashMap<>();
@@ -131,6 +133,10 @@ public class PreferenceStore {
         String fontSize = str(body.get("fontSize"));
         if (FONT_SIZES.contains(fontSize)) {
             m.put("fontSize", fontSize);
+        }
+        String pace = str(body.get("pace"));
+        if (PACES.contains(pace)) {
+            m.put("pace", pace);
         }
         String from = str(body.get("defaultFrom"));
         if (!from.isEmpty()) {

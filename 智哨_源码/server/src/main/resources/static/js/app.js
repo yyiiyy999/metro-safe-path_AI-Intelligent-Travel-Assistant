@@ -1315,7 +1315,7 @@
       const p = box && box._items && box._items[Number(ground.dataset.ground)];
       if(!p) return;
       const st = $('#aroundStation').value.trim();
-      loadAMapSDK(AMAP_KEY()).then(()=>{
+      resolveAmapKey().then(k=>k?loadAMapSDK(k):Promise.reject(new Error('未配置高德地图 Key，已使用示意标注'))).then(()=>{
         const center=(typeof STATION_COORDS!=='undefined'&&STATION_COORDS[st])?amapPos(st):null;
         const m=ensureSvcMap(st, center); if(!m) return;
         const pos=[p.lng,p.lat];
@@ -1334,7 +1334,7 @@
     const name = row.dataset.svc;
     const st = row.dataset.st || $('#aroundStation').value.trim();
     if(/服务时间/.test(name)){ toast('服务时间与首末班车同步，不是位置点'); return; }
-    Promise.all([loadAMapSDK(AMAP_KEY()), loadRealFacilityPoints(), amapGeo(st), amapPoi(poiKeyword(st, name))])
+    Promise.all([resolveAmapKey().then(k=>k?loadAMapSDK(k):Promise.reject(new Error('未配置高德地图 Key'))), loadRealFacilityPoints(), amapGeo(st), amapPoi(poiKeyword(st, name))])
       .then(([, points, geo, pois])=>{
       // 本地已采集的坐标优先；高德 geocode 对部分站名会解析错误（如"一品天下"偏到城南）
       const center = (typeof STATION_COORDS!=='undefined' && STATION_COORDS[st]) ? amapPos(st) : geo;
@@ -2121,7 +2121,7 @@
     catch(e){ box.innerHTML = errorCard(e, '兜底方案计算失败', ()=>runFallback()); }
     finally{ b.disabled=false; b.textContent='看看还有什么办法'; }
   }
-  const FB_LABEL = {EARLIER_TRIP:'压缩余量',NEIGHBOR_STOP:'邻近站',TAXI_ESTIMATE:'打车估算',UNAVAILABLE:'暂无数据'};
+  const FB_LABEL = {EARLIER_TRIP:'压缩余量',NEIGHBOR_STOP:'邻近站',PARTIAL_TAXI:'地铁+打车',TAXI_ESTIMATE:'打车估算',UNAVAILABLE:'暂无数据'};
   function renderFallback(d){
     if(!d) return '';
     if(d.status==='FEASIBLE') return `<div class="alert ok"><div><b>其实还赶得上</b><br/>${esc(d.message||'')}</div></div>`;
@@ -2131,6 +2131,8 @@
         main = `<span class="mono">${esc(dt.tripId||'')}</span> ${esc(dt.boardTime||'')} 发车 · 最晚 <b>${esc(dt.mustLeaveBy||'')}</b> 出门 · 步行压到 ${num(dt.walkTight)} 分钟`;
       }else if(o.type==='NEIGHBOR_STOP'){
         main = dt.reason ? esc(dt.reason) : `该站末班 ${esc(dt.boardTime||'')} · 多走 ${num(dt.walkExtraMinutes)} 分钟 · 需 ${esc(dt.mustLeaveBy||'')} 前出门 · 净收益 ${num(dt.netGainMinutes)} 分钟`;
+      }else if(o.type==='PARTIAL_TAXI'){
+        main = dt.reason ? esc(dt.reason) : `${esc(dt.lineNum||'')} ${esc(dt.boardTime||'')} 发车 → ${esc(dt.railTo||'')}（${esc(dt.arriveTransfer||'')} 到）· 再打车 ${num(dt.taxiDistanceKm)} km ≈ ${num((dt.taxiMinutesRange||[])[0])}–${num((dt.taxiMinutesRange||[])[1])} 分钟 · 需 ${esc(dt.mustLeaveBy||'')} 前出门`;
       }else if(o.type==='TAXI_ESTIMATE'){
         main = dt.reason ? esc(dt.reason) : `${num(dt.distanceKm)} km · 约 ${num((dt.minutesRange||[])[0])}–${num((dt.minutesRange||[])[1])} 分钟`;
       }else{ main = esc(dt.reason||''); }
@@ -2139,10 +2141,11 @@
       let mapLink='';
       if(o.type==='NEIGHBOR_STOP' && dt.stopName){
         mapLink = `<a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent('成都地铁 '+dt.stopName)}">在高德地图查看「${esc(dt.stopName)}」位置</a>`;
-      }else if(o.type==='TAXI_ESTIMATE' && (dt.from||dt.to)){
-        mapLink = `<a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(dt.to||dt.from)}">在高德地图查看目的地「${esc(dt.to||dt.from)}」</a>`;
+      }else if((o.type==='TAXI_ESTIMATE'||o.type==='PARTIAL_TAXI') && (dt.taxiTo||dt.to||dt.from)){
+        const dest = dt.taxiTo||dt.to||dt.from;
+        mapLink = `<a class="map-link" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(dest)}">在高德地图查看目的地「${esc(dest)}」</a>`;
       }
-      const taxiNote = (o.type==='TAXI_ESTIMATE' && !dt.reason)
+      const taxiNote = ((o.type==='TAXI_ESTIMATE'||o.type==='PARTIAL_TAXI') && !dt.reason)
         ? `<div class="note" style="margin-top:4px">口径：按站序里程 × 夜间经验车速折算的粗估区间，非平台实时报价；等车与绕行时间未计入。</div>`:'';
       return `<div class="trap" style="align-items:flex-start">
         <div style="flex:0 0 84px"><b>${esc(FB_LABEL[o.type]||o.type)}</b></div>
@@ -2176,6 +2179,7 @@
     if(at && !/^\d{1,2}:\d{2}$/.test(at)) return toast('期望时刻格式应为 HH:MM，例如 23:55');
     const btn=$('#latestBtn'); btn.disabled=true; const old=btn.textContent; btn.textContent='反推中…';
     const p={from,to};
+    p.deviceId=deviceId();
     if($('#date').value) p.date=$('#date').value;
     if($('#calendar').value && $('#calendar').value!=='auto') p.calendar=$('#calendar').value;
     if(at) p.time=at;
@@ -2295,6 +2299,7 @@
             ${x.guardMinutes?`<span class="badge warn">推算时刻 · 已含 ${esc(x.guardMinutes)} 分钟余量</span>`:''}
             ${lt.transferCount?`<span class="badge line">换乘 ${esc(lt.transferCount)} 次</span>`:''}
           </div>
+          ${Number(x.personalBufferMinutes)>0?`<div class="note" style="margin-top:10px">🧍 个人缓冲：为你多留了 <b>${num(x.personalBufferMinutes)}</b> 分钟${x.feasibleNow && x.feasibleWithoutPersonalBuffer===false?'，正是这几分钟让这一班从「赶不上」变成「来得及」':''}。<span style="color:#64748b">${esc(x.personalBufferNote||'')}</span></div>`:''}
           <div class="alert ${x.feasibleNow?'ok':'risk'}" style="margin-top:12px"><div>${esc(
             x.feasibleNow?`现在出门，${t.latestLeaveHome} 之前离开即可赶上 ${t.latestBoard} 的 ${lt.tripId}`:(x.message||'已赶不上当日末班车')
           )}</div></div>
@@ -2739,10 +2744,23 @@
 
   /* ---- 真实地图（高德 JS API 底图 + 后端分段站点序列绘制线路） ----
      底图与线路叠加使用高德地图；线路数据来自系统 journey 接口（真实停靠序列），
-     不依赖浏览器端公交规划服务。Key 复用项目已配置的高德 Key，可在设置里覆盖。 */
-  const DEFAULT_AMAP_KEY = 'e023773154eaab1ce69809802dc304ab';
+     不依赖浏览器端公交规划服务。Key 由后端 /api/config/amap 从环境变量 AMAP_JS_KEY 下发，
+     本地可在设置里覆盖（localStorage），源码不硬编码密钥。 */
   let amapSdkLoaded=false, amapSdkLoading=null, realMap=null, realOverlays=[], realSeq=0;
-  const AMAP_KEY = ()=> (localStorage.getItem('zhishao.amapKey')||DEFAULT_AMAP_KEY).trim();
+  let serverAmapKey='', serverAmapKeyLoaded=false, serverAmapKeyLoading=null;
+  async function resolveAmapKey(){
+    const local=(localStorage.getItem('zhishao.amapKey')||'').trim();
+    if(local) return local;
+    if(serverAmapKeyLoaded) return serverAmapKey;
+    if(!serverAmapKeyLoading){
+      serverAmapKeyLoading = get('/api/config/amap', 5000)
+        .then(d=>{ serverAmapKey = (d && d.jsKey) ? String(d.jsKey) : ''; })
+        .catch(()=>{ serverAmapKey=''; })
+        .finally(()=>{ serverAmapKeyLoaded=true; serverAmapKeyLoading=null; });
+    }
+    await serverAmapKeyLoading;
+    return serverAmapKey;
+  }
 
   function loadAMapSDK(key){
     if(amapSdkLoaded && typeof AMap!=='undefined') return Promise.resolve(true);
@@ -2851,10 +2869,10 @@
     });
   }
 
-  function renderRouteMap(from, to, via, segs){
+  async function renderRouteMap(from, to, via, segs){
     const el=$('#routeMap'), foot=$('#routeMapFoot'); if(!el) return;
     if(CUR) CUR.mapArgs={from,to,via,segs};
-    const key=AMAP_KEY();
+    const key=await resolveAmapKey();
     if(!key){ renderSvgRoute(from,to,via,segs,el,foot); return; }
     el.innerHTML='<div class="rm-loading">正在加载真实地图…</div>';
     renderAMap(from,to,via,segs,el,foot,key).then(ok=>{
@@ -2866,10 +2884,10 @@
   }
 
   /* 真实地图设置弹窗 */
-  function openMapKeySetting(){
-    const cur=AMAP_KEY();
+  async function openMapKeySetting(){
+    const cur=await resolveAmapKey();
     openModal('真实地图设置', `<div style="font-size:calc(13px * var(--fs-scale));line-height:1.8">
-      <p style="margin:0 0 10px">线路规划已默认使用项目配置的高德地图 Key 显示<b>真实地图底图</b>与线路（和原型一致），并随方案切换联动。如需更换，可填入你自己的高德 Key。</p>
+      <p style="margin:0 0 10px">线路规划使用后端环境变量下发的高德地图 Key 显示<b>真实地图底图</b>与线路（和原型一致），并随方案切换联动。如需更换，可填入你自己的高德 Key。</p>
       <div class="note" style="margin-bottom:8px">申请高德 Key：<a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener">高德开放平台控制台 → 应用管理 → 创建应用 → 添加 Key</a>，服务平台勾选「Web端(JS API)」，复制 Key 粘贴到下方。</div>
       <input id="amapKeyInput" class="inp" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:calc(13px * var(--fs-scale))" placeholder="高德地图 Key" value="${esc(cur)}" />
       <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
@@ -2880,14 +2898,14 @@
     </div>`);
     $('#amapKeySave').addEventListener('click',()=>{
       const v=($('#amapKeyInput').value||'').trim();
-      if(v && v!==DEFAULT_AMAP_KEY) localStorage.setItem('zhishao.amapKey',v); else localStorage.removeItem('zhishao.amapKey');
+      if(v && v!==serverAmapKey) localStorage.setItem('zhishao.amapKey',v); else localStorage.removeItem('zhishao.amapKey');
       $('#modalMask').classList.add('hidden');
       amapSdkLoaded=false; amapSdkLoading=null;
       const args=CUR&&CUR.mapArgs;
       if(args) renderRouteMap(args.from,args.to,args.via,args.segs);
       else if(typeof toast==='function') toast('地图设置已保存');
     });
-    $('#amapKeyReset').addEventListener('click',()=>{ localStorage.removeItem('zhishao.amapKey'); $('#amapKeyInput').value=DEFAULT_AMAP_KEY; amapSdkLoaded=false; amapSdkLoading=null; if(typeof toast==='function') toast('已恢复默认 Key'); });
+    $('#amapKeyReset').addEventListener('click',()=>{ localStorage.removeItem('zhishao.amapKey'); $('#amapKeyInput').value=serverAmapKey; amapSdkLoaded=false; amapSdkLoading=null; if(typeof toast==='function') toast('已恢复默认 Key'); });
   }
 
 /* ============ 首末班时刻 · 全网时刻表（本地真实数据，无需接口） ============ */
@@ -3679,7 +3697,7 @@
   }
 
   /* ---------- D1 偏好设置 ---------- */
-  function defaultPrefs(){ return {notify:true,theme:'auto',fontSize:'normal',defaultFrom:'',defaultTo:'',weights:{safety:0.4,time:0.25,transfer:0.2,crowd:0.15}}; }
+  function defaultPrefs(){ return {notify:true,theme:'auto',fontSize:'normal',pace:'normal',defaultFrom:'',defaultTo:'',weights:{safety:0.4,time:0.25,transfer:0.2,crowd:0.15}}; }
   function loadPrefsLocal(){
     let p=null; try{ p=JSON.parse(localStorage.getItem(SCD.prefKey)||'null'); }catch(e){}
     if(!p) return defaultPrefs();
@@ -3699,6 +3717,7 @@
     const f=$('#prefDefFrom'); if(f) f.value=p.defaultFrom||'';
     const t=$('#prefDefTo'); if(t) t.value=p.defaultTo||'';
     const fs=$('#prefFont'); if(fs) fs.value=p.fontSize||'normal';
+    const pace=$('#prefPace'); if(pace) pace.value=p.pace||'normal';
     const w=p.weights||{};
     ['safety','time','transfer','crowd'].forEach(k=>{
       const el=$('#w-'+k), lb=$('#wv-'+k);
@@ -3723,6 +3742,7 @@
     const st=$('#prefSaveState'); if(st) st.textContent='保存中…';
     const p={ deviceId:deviceId(), notify:!!($('#prefNotify')&&$('#prefNotify').checked), theme:'auto',
       fontSize:($('#prefFont')&&$('#prefFont').value)||'normal',
+      pace:($('#prefPace')&&$('#prefPace').value)||'normal',
       defaultFrom:($('#prefDefFrom')&&$('#prefDefFrom').value.trim())||'',
       defaultTo:($('#prefDefTo')&&$('#prefDefTo').value.trim())||'', weights:{} };
     ['safety','time','transfer','crowd'].forEach(k=>{ const el=$('#w-'+k); p.weights[k]=el?Number(el.value):0.3; });
