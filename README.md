@@ -49,6 +49,7 @@
 | 到站打卡半自动反馈 | 新增 `POST /api/feedback/checkin`：提醒卡片「到站打卡 / 没赶上」一键回填真实结果，降低反馈摩擦、加快样本积累（数据飞轮）。 |
 | 模型校准优化（深夜分层去偏 + 查询日志弱监督） | S1 成功率模型新增：按时段（早高峰/平峰/晚高峰/深夜）的残差收缩校正（`periodOffsets`，样本越少压得越轻），并用"夜间未查到可达末班车"的查询日志作弱负样本（`queryLogSamples`），压制深夜系统性高估。 |
 | 准点率真实派生 | 线路准点率从 `trip_features` 发车间隔标准差（`interval_std`）聚合派生（间隔越稳越准点，`basis=DERIVED`），替换原哈希占位；`/api/predict/model-status` 暴露 `linePunctuality` / `networkPunctuality`。 |
+| AI 问答知识库检索兜底 | 无 LLM Key 时，问答层用内置规则知识库（`data/knowledge_base.json`，失物/购票/安检/运营时间/换乘/无障碍/优惠/退票/延时/寄存/夜间接驳/客服热线）做关键词检索兜底，命中即正面回答并标注 `basis=KB`；OD 查询仍走列车级算法。 |
 
 ## 说明
 

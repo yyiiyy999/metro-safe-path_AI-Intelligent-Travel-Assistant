@@ -47,6 +47,8 @@ public class AiChatService {
     private final QueryLogService queryLogService;
     private final ChatMemory chatMemory;
     private final ChatContextResolver contextResolver;
+    /** 规则知识库：无 LLM Key 时的检索兜底 */
+    private final KnowledgeBase knowledgeBase;
     /** 单站首末班查询（可选依赖：测试构造器不注入，运行时由 Spring 注入） */
     private StationInfoService stationInfoService;
 
@@ -72,7 +74,8 @@ public class AiChatService {
                          TripClassifyService classifyService,
                          QueryLogService queryLogService,
                          ChatMemory chatMemory,
-                         ChatContextResolver contextResolver) {
+                         ChatContextResolver contextResolver,
+                         KnowledgeBase knowledgeBase) {
         this.ruleModel = ruleModel;
         this.llmProvider = llmProvider;
         this.tripService = tripService;
@@ -81,9 +84,10 @@ public class AiChatService {
         this.queryLogService = queryLogService;
         this.chatMemory = chatMemory;
         this.contextResolver = contextResolver;
+        this.knowledgeBase = knowledgeBase;
     }
 
-    /** 单测与脚本用的简化装配：自带一份内存会话表 */
+    /** 单测与脚本用的简化装配：自带一份内存会话表与内置知识库 */
     public AiChatService(RuleIntentModel ruleModel,
                          ObjectProvider<LlmIntentModel> llmProvider,
                          TripService tripService,
@@ -91,7 +95,7 @@ public class AiChatService {
                          TripClassifyService classifyService,
                          QueryLogService queryLogService) {
         this(ruleModel, llmProvider, tripService, reportService, classifyService, queryLogService,
-                new ChatMemory(), new ChatContextResolver());
+                new ChatMemory(), new ChatContextResolver(), new KnowledgeBase());
     }
 
     /** 当前生效的意图解析实现：优先 LLM，缺失时用规则解析 */
@@ -194,6 +198,25 @@ public class AiChatService {
         out.put("notice", "可达性结论由列车级算法给出；语言模型只做意图解析与接口编排。");
         putContext(out, session, resolution);
         putTopLevelContext(out, session, intent, resolution);
+
+        // 规则知识库检索兜底：① 意图解析不出（UNKNOWN）；② 只命中"末班/几点"等词但没识别出站名
+        // （如"地铁几点停运"）。这类常识问题从内置知识库检索，无 LLM Key 也能正面回答。
+        if (intent.kind == AiIntent.Kind.UNKNOWN
+                || (intent.kind == AiIntent.Kind.LAST_TRAIN
+                    && (intent.from == null || intent.from.isBlank())
+                    && (intent.to == null || intent.to.isBlank()))) {
+            Map<String, Object> kb = knowledgeBase.search(question);
+            if (kb != null) {
+                intent.kind = AiIntent.Kind.KNOWLEDGE;
+                out.put("interfacesUsed", List.of("knowledge-base"));
+                String ans = renderKnowledge(kb);
+                out.put("answer", ans);
+                out.put("needClarify", false);
+                out.put("data", kb);
+                record(session, question, intent, kb, ans);
+                return out;
+            }
+        }
 
         if (!intent.usable()) {
             out.put("answer", intent.clarify == null
@@ -673,6 +696,12 @@ public class AiChatService {
           .append(" 条，其中判定非载客 ").append(r.get("predictedNonServiceCount")).append(" 条。");
         sb.append("\n特征：").append(r.get("featureNames"));
         return sb.toString();
+    }
+
+    private String renderKnowledge(Map<String, Object> kb) {
+        String title = str(kb, "title");
+        String answer = str(kb, "answer");
+        return (title == null || title.isBlank() ? "" : "「" + title + "」") + (answer == null ? "" : answer);
     }
 
     private String renderTripDetail(Map<String, Object> r) {

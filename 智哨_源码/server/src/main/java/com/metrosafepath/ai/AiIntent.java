@@ -22,6 +22,7 @@ public class AiIntent {
         TRIP_DETAIL,    // 单趟车次明细
         RISK_REPORT,    // 运营风险周报
         MODEL_INFO,     // 模型/算法信息
+        KNOWLEDGE,      // 规则知识库检索（失物/购票/安检/运营时间等常识指引）
         HELP,           // 能力说明
         UNKNOWN         // 无法解析
     }
