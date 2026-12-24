@@ -45,6 +45,8 @@
 | 拥挤度 DERIVED（P1） | 拥挤度在确定性推演（SIMULATED）底座上叠加「查询日志热度」修正：某站作为起/终点被查询越多则出行需求越集中。样本不足时自动回退 SIMULATED（带门控，不把数据改坏），样本足够时标注 `basis=DERIVED/MIXED`。 |
 | 个性化深化（P2） | 新增 `GET /api/profile/frequent-ods`：聚合本人收藏/乘车反馈/出门提醒，输出常用路线智能推荐；路线排序对命中「常用换乘站」的方案给有界加成（`personalBoost`，只破同分不破安全底线）。 |
 | 容器化（P3） | 新增 `docker-compose.yml` + `智哨_源码/server/Dockerfile`：MySQL 8 + MongoDB 7 + 后端一键起，含健康检查与密钥环境变量注入。 |
+| 运营事件 overlay | 新增 `GET /api/operation/events`：解析官网公告标题/摘要里的延时/加开/停运/临时调整，`/api/latest-departure` 响应带 `operationOverlay`（basis=ANNOUNCEMENT，不伪造实时时刻，以官网原文为准）。 |
+| 到站打卡半自动反馈 | 新增 `POST /api/feedback/checkin`：提醒卡片「到站打卡 / 没赶上」一键回填真实结果，降低反馈摩擦、加快样本积累（数据飞轮）。 |
 
 ## 说明
 

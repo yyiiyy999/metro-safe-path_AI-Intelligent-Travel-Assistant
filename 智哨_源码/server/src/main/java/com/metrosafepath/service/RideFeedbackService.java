@@ -87,6 +87,17 @@ public class RideFeedbackService {
         return out;
     }
 
+    /**
+     * 到站打卡（半自动反馈）：用户到站/没赶上时一键记录，免去手工填写，
+     * 大幅降低反馈摩擦、加快真实样本积累（数据飞轮）。
+     * result 缺省为 caught（"我到了"），missed 表示"没赶上"。
+     */
+    public Map<String, Object> checkin(String deviceId, String from, String to, String result) {
+        String r = "missed".equalsIgnoreCase(result) ? "missed" : "caught";
+        String reason = "到站打卡（半自动·" + ("missed".equals(r) ? "没赶上" : "赶上了") + "）";
+        return submit(deviceId, from, to, r, reason, null, null, LocalDate.now().toString(), null);
+    }
+
     public List<Map<String, Object>> mine(String deviceId, int limit) {
         return mapper.listByDevice(deviceId, Math.max(1, Math.min(100, limit)));
     }

@@ -43,12 +43,15 @@ public class LatestDepartureService {
     private final TripService tripService;
     private final CalendarService calendarService;
     private final ProfileService profileService;
+    private final OfficialAnnouncementService announcementService;
 
     public LatestDepartureService(TripService tripService, CalendarService calendarService,
-                                  ProfileService profileService) {
+                                  ProfileService profileService,
+                                  OfficialAnnouncementService announcementService) {
         this.tripService = tripService;
         this.calendarService = calendarService;
         this.profileService = profileService;
+        this.announcementService = announcementService;
     }
 
     /**
@@ -115,6 +118,19 @@ public class LatestDepartureService {
             out.put("personalBufferMinutes", pb.get("bufferMinutes"));
             out.put("personalBufferBasis", pb.get("basis"));
             out.put("personalBufferNote", pb.get("note"));
+        }
+        // P1 官方公告 → 运营事件 overlay：诚实标注 ANNOUNCEMENT，不伪造精确时刻
+        Map<String, Object> lastTrip = asMap(out.get("lastTrip"));
+        String routeNum = lastTrip == null ? null : String.valueOf(lastTrip.get("routeNum"));
+        Map<String, Object> overlay = announcementService.overlayFor(
+                (routeNum == null || routeNum.isBlank() || "null".equals(routeNum)) ? null : routeNum);
+        if (overlay != null) {
+            out.put("operationOverlay", overlay);
+            // 公告给出明确线路与延长时间时，给出"可能的最晚发车"参考（仅参考，不改主判定）
+            Integer ext = overlay.get("minutes") instanceof Number n ? n.intValue() : null;
+            if (ext != null && lastTrip != null && lastTrip.get("depMin") instanceof Number dep) {
+                out.put("operationOverlayExtendedBoard", TripService.fmt(dep.intValue() + ext));
+            }
         }
         out.put("disclaimer", "以上时刻为推算建议，实际以车站公告与运营方信息为准");
         return out;

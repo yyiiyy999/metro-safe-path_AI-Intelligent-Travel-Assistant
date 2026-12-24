@@ -1403,9 +1403,24 @@
     $('#remList').innerHTML = rems.length ? rems.map((r,i)=>{
       const time = r.time||r.leaveTime;
       return `<div class="rem-row"><span>${esc(r.from||r.from_station)} → ${esc(r.to||r.to_station)} · 最晚 <b>${esc(time)}</b> 出门</span>
-        <span><button class="x" data-del="${i}">✕</button></span></div>`;
+        <span><button class="btn ghost sm" data-arrived="${i}" aria-label="到站打卡">到站打卡</button><button class="btn ghost sm" data-missed="${i}" aria-label="没赶上">没赶上</button><button class="x" data-del="${i}">✕</button></span></div>`;
     }).join('') : '<div class="note">反推出门时间后，可一键添加提醒；到点前弹系统通知，页面关闭也能提醒（浏览器需保持运行）。</div>';
     $$('#remList [data-del]').forEach(b=>b.addEventListener('click', ()=>removeReminder(rems[+b.dataset.del])));
+    $$('#remList [data-arrived]').forEach(b=>b.addEventListener('click', ()=>checkinReminder(rems[+b.dataset.arrived],'caught')));
+    $$('#remList [data-missed]').forEach(b=>b.addEventListener('click', ()=>checkinReminder(rems[+b.dataset.missed],'missed')));
+  }
+  // 到站打卡（半自动反馈）：一键回填"赶上了/没赶上"，降低摩擦、加快真实样本积累
+  async function checkinReminder(r, result){
+    const from = r.from||r.from_station, to = r.to||r.to_station;
+    if(!from||!to) return toast('提醒缺少起终点，无法打卡');
+    try{
+      await postJson('/api/feedback/checkin', {deviceId:deviceId(), from, to, result}, 10000);
+      toast(result==='caught'?'已记录：赶上了 ✓':'已记录：没赶上');
+      removeReminder(r);
+      try{ loadFbBoard(); }catch(e){}  // 刷新校准看板
+    }catch(e){
+      toast('打卡失败：'+(e.message||'请稍后重试'));
+    }
   }
   function renderMe(){
     renderAccountBox();

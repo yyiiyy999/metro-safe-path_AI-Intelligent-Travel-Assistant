@@ -45,6 +45,18 @@ public class RideFeedbackController {
                         actionNo.isBlank() ? null : actionNo)));
     }
 
+    /** 到站打卡：一键半自动回填"赶上了/没赶上"，降低反馈摩擦 */
+    @PostMapping("/checkin")
+    public ResponseEntity<ApiResponse> checkin(@RequestBody Map<String, Object> body) {
+        String device = str(body.get("deviceId"));
+        String from = str(body.get("from"));
+        String to = str(body.get("to"));
+        String result = str(body.get("result"));
+        if (device.isBlank() || device.length() > 64) return bad("deviceId 必填且不超过 64 字符");
+        if (from.isBlank() || to.isBlank()) return bad("from / to 必填");
+        return ResponseEntity.ok(ApiResponse.ok(service.checkin(device, from, to, result)));
+    }
+
     @GetMapping("/mine")
     public ApiResponse mine(@RequestParam("deviceId") String deviceId,
                             @RequestParam(value = "limit", required = false) Integer limit) {
