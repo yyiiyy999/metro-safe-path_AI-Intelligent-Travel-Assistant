@@ -1,6 +1,7 @@
 package com.metrosafepath.controller;
 
 import com.metrosafepath.common.ApiResponse;
+import com.metrosafepath.service.PersonalizeService;
 import com.metrosafepath.service.PreferenceStore;
 import com.metrosafepath.service.ProfileService;
 import com.metrosafepath.service.SystemFeedbackService;
@@ -32,12 +33,15 @@ public class ProfileController {
     private final ProfileService profileService;
     private final PreferenceStore preferenceStore;
     private final SystemFeedbackService feedbackService;
+    private final PersonalizeService personalizeService;
 
     public ProfileController(ProfileService profileService, PreferenceStore preferenceStore,
-                             SystemFeedbackService feedbackService) {
+                             SystemFeedbackService feedbackService,
+                             PersonalizeService personalizeService) {
         this.profileService = profileService;
         this.preferenceStore = preferenceStore;
         this.feedbackService = feedbackService;
+        this.personalizeService = personalizeService;
     }
 
     @GetMapping("/api/profile/timeline")
@@ -54,6 +58,17 @@ public class ProfileController {
     public ResponseEntity<ApiResponse> summary(@RequestParam("deviceId") String deviceId) {
         if (!validDevice(deviceId)) return bad("deviceId 必填且不超过 64 字符");
         return ResponseEntity.ok(ApiResponse.ok(profileService.summary(deviceId)));
+    }
+
+    /** P2 个性化深化：常用路线智能推荐（收藏/反馈/提醒三源 OD 聚合） */
+    @GetMapping("/api/profile/frequent-ods")
+    public ResponseEntity<ApiResponse> frequentOds(
+            @RequestParam("deviceId") String deviceId,
+            @RequestParam(value = "limit", required = false) Integer limit) {
+        if (!validDevice(deviceId)) return bad("deviceId 必填且不超过 64 字符");
+        int l = limit == null ? 6 : limit;
+        if (l < 1 || l > 20) l = 6;
+        return ResponseEntity.ok(ApiResponse.ok(personalizeService.frequentOds(deviceId, l)));
     }
 
     @GetMapping("/api/settings/preferences")

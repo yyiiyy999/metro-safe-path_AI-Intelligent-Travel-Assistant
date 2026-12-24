@@ -236,6 +236,53 @@ public class QueryLogService {
         return mongoTemplate.find(q, QueryLog.class, "query_logs");
     }
 
+    /**
+     * 站点热度：最近 N 天内查询日志里作为「出发站」或「目的站」出现的计数。
+     *
+     * 这是拥挤度 DERIVED 信号的自产数据源——不需要官方 AFC 客流，
+     * 查询次数越多代表该站出行需求越集中。返回 Map&lt;站名, 计数&gt;，
+     * 供 CrowdDerivedService 做有门控的修正（样本不足时不生效）。
+     */
+    public Map<String, Integer> stationHeat(int days) {
+        LocalDateTime since = LocalDateTime.now().minusDays(Math.max(1, days));
+        org.springframework.data.mongodb.core.query.Criteria c =
+                org.springframework.data.mongodb.core.query.Criteria.where("queryTime").gte(since)
+                        .andOperator(
+                                org.springframework.data.mongodb.core.query.Criteria.where("from").ne(""),
+                                org.springframework.data.mongodb.core.query.Criteria.where("to").ne(""));
+        Map<String, Integer> heat = new LinkedHashMap<>();
+        for (Map<String, Object> m : countGroup("from", c)) {
+            heat.merge(String.valueOf(m.get("key")),
+                    ((Number) m.get("count")).intValue(), Integer::sum);
+        }
+        for (Map<String, Object> m : countGroup("to", c)) {
+            heat.merge(String.valueOf(m.get("key")),
+                    ((Number) m.get("count")).intValue(), Integer::sum);
+        }
+        return heat;
+    }
+
+    /** 单字段分组计数（带时间窗过滤），返回 [{key, count}] */
+    private List<Map<String, Object>> countGroup(String field,
+                                                 org.springframework.data.mongodb.core.query.Criteria c) {
+        Aggregation agg = Aggregation.newAggregation(
+                Aggregation.match(c),
+                Aggregation.group(field).count().as("count")
+        );
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (Document doc : aggregate(agg)) {
+            String key = doc.get("_id") == null ? "" : String.valueOf(doc.get("_id"));
+            if (key.isBlank()) {
+                continue;
+            }
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("key", key);
+            m.put("count", doc.getInteger("count"));
+            list.add(m);
+        }
+        return list;
+    }
+
     public long total() {
         return mongoTemplate.getCollection("query_logs").countDocuments();
     }

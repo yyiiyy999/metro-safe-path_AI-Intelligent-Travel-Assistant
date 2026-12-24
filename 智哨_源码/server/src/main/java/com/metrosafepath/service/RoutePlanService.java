@@ -66,6 +66,10 @@ public class RoutePlanService {
     private final StopMapper stopMapper;
     private final RouteMapper routeMapper;
     private final CrowdModel crowdModel;
+    /** P1 拥挤度 DERIVED 层：在 SIMULATED 底座上叠加查询日志热度修正 */
+    private final CrowdDerivedService crowdDerived;
+    /** P2 个性化深化：常用路线推荐与常用站点排序加成 */
+    private final PersonalizeService personalizeService;
     /** D1 保存的个性化权重：仅在用户显式设置时覆盖档位默认权重 */
     private final PreferenceStore preferenceStore;
     /** A2 天气修正：可选依赖，未注入时按晴天处理（保持测试与旧行为） */
@@ -84,11 +88,14 @@ public class RoutePlanService {
 
     public RoutePlanService(TripService tripService, StopMapper stopMapper,
                             RouteMapper routeMapper, CrowdModel crowdModel,
+                            CrowdDerivedService crowdDerived, PersonalizeService personalizeService,
                             PreferenceStore preferenceStore) {
         this.tripService = tripService;
         this.stopMapper = stopMapper;
         this.routeMapper = routeMapper;
         this.crowdModel = crowdModel;
+        this.crowdDerived = crowdDerived;
+        this.personalizeService = personalizeService;
         this.preferenceStore = preferenceStore;
     }
 
@@ -466,6 +473,9 @@ public class RoutePlanService {
         double[] w = personalizedWeights(deviceId);
         boolean personalized = w != null;
         if (!personalized) w = WEIGHTS.getOrDefault(mode, WEIGHTS.get(MODE_SAFE));
+        // P2 个性化排序：常用起终点站集合，换乘站命中时给有界加成（只破同分，不改安全底线）
+        Set<String> pref = (deviceId == null || deviceId.isBlank())
+                ? Set.of() : personalizeService.preferredStations(deviceId);
         for (Map<String, Object> o : options) {
             double slack = clamp01(intOf(o.get("slackMin")) / 30.0);
             double time = clamp01(1 - intOf(o.get("totalMin")) / 180.0);
@@ -475,14 +485,24 @@ public class RoutePlanService {
             double sTime = w[1] * time;
             double sTransfer = w[2] * transfer;
             double sCrowd = w[3] * crowd;
-            o.put("score", round4(sSlack + sTime + sTransfer + sCrowd));
-            o.put("personalized", personalized);
+            // 常用换乘站加成：+0.02，仅在同分附近改变次序，绝不覆盖安全优先
+            double bonus = 0.0;
+            Object viaObj = o.get("transferStation");
+            String via = viaObj == null ? "" : String.valueOf(viaObj).trim();
+            if (!via.isEmpty() && pref.contains(via)) {
+                bonus = 0.02;
+            }
+            o.put("score", round4(sSlack + sTime + sTransfer + sCrowd + bonus));
+            o.put("personalized", personalized || bonus > 0);
+            o.put("personalBoost", bonus > 0);
+            o.put("personalBoostStation", bonus > 0 ? via : null);
             o.put("weightsUsed", new double[]{round4(w[0]), round4(w[1]), round4(w[2]), round4(w[3])});
             Map<String, Object> bd = new LinkedHashMap<>();
             bd.put("slack", round4(sSlack));
             bd.put("time", round4(sTime));
             bd.put("transfer", round4(sTransfer));
             bd.put("crowd", round4(sCrowd));
+            bd.put("personalBoost", round4(bonus));
             o.put("scoreBreakdown", bd);
         }
     }
@@ -678,6 +698,7 @@ public class RoutePlanService {
         String peakStation = null;
         int sum = 0;
         int n = 0;
+        int derivedCount = 0;
         // A2：天气严重度（0–1）与节假日标记，传给 CrowdModel 的确定性修正重载
         double weatherSeverity = currentWeatherSeverity();
         boolean holiday = isHolidayToday();
@@ -685,9 +706,13 @@ public class RoutePlanService {
             if (s == null || s.isBlank()) {
                 continue;
             }
-            int v = crowdModel.value(s, minuteOfDay,
+            Map<String, Object> ev = crowdDerived.evaluate(s, minuteOfDay,
                     lineCountByStation == null ? 1 : lineCountByStation.getOrDefault(s, 1),
                     weatherSeverity, holiday);
+            int v = intOf(ev.get("value"));
+            if ("DERIVED".equals(String.valueOf(ev.get("basis")))) {
+                derivedCount++;
+            }
             sum += v;
             n++;
             if (v > peak) {
@@ -696,6 +721,8 @@ public class RoutePlanService {
             }
         }
         int avg = n == 0 ? 0 : Math.round(sum * 1.0f / n);
+        String basis = derivedCount == 0 ? "SIMULATED"
+                : (derivedCount >= n ? "DERIVED" : "MIXED");
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("index", avg);
         m.put("avg", avg);
@@ -705,9 +732,14 @@ public class RoutePlanService {
         m.put("severity", crowdModel.severity(avg));
         m.put("worstStation", peakStation);
         m.put("stationCount", n);
-        m.put("basis", "SIMULATED");
+        m.put("derivedStationCount", derivedCount);
+        m.put("basis", basis);
         m.put("note", "按站点客流规律推演（全程均值），已叠加天气(" + String.format("%.2f", weatherSeverity)
-                + ")与节假日(" + (holiday ? "是" : "否") + ")修正；非实时车厢载重，接入 AFC 后自动替换");
+                + ")与节假日(" + (holiday ? "是" : "否") + ")修正；"
+                + (derivedCount == 0
+                    ? "暂无足够查询日志热度样本，拥挤度为确定性推演值（SIMULATED）"
+                    : "已叠加最近 14 天查询日志热度修正（" + derivedCount + "/" + n + " 站 DERIVED）")
+                + "；非实时车厢载重");
         m.put("weatherSeverity", weatherSeverity);
         m.put("holiday", holiday);
         return m;

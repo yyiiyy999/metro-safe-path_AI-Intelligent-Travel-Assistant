@@ -22,6 +22,8 @@
 2. 在 `智哨_源码/server` 目录执行 `mvn spring-boot:run`（或打包后运行 jar）。
 3. 浏览器访问 `http://localhost:3000`。
 
+**Docker 一键部署（推荐）**：在仓库根目录执行 `docker compose up -d --build`，首次启动自动导入全量 SQL 到 MySQL 并拉起 MongoDB 与后端（含健康检查）。
+
 数据库地址、MongoDB 地址等默认配置见 `智哨_源码/server/src/main/resources/application.yml`。大模型解析默认关闭，API Key、高德 Key、管理 Token 均通过环境变量注入；未配置时系统自动降级为本地规则/估算模式。
 
 环境变量一览：
@@ -40,6 +42,9 @@
 | 个性化缓冲时间 | `/api/latest-departure` 新增可选 `deviceId`。基于本人真实乘车反馈的"没赶上率"折算安全余量（只增不减，上限 5 分钟）；无反馈时按偏好「步速档位」（`pace=slow/normal/fast`，设置页可选）做冷启动代理。响应新增 `personalBufferMinutes/Basis/Note` 与 `feasibleWithoutPersonalBuffer`（显式暴露"个人缓冲是否让临界结论翻转"）。 |
 | 换乘失败联程退路 | `/api/fallback` 在跨线换乘于末班时段接续失败时，输出 `PARTIAL_TAXI` 方案（先坐地铁到最近换乘站，剩余里程打车），直打车方案里程依据升级为 `TRANSFER_ROUTE`。 |
 | 高德 Key 环境变量化 | 前端不再硬编码高德 Key，改由后端 `GET /api/config/amap` 从 `AMAP_JS_KEY` 下发；未配置时前端自动降级为 SVG 路线示意。 |
+| 拥挤度 DERIVED（P1） | 拥挤度在确定性推演（SIMULATED）底座上叠加「查询日志热度」修正：某站作为起/终点被查询越多则出行需求越集中。样本不足时自动回退 SIMULATED（带门控，不把数据改坏），样本足够时标注 `basis=DERIVED/MIXED`。 |
+| 个性化深化（P2） | 新增 `GET /api/profile/frequent-ods`：聚合本人收藏/乘车反馈/出门提醒，输出常用路线智能推荐；路线排序对命中「常用换乘站」的方案给有界加成（`personalBoost`，只破同分不破安全底线）。 |
+| 容器化（P3） | 新增 `docker-compose.yml` + `智哨_源码/server/Dockerfile`：MySQL 8 + MongoDB 7 + 后端一键起，含健康检查与密钥环境变量注入。 |
 
 ## 说明
 

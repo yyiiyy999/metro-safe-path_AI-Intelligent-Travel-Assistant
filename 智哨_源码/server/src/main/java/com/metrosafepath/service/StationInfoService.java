@@ -45,6 +45,8 @@ public class StationInfoService {
     private final TripService tripService;
     /** 拥挤度模型：与路线偏好引擎共用同一份推演，保证两处口径一致 */
     private final CrowdModel crowdModel;
+    /** P1 拥挤度 DERIVED 层：在 SIMULATED 底座上叠加查询日志热度修正 */
+    private final CrowdDerivedService crowdDerived;
     /** 高德真实票价（可选）：配置了 Key 且调用成功时优先，否则降级估算 */
     private final AmapFareService amapFareService;
     /** 官网公告实时抓取（保守低频）：失败时降级到固化 JSON */
@@ -61,7 +63,7 @@ public class StationInfoService {
     public StationInfoService(StopMapper stopMapper, RouteMapper routeMapper,
                               TransferMapper transferMapper, StationInfoMapper stationInfoMapper,
                               TripService tripService, CrowdModel crowdModel,
-                              AmapFareService amapFareService,
+                              CrowdDerivedService crowdDerived, AmapFareService amapFareService,
                               OfficialAnnouncementService officialAnnouncementService) {
         this.stopMapper = stopMapper;
         this.routeMapper = routeMapper;
@@ -69,6 +71,7 @@ public class StationInfoService {
         this.stationInfoMapper = stationInfoMapper;
         this.tripService = tripService;
         this.crowdModel = crowdModel;
+        this.crowdDerived = crowdDerived;
         this.amapFareService = amapFareService;
         this.officialAnnouncementService = officialAnnouncementService;
     }
@@ -507,16 +510,31 @@ public class StationInfoService {
             profile[i] = crowdModel.value(name, (6 + i) * 60, lineCount);
         }
         int now = -1;
-        int hourNow = LocalTime.now().getHour();
+        String basis = "SIMULATED";
+        int heatCount = 0;
+        LocalTime t = LocalTime.now();
+        int hourNow = t.getHour();
         if (hourNow >= 6 && hourNow <= 23) {
-            now = profile[hourNow - 6];
+            // P1：当前时刻的拥挤度走 DERIVED 层（有足够查询日志热度才生效，否则回退 SIMULATED）
+            Map<String, Object> ev = crowdDerived.evaluate(name, hourNow * 60 + t.getMinute(),
+                    lineCount, 0.0, false);
+            now = intOf(ev.get("value"));
+            basis = String.valueOf(ev.get("basis"));
+            if (ev.get("heatCount") instanceof Number hc) {
+                heatCount = hc.intValue();
+            }
         }
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("hours", profile);
         m.put("current", now);
         m.put("currentLevel", now < 0 ? null : crowdModel.level(now));
-        m.put("basis", "SIMULATED");
+        m.put("basis", basis);
+        m.put("heatCount", heatCount);
         return m;
+    }
+
+    private static int intOf(Object o) {
+        return o instanceof Number n ? n.intValue() : 0;
     }
 
     private List<Map<String, Object>> simulatedNightLinks(String name, boolean terminal) {

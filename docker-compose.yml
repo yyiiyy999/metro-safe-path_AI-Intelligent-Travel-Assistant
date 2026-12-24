@@ -1,0 +1,60 @@
+# 智哨 · 一键容器化部署（MySQL 8 + MongoDB 7 + 后端）
+# 用法：在仓库根目录执行  docker compose up -d --build
+# 首次启动会自动导入 智哨_数据/metrosafepath_full.sql 到 MySQL。
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: zhishao
+      MYSQL_DATABASE: metrosafepath
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./智哨_数据/metrosafepath_full.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pzhishao"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: ./智哨_源码/server
+    ports:
+      - "3000:3000"
+    environment:
+      # 服务名 mysql/mongo 即容器内网络主机名
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/metrosafepath?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: zhishao
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/metrosafepath
+      # 密钥从宿主机环境注入（缺省留空 = 自动降级），不在 compose 里硬编码
+      AMAP_JS_KEY: ${AMAP_JS_KEY:-}
+      AMAP_KEY: ${AMAP_KEY:-}
+      METRO_ADMIN_TOKEN: ${METRO_ADMIN_TOKEN:-}
+      METRO_LLM_ENDPOINT: ${METRO_LLM_ENDPOINT:-}
+      METRO_LLM_API_KEY: ${METRO_LLM_API_KEY:-}
+      METRO_LLM_MODEL: ${METRO_LLM_MODEL:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  mongo-data:
