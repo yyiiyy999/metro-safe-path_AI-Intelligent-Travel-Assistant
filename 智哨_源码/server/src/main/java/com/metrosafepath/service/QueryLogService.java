@@ -237,6 +237,24 @@ public class QueryLogService {
     }
 
     /**
+     * 夜间（21 点后）未查到可达末班车的查询日志：弱监督负样本来源。
+     * 这些是系统自身确定性判定的结果（该 OD 该时段确实无车可乘），
+     * 用于给模型补"深夜 miss"先验，压制深夜系统性高估。
+     */
+    public List<QueryLog> recentNightUnreachable(int days, int limit) {
+        LocalDateTime since = LocalDateTime.now().minusDays(Math.max(1, days));
+        org.springframework.data.mongodb.core.query.Criteria c =
+                org.springframework.data.mongodb.core.query.Criteria.where("queryTime").gte(since)
+                        .and("hour").gte(21)
+                        .and("hasLast").is(false);
+        org.springframework.data.mongodb.core.query.Query q =
+                new org.springframework.data.mongodb.core.query.Query(c)
+                        .with(Sort.by(Sort.Direction.DESC, "queryTime"))
+                        .limit(Math.max(1, limit));
+        return mongoTemplate.find(q, QueryLog.class, "query_logs");
+    }
+
+    /**
      * 站点热度：最近 N 天内查询日志里作为「出发站」或「目的站」出现的计数。
      *
      * 这是拥挤度 DERIVED 信号的自产数据源——不需要官方 AFC 客流，

@@ -1,6 +1,7 @@
 package com.metrosafepath.service;
 
 import com.metrosafepath.mapper.RideFeedbackMapper;
+import com.metrosafepath.model.entity.QueryLog;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -84,6 +85,7 @@ public class PredictionService {
     private final CrowdModel crowdModel;
     private final WeatherService weatherService;
     private final com.metrosafepath.mapper.TripFeatureMapper tripFeatureMapper;
+    private final QueryLogService queryLogService;
 
     /** 进程内模型状态缓存（单例 Bean 内一次训练，全程复用） */
     private volatile ModelState state;
@@ -92,12 +94,14 @@ public class PredictionService {
 
     public PredictionService(RideFeedbackMapper mapper, TripService tripService,
                              CrowdModel crowdModel, WeatherService weatherService,
-                             com.metrosafepath.mapper.TripFeatureMapper tripFeatureMapper) {
+                             com.metrosafepath.mapper.TripFeatureMapper tripFeatureMapper,
+                             QueryLogService queryLogService) {
         this.mapper = mapper;
         this.tripService = tripService;
         this.crowdModel = crowdModel;
         this.weatherService = weatherService;
         this.tripFeatureMapper = tripFeatureMapper;
+        this.queryLogService = queryLogService;
     }
 
     // ============================================================ 对外接口
@@ -183,6 +187,8 @@ public class PredictionService {
         out.put("drift", st.drift);
         out.put("feedbackSeen", st.feedbackSeen);
         out.put("realHoldout", st.realHoldout);
+        out.put("queryLogSamples", st.queryLogSamples);
+        out.put("periodOffsets", st.periodOffsets);
         out.put("evaluationScope", "留出集含 GTFS 派生样本，其标签来自 is_service 真值且与派生特征同源，"
                 + "AUC 可能偏高；真实反馈留出仅 " + st.realHoldout + " 条，请以校准看板的真实赶上率为准。");
         out.put("lastUpdated", st.trainedAt.format(TS));
@@ -238,6 +244,8 @@ public class PredictionService {
         double rawFused = MODEL_WEIGHT * modelP + (1 - MODEL_WEIGHT) * f.rule;
         double calibrated = calibrate(rawFused, st.fuseX, st.fuseY);
         double p = st.isoShrink * calibrated + (1 - st.isoShrink) * rawFused - st.bias;
+        // 分层去偏：压制"深夜系统性高估"这类时段级校准缺陷
+        p -= periodOffsetOf(st, f.period);
         return clamp(p, 0.01, 0.99);
     }
 
@@ -253,6 +261,11 @@ public class PredictionService {
 
     /** 用指定模型状态计算一条训练样本的融合概率（评估/漂移对比共用同一口径） */
     private static double fusedProbability(ModelState st, Sample s) {
+        return clamp(fusedProbabilityBase(st, s) - periodOffsetOf(st, s.period), 0.01, 0.99);
+    }
+
+    /** 分层去偏前的融合概率（去偏系数本身用它计算，避免循环依赖） */
+    private static double fusedProbabilityBase(ModelState st, Sample s) {
         if (st == null || st.coldStart || st.trees == null) return s.rule;
         double modelP = ensembleProbability(st, s.x);
         double rawFused = MODEL_WEIGHT * modelP + (1 - MODEL_WEIGHT) * s.rule;
@@ -260,6 +273,13 @@ public class PredictionService {
         // 小样本下 Isotonic 易过拟合（把概率推极端），按样本量收缩到原始融合概率
         double p = st.isoShrink * calibrated + (1 - st.isoShrink) * rawFused - st.bias;
         return clamp(p, 0.01, 0.99);
+    }
+
+    /** 时段级偏移：无该时段系数时返回 0（不改动其它时段） */
+    private static double periodOffsetOf(ModelState st, String period) {
+        if (st == null || st.periodOffsets == null || period == null) return 0.0;
+        Double v = st.periodOffsets.get(period);
+        return v == null ? 0.0 : v;
     }
 
     /** 风险归因：按影响绝对值降序，最多 5 项（索引与特征向量 x 严格一致） */
@@ -353,7 +373,8 @@ public class PredictionService {
                 history
         };
         double rule = ruleProbability(slack, punctuality, weather, crowd, history);
-        return new Features(x, rule, slack, transfer, punctuality, weather, crowd, history);
+        return new Features(x, rule, slack, transfer, punctuality, weather, crowd, history,
+                periodOf(atMin));
     }
 
     /**
@@ -512,6 +533,10 @@ public class PredictionService {
         List<Sample> samples = new ArrayList<>();
         samples.addAll(real);       // 真实样本优先，训练时两者一视同仁
         samples.addAll(derived);
+        // 3) 查询日志弱监督：夜间未查到可达末班车 = 弱负样本（QUERYLOG，非编造用户反馈）
+        List<Sample> weak = buildQueryLogSamples(weatherCode);
+        st.queryLogSamples = weak.size();
+        samples.addAll(weak);
         st.sampleCount = samples.size();
         st.coldStart = samples.size() < MIN_SAMPLES;
 
@@ -602,6 +627,24 @@ public class PredictionService {
                 biasSum += p - s.y;
             }
             st.bias = round(clamp(biasSum / Math.max(1, trainSet.size()), -0.25, 0.25), 4);
+
+            // 分层去偏：按时段算训练集平均残差（pred−actual），收缩后作为时段级偏移，
+            // 专门压制"深夜系统性高估"这类分层校准缺陷；样本越少压得越轻（门控，不改坏其它时段）。
+            Map<String, double[]> per = new LinkedHashMap<>();
+            for (Sample s : trainSet) {
+                double base = fusedProbabilityBase(st, s);
+                double[] a = per.computeIfAbsent(s.period, k -> new double[2]);
+                a[0] += (base - s.y);
+                a[1] += 1;
+            }
+            Map<String, Double> offsets = new LinkedHashMap<>();
+            for (Map.Entry<String, double[]> e : per.entrySet()) {
+                double n = e.getValue()[1];
+                double resid = e.getValue()[0] / n;
+                double shrink = n / (n + 10.0);
+                offsets.put(e.getKey(), round(clamp(resid * shrink, -0.20, 0.20), 4));
+            }
+            st.periodOffsets = offsets;
 
             // 留出法评估：验证集上算最终融合校准后的 AUC/ECE
             double[] teScores = new double[testSet.size()];
@@ -975,6 +1018,52 @@ public class PredictionService {
     }
 
     /**
+     * 查询日志弱监督：夜间（21 点后）未查到可达末班车的查询，作为弱负样本（missed）。
+     *
+     * 数据真实性：标签来自系统自身的确定性判定（该 OD 该时段确实无车可乘），
+     * 不是编造的用户反馈；专门补充"深夜系统性高估"所缺失的负样本先验。
+     */
+    private List<Sample> buildQueryLogSamples(int weatherCode) {
+        List<Sample> out = new ArrayList<>();
+        List<QueryLog> logs;
+        try {
+            logs = queryLogService.recentNightUnreachable(14, 200);
+        } catch (Exception e) {
+            return out;
+        }
+        if (logs == null || logs.isEmpty()) {
+            return out;
+        }
+        double weather = weatherSeverity(weatherCode);
+        for (QueryLog q : logs) {
+            String from = str(q.getFrom());
+            String to = str(q.getTo());
+            if (from.isBlank() || to.isBlank() || from.equals(to)) {
+                continue;
+            }
+            int hour = q.getHour() == null ? 22 : Math.max(21, q.getHour());
+            int minute = Math.floorMod(hour * 60 + (CrowdModel.hash(to) % 59), 1440);
+            double slack = -2 + (hour % 3);          // 未查到末班 → 紧/负余量
+            int transfer = ("transfer".equalsIgnoreCase(q.getResultType())
+                    || "cross".equalsIgnoreCase(q.getLine())) ? 1 : 0;
+            double punctuality = 0.86 + ((hour / 13) % 13) / 100.0;
+            double crowd = crowdModel.value(from, minute, 1) / 100.0;
+            double history = 0.5;                    // 弱样本无个体历史
+            double[] x = {
+                    clamp(slack / 25.0, 0, 1),
+                    clamp(transfer / 2.0, 0, 1),
+                    punctuality,
+                    weather,
+                    crowd,
+                    history
+            };
+            double rule = ruleProbability(slack, punctuality, weather, crowd, history);
+            out.add(new Sample(x, 0, rule, lineOf(str(q.getLine())), "深夜", "QUERYLOG"));
+        }
+        return out;
+    }
+
+    /**
      * PAVA（Pool Adjacent Violators）单调回归：把预测分排序后，
      * 自底向上合并"前块均值 > 后块均值"的相邻块，得到单调映射锚点。
      */
@@ -1149,6 +1238,8 @@ public class PredictionService {
         double ciHalfWidth = 0.05;                     // 置信区间半宽（留出集校准残差 90 分位）
         double isoShrink = 1.0;                         // Isotonic 收缩系数（样本少时降低，防过拟合）
         double bias = 0.0;                              // 留出集平均残差（pred−actual），用于全局去偏
+        Map<String, Double> periodOffsets = new LinkedHashMap<>();  // 分层去偏（时段级残差收缩校正）
+        int queryLogSamples = 0;                         // 查询日志弱监督样本数
         double[] isoX = new double[0];
         double[] isoY = new double[0];
         double[] fuseX = new double[0];
@@ -1177,9 +1268,10 @@ public class PredictionService {
         final double weather;
         final double crowd;
         final double history;
+        final String period;
 
         Features(double[] x, double rule, double slack, int transfer,
-                 double punctuality, double weather, double crowd, double history) {
+                 double punctuality, double weather, double crowd, double history, String period) {
             this.x = x;
             this.rule = rule;
             this.slack = slack;
@@ -1188,6 +1280,7 @@ public class PredictionService {
             this.weather = weather;
             this.crowd = crowd;
             this.history = history;
+            this.period = period;
         }
     }
 
