@@ -66,4 +66,11 @@ public interface LostFoundMapper {
     List<Map<String, Object>> listReplies(@Param("postId") long postId);
 
     Map<String, Object> countReplies(@Param("postId") long postId);
+
+    /* ---------- 找回率与匹配 ---------- */
+    int markResolved(@Param("postId") long postId, @Param("userId") long userId);
+
+    Map<String, Object> recoverySummary();
+
+    List<Map<String, Object>> recoveryByLine();
 }

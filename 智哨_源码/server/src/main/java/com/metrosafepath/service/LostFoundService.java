@@ -342,4 +342,132 @@ public class LostFoundService {
         try { return mediaDir().resolve(fileName).normalize(); }
         catch (IOException e) { return null; }
     }
+
+    /* ==================== 失物匹配与找回率 ==================== */
+
+    /** 失物/招领匹配的常见物品关键词 */
+    static final String[] ITEM_KEYWORDS = {
+            "钱包", "手机", "钥匙", "伞", "背包", "双肩包", "手提包", "身份证", "证件",
+            "耳机", "电脑", "笔记本", "平板", "相机", "行李箱", "眼镜", "手表", "手环",
+            "校园卡", "公交卡", "银行卡", "水杯", "帽子", "围巾", "充电宝", "文件", "资料"
+    };
+
+    /**
+     * 失物↔招领匹配打分（包内可见，便于单测）。
+     * 口径：物品关键词命中 +2 分/个，同线路 +1 分，同一天 +1 分。
+     */
+    static int matchScore(String aTitle, String aBody, String bTitle, String bBody,
+                          String aLine, String bLine, String aTime, String bTime) {
+        String ta = (aTitle + " " + aBody).toLowerCase();
+        String tb = (bTitle + " " + bBody).toLowerCase();
+        int score = 0;
+        for (String kw : ITEM_KEYWORDS) {
+            if (ta.contains(kw) && tb.contains(kw)) {
+                score += 2;
+            }
+        }
+        if (aLine != null && aLine.equals(bLine)) {
+            score += 1;
+        }
+        if (aTime != null && bTime != null && aTime.length() >= 10 && bTime.length() >= 10
+                && aTime.substring(0, 10).equals(bTime.substring(0, 10))) {
+            score += 1;
+        }
+        return score;
+    }
+
+    /** 疑似匹配：为某寻物/招领帖找同线路反类帖子，按物品关键词 + 线路 + 时间打分 */
+    public Map<String, Object> matches(String token, long postId) {
+        long uid = requireUser(token);
+        Map<String, Object> post = mapper.getPost(postId);
+        if (post == null || post.isEmpty()) {
+            throw new IllegalArgumentException("帖子不存在");
+        }
+        String kind = String.valueOf(post.get("kind"));
+        String opposite = "lost".equals(kind) ? "found" : ("found".equals(kind) ? "lost" : null);
+        if (opposite == null) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("postId", postId);
+            out.put("kind", kind);
+            out.put("matches", List.of());
+            out.put("note", "互助类帖子不做失物匹配");
+            return out;
+        }
+        String lk = String.valueOf(post.get("lineKey"));
+        if (mapper.isMember(uid, lk) == 0) {
+            throw new IllegalArgumentException("请先加入该线路频道");
+        }
+        List<Map<String, Object>> candidates = mapper.listPosts(lk, opposite, 0, 50);
+        List<Map<String, Object>> scored = new ArrayList<>();
+        for (Map<String, Object> c : candidates) {
+            long cid = ((Number) c.get("id")).longValue();
+            if (cid == postId) {
+                continue;
+            }
+            int s = matchScore(
+                    str(post.get("title")), str(post.get("content")),
+                    str(c.get("title")), str(c.get("excerpt")),
+                    str(post.get("lineKey")), str(c.get("lineKey")),
+                    str(post.get("createdAt")), str(c.get("createdAt")));
+            if (s >= 1) {
+                Map<String, Object> m = new LinkedHashMap<>(c);
+                m.put("matchScore", s);
+                scored.add(m);
+            }
+        }
+        scored.sort((x, y) -> Integer.compare(((Number) y.get("matchScore")).intValue(),
+                ((Number) x.get("matchScore")).intValue()));
+        List<Map<String, Object>> top = scored.subList(0, Math.min(3, scored.size()));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("postId", postId);
+        out.put("kind", kind);
+        out.put("matches", top);
+        out.put("basis", "DERIVED");
+        out.put("note", "按「物品关键词 + 线路 + 时间」匹配的疑似失物/招领，仅供核对，不保证是同一物品。");
+        return out;
+    }
+
+    /** 标记已找回：仅发帖人本人可操作，计入找回率统计 */
+    public Map<String, Object> resolve(String token, long postId) {
+        long uid = requireUser(token);
+        Map<String, Object> post = mapper.getPost(postId);
+        if (post == null || post.isEmpty()) {
+            throw new IllegalArgumentException("帖子不存在");
+        }
+        long author = ((Number) post.get("userId")).longValue();
+        if (author != uid) {
+            throw new IllegalArgumentException("只有发帖人本人可以标记已找回");
+        }
+        mapper.markResolved(postId, uid);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("postId", postId);
+        out.put("status", "closed");
+        out.put("note", "已标记为已找回/已解决，计入找回率统计。");
+        return out;
+    }
+
+    /** 找回率看板（DERIVED）：论坛「寻物」帖中已标记已找回的占比 */
+    public Map<String, Object> recovery() {
+        Map<String, Object> summary = mapper.recoverySummary();
+        List<Map<String, Object>> byLine = mapper.recoveryByLine();
+        long total = summary == null ? 0 : num(summary.get("total"));
+        long resolved = summary == null ? 0 : num(summary.get("resolved"));
+        double rate = total == 0 ? 0.0 : Math.round(resolved * 1000.0 / total) / 10.0;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("lostTotal", total);
+        out.put("lostResolved", resolved);
+        out.put("recoveryRate", rate);
+        out.put("byLine", byLine);
+        out.put("basis", "DERIVED");
+        out.put("basisNote", "找回率 = 论坛「寻物」帖中已标记「已找回」的占比（用户自助标记，非官方数据，样本不足仅供参考）。");
+        return out;
+    }
+
+    private static String str(Object o) {
+        return o == null ? "" : String.valueOf(o);
+    }
+
+    private static long num(Object o) {
+        return o instanceof Number n ? n.longValue() : 0L;
+    }
 }

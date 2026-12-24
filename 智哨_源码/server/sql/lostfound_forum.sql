@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS lf_post (
   kind        VARCHAR(16)  NOT NULL DEFAULT 'help' COMMENT 'lost寻物/found招领/help互助',
   title       VARCHAR(120) NOT NULL COMMENT '帖子标题',
   content     VARCHAR(4000) NOT NULL COMMENT '帖子正文',
+  status      VARCHAR(16)  NOT NULL DEFAULT 'open' COMMENT 'open待处理/closed已找回已解决',
   view_count  INT          NOT NULL DEFAULT 0 COMMENT '浏览量',
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
   PRIMARY KEY (id),

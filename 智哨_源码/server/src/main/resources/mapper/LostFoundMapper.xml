@@ -58,7 +58,7 @@
 
     <select id="getPost" resultType="java.util.LinkedHashMap">
         SELECT id, line_key AS lineKey, user_id AS userId, real_name AS realName, kind, title, content,
-               view_count AS viewCount, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+               status, view_count AS viewCount, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
         FROM lf_post WHERE id = #{id}
     </select>
 
@@ -66,7 +66,7 @@
 
     <select id="listPosts" resultType="java.util.LinkedHashMap">
         SELECT p.id, p.line_key AS lineKey, p.kind, p.title,
-               LEFT(p.content, 120) AS excerpt, p.real_name AS realName, p.view_count AS viewCount,
+               LEFT(p.content, 120) AS excerpt, p.real_name AS realName, p.status, p.view_count AS viewCount,
                DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i') AS createdAt,
                (SELECT COUNT(1) FROM lf_reply r WHERE r.post_id = p.id) AS replyCount,
                (SELECT COUNT(1) FROM lf_post_media m WHERE m.post_id = p.id) AS mediaCount,
@@ -105,6 +105,23 @@
 
     <select id="countReplies" resultType="java.util.LinkedHashMap">
         SELECT COUNT(1) AS cnt FROM lf_reply WHERE post_id = #{postId}
+    </select>
+
+    <!-- ========== 找回率与失物匹配 ========== -->
+    <update id="markResolved">
+        UPDATE lf_post SET status = 'closed' WHERE id = #{postId} AND user_id = #{userId}
+    </update>
+
+    <select id="recoverySummary" resultType="java.util.LinkedHashMap">
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(CASE WHEN status='closed' THEN 1 ELSE 0 END), 0) AS resolved
+        FROM lf_post WHERE kind = 'lost'
+    </select>
+
+    <select id="recoveryByLine" resultType="java.util.LinkedHashMap">
+        SELECT line_key AS lineKey, COUNT(*) AS lostTotal,
+               COALESCE(SUM(CASE WHEN status='closed' THEN 1 ELSE 0 END), 0) AS lostResolved
+        FROM lf_post WHERE kind = 'lost' GROUP BY line_key ORDER BY line_key
     </select>
 
 </mapper>

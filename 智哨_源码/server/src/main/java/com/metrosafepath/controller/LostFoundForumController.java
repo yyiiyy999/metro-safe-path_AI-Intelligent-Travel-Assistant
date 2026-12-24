@@ -75,6 +75,26 @@ public class LostFoundForumController {
         return ApiResponse.ok(service.reply(token, id, content));
     }
 
+    /** 失物↔招领疑似匹配（按物品关键词 + 线路 + 时间打分） */
+    @GetMapping("/post/matches")
+    public ApiResponse matches(@RequestHeader(value = "X-Auth-Token", required = false) String token,
+                               @RequestParam("id") long id) {
+        return ApiResponse.ok(service.matches(token, id));
+    }
+
+    /** 标记已找回（仅发帖人本人） */
+    @PostMapping("/post/resolve")
+    public ApiResponse resolve(@RequestHeader(value = "X-Auth-Token", required = false) String token,
+                               @RequestParam("id") long id) {
+        return ApiResponse.ok(service.resolve(token, id));
+    }
+
+    /** 找回率看板（DERIVED） */
+    @GetMapping("/recovery")
+    public ApiResponse recovery() {
+        return ApiResponse.ok(service.recovery());
+    }
+
     /**
      * 媒体文件服务：图片/视频真实从服务端磁盘读取。
      * BUG-05 修复：Content-Type 按扩展名白名单固定（不用 probeContentType，避免被伪装文件影响），
