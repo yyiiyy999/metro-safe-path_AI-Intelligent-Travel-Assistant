@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-24 14:46:09",
+  "deviceId": "p0-remind-live",
+  "leaveTime": "14:48",
+  "enqueued": true,
+  "timeline": [
+    {
+      "ts": "2026-12-24 14:45:38",
+      "stage": "设置提醒",
+      "leaveTime": "14:48",
+      "resp": {
+        "code": 0,
+        "data": {
+          "msg": "已添加提醒"
+        },
+        "msg": null
+      }
+    },
+    {
+      "ts": "2026-12-24 14:46:08",
+      "stage": "扫描入队后拉取due",
+      "resp": {
+        "code": 0,
+        "data": [
+          {
+            "id": 4,
+            "deviceId": "p0-remind-live",
+            "from": "春熙路",
+            "to": "犀浦",
+            "leaveTime": "14:48",
+            "fireDate": "2026-12-24",
+            "status": "PENDING",
+            "createdAt": "2026-12-24 14:46:07"
+          }
+        ],
+        "msg": null
+      }
+    },
+    {
+      "ts": "2026-12-24 14:46:08",
+      "stage": "ack确认",
+      "queueId": 4,
+      "resp": {
+        "code": 0,
+        "data": {
+          "acked": true,
+          "queueId": 4,
+          "reason": "ACKED"
+        },
+        "msg": null
+      }
+    },
+    {
+      "ts": "2026-12-24 14:46:08",
+      "stage": "ack后复查due",
+      "resp": {
+        "code": 0,
+        "data": [],
+        "msg": null
+      }
+    },
+    {
+      "ts": "2026-12-24 14:46:08",
+      "stage": "status自检",
+      "resp": {
+        "code": 0,
+        "data": {
+          "schedulerEnabled": true,
+          "lastEnqueued": 1,
+          "pendingCount": 0,
+          "notifyTypes": [
+            "出门提醒",
+            "到站提醒"
+          ],
+          "reachability": "页面关闭但浏览器仍运行时由 Service Worker 后台通知触达；浏览器进程完全退出后纯 Web 无法保证触达（平台限制）。",
+          "note": "服务端每30秒扫描进入出门前10分钟窗口的提醒并入队；Service Worker 后台拉取后弹系统通知并 ack。"
+        },
+        "msg": null
+      }
+    }
+  ]
+}

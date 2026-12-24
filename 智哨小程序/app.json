@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/plan/plan",
+    "pages/last/last",
+    "pages/around/around",
+    "pages/me/me",
+    "pages/digest/digest",
+    "pages/chat/chat",
+    "pages/login/login",
+    "pages/station/station"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#5B5BD6",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "智哨出行",
+    "backgroundColor": "#F6F7FB",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#8A90A6",
+    "selectedColor": "#5B5BD6",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/plan/plan", "text": "规划" },
+      { "pagePath": "pages/last/last", "text": "末班车" },
+      { "pagePath": "pages/around/around", "text": "周边" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

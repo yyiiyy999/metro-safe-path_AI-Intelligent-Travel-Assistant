@@ -1,0 +1,212 @@
+[
+  {
+    "m": "POST",
+    "p": "/api/account/register",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "POST",
+    "p": "/api/account/login",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/fallback",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/latest-departure",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/stops",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "POST",
+    "p": "/api/boarding-window/action",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/boarding-window/actions",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/boarding-window",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/boarding-window/actions",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "POST",
+    "p": "/api/feedback",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/settings/preferences",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/reminders/status",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/user/favorites",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/profile/timeline",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/user/reminders",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/profile/summary",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "POST",
+    "p": "/api/user/reminders",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/settings/preferences",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/reminders/status",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/user/favorites",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/user/reminders",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/profile/summary",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/profile/timeline",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "POST",
+    "p": "/api/user/favorites",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/reminders/status",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/settings/preferences",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/user/reminders",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/user/favorites",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/profile/summary",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  },
+  {
+    "m": "GET",
+    "p": "/api/profile/timeline",
+    "http": 200,
+    "code": 0,
+    "msg": null
+  }
+]

@@ -1,0 +1,22 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>天气与运营状态</view>
+    <view class="row between"><text class="v strong">{{weather.text || '天气查询中'}}</text><text class="tag brand">{{weather.basis}}</text></view>
+    <view class="muted small" style="margin-top:8rpx">{{weather.tip}} · {{weather.tempRange}}</view>
+    <view class="divider"></view>
+    <view class="v strong">{{svc.chip || '运营状态'}}</view>
+    <view class="muted small">{{svc.detail}}</view>
+  </view>
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>数据质量与模型状态</view>
+    <view wx:if="{{quality}}" class="small muted">数据集 {{quality.datasetVersion}} · 异常 {{quality.anomalyCount}} 条</view>
+    <view wx:if="{{model}}" class="small muted" style="margin-top:8rpx">模型 {{model.version}} · AUC {{model.auc}} · ECE {{model.ece}}</view>
+  </view>
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>运营公告</view>
+    <view wx:for="{{announcements}}" wx:key="title" class="item-row">
+      <view class="row between"><text class="v strong">{{item.title}}</text><text class="muted small">{{item.date}}</text></view>
+      <view class="muted small">{{item.summary}}</view>
+    </view>
+  </view>
+</view>

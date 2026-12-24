@@ -1,0 +1,16 @@
+<view class="wrap" style="display:flex;flex-direction:column;min-height:100vh">
+  <view class="flex1">
+    <view wx:if="{{!msgs.length}}" class="empty">问问末班车、换乘、票价、站点设施…</view>
+    <view wx:for="{{msgs}}" wx:key="index" class="msg {{item.role}}">
+      <view class="bubble">{{item.text}}</view>
+      <view class="muted small" wx:if="{{item.note}}" style="margin-top:6rpx">{{item.note}}</view>
+    </view>
+    <view wx:if="{{thinking}}" class="loading">思考中…</view>
+  </view>
+  <view class="card" style="margin-bottom:0;position:sticky;bottom:0">
+    <view class="row" style="gap:12rpx">
+      <input class="input flex1" placeholder="输入你的出行问题" value="{{q}}" bindinput="onInput" confirm-type="send" bindconfirm="send" />
+      <button class="btn primary sm" bindtap="send">发送</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-12-24T07:13:12.752Z",
+  "summary": [
+    {
+      "name": "首页",
+      "calls": 5,
+      "ok": 5,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "路线规划",
+      "calls": 2,
+      "ok": 2,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "末班车安全",
+      "calls": 4,
+      "ok": 4,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "周边与失物",
+      "calls": 1,
+      "ok": 1,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "我的",
+      "calls": 6,
+      "ok": 6,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "信息聚合",
+      "calls": 5,
+      "ok": 5,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "AI 助手",
+      "calls": 1,
+      "ok": 1,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "登录注册",
+      "calls": 0,
+      "ok": 0,
+      "bad": [],
+      "errs": []
+    },
+    {
+      "name": "站点详情",
+      "calls": 1,
+      "ok": 1,
+      "bad": [],
+      "errs": []
+    }
+  ],
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/api/service/status",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/weather",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/stops",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/predict/success-rate",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/announcements",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/fare",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/plan/options",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/fallback",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/latest-departure",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/boarding-window",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/boarding-window/actions",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/lf/official",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/reminders",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/favorites",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings/preferences",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/reminders/status",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/profile/timeline",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/profile/summary",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/announcements",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/weather",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/service/status",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/predict/model-status",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/quality",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/chat",
+      "http": 200,
+      "code": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/station/info",
+      "http": 200,
+      "code": 0
+    }
+  ],
+  "errors": []
+}

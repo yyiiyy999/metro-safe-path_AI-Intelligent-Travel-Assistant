@@ -1,0 +1,32 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>站点查询</view>
+    <view class="row" style="gap:16rpx">
+      <picker mode="selector" range="{{stations}}" value="{{stIdx}}" bindchange="onStation" class="picker flex1">
+        <view class="{{station ? '' : 'ph'}}">{{station || '选择车站'}}</view>
+      </picker>
+      <button class="btn primary sm" bindtap="load">查询</button>
+    </view>
+  </view>
+  <view wx:if="{{info}}" class="card">
+    <view class="card-title"><view class="bar"></view>{{info.name}}
+      <text class="tag brand" style="margin-left:auto">{{info.isTransfer?'换乘站':'普通站'}}</text>
+    </view>
+    <view class="k strong">所属线路</view>
+    <view class="small muted">{{lineText}}</view>
+    <view class="divider"></view>
+    <view class="k strong">各方向首末班</view>
+    <view wx:for="{{info.firstLast}}" wx:key="index" class="item-row">
+      <view class="row between">
+        <text class="v">{{item.lineNum}} 往 {{item.headsign}}</text>
+        <text class="tag ok">{{item.basis}}</text>
+      </view>
+      <view class="small muted">首班 {{item.firstDep}} · 末班 {{item.lastDep}}</view>
+    </view>
+    <view class="divider"></view>
+    <view class="k strong">出口 / 设施 / 夜间接驳</view>
+    <view class="small muted">{{exitText}}</view>
+    <view class="small muted">设施：{{facilityText}}</view>
+    <view class="small muted">{{linkText}}</view>
+  </view>
+</view>

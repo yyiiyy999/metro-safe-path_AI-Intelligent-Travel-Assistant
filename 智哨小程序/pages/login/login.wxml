@@ -1,0 +1,17 @@
+<view class="wrap">
+  <view class="hero">
+    <view class="h1">登录 / 注册</view>
+    <view class="sub">用手机号注册即可，无需预设账号；登录后可跨设备同步收藏与提醒</view>
+  </view>
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>手机号登录</view>
+    <input class="input" type="number" maxlength="11" placeholder="11 位手机号" value="{{phone}}" bindinput="onPhone" />
+    <input class="input" style="margin-top:16rpx" password placeholder="密码" value="{{pwd}}" bindinput="onPwd" />
+    <input class="input" style="margin-top:16rpx" placeholder="昵称（注册时选填）" value="{{nickname}}" bindinput="onNick" />
+    <view class="row" style="gap:16rpx;margin-top:24rpx">
+      <button class="btn primary flex1" bindtap="doLogin">登录</button>
+      <button class="btn ghost flex1" bindtap="doRegister">注册</button>
+    </view>
+    <view class="muted small" style="margin-top:16rpx">说明：微信小程序一键获取手机号需企业主体与授权，本页采用与网页端一致的手机号+密码体系。</view>
+  </view>
+</view>

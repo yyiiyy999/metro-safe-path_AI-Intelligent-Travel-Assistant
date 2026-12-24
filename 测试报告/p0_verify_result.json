@@ -1,0 +1,2321 @@
+{
+  "generatedAt": "2026-12-24 14:45:25",
+  "deviceId": "p0-verify-20261224",
+  "base": "http://127.0.0.1:3000",
+  "health": {
+    "ok": true,
+    "service": "智哨 MetroSafePath API",
+    "version": "1.0.0",
+    "optimizationVersion": "V2-20261223",
+    "staticVersion": "20261223",
+    "statusText": "Spring Boot 3.3.5 · MySQL 8（GTFS 三层数据模型）· MongoDB（查询日志）· 机器学习在线推理 · V2 优化（安全/性能/无障碍/闭环）",
+    "time": "2026-12-24T06:45:25.928638300Z",
+    "uptimeSec": 218,
+    "calendarServices": [
+      "DAILY",
+      "WKD"
+    ],
+    "holidayExceptionDays": 31,
+    "model": {
+      "available": true,
+      "modelVersion": "rf-v1-2026.09",
+      "threshold": 0.3,
+      "batchPredictions": 4701
+    },
+    "interfaces": [
+      {
+        "path": "/api/stops",
+        "method": "GET",
+        "purpose": "站点列表（线路站序 + 换乘站标记，前端下拉）",
+        "status": "done"
+      },
+      {
+        "path": "/api/last-train",
+        "method": "GET",
+        "purpose": "单段末班车查询 + 坑人车次告警（列车级校验）",
+        "status": "done"
+      },
+      {
+        "path": "/api/journey",
+        "method": "GET",
+        "purpose": "换乘路径校验（目标车次锁定反推，可传 via 指定换乘站）",
+        "status": "done"
+      },
+      {
+        "path": "/api/plan/options",
+        "method": "GET",
+        "purpose": "出行偏好方案对比（安全优先/用时最短/换乘最少/避开拥挤）",
+        "status": "done"
+      },
+      {
+        "path": "/api/station/info",
+        "method": "GET",
+        "purpose": "车站详情（首末班真实时刻 + 出口/设施/拥挤度/夜间接驳）",
+        "status": "done"
+      },
+      {
+        "path": "/api/fare",
+        "method": "GET",
+        "purpose": "票价估算（站序里程折算，跨线自动选中转站）",
+        "status": "done"
+      },
+      {
+        "path": "/api/announcements",
+        "method": "GET",
+        "purpose": "运营公告",
+        "status": "done"
+      },
+      {
+        "path": "/api/lostfound",
+        "method": "GET",
+        "purpose": "失物招领指引",
+        "status": "done"
+      },
+      {
+        "path": "/api/latest-departure",
+        "method": "GET",
+        "purpose": "最晚出发时间反推（低可信自动加保守余量）",
+        "status": "done"
+      },
+      {
+        "path": "/api/fallback",
+        "method": "GET",
+        "purpose": "赶不上末班车时的兜底方案（压缩余量 / 邻近站 / 打车估算）",
+        "status": "done"
+      },
+      {
+        "path": "/api/data/quality",
+        "method": "GET",
+        "purpose": "时刻表数据集体检（REAL / DERIVED / ESTIMATED 构成）",
+        "status": "done"
+      },
+      {
+        "path": "/api/trip/{trip_id}",
+        "method": "GET",
+        "purpose": "单趟车次完整停靠序列明细",
+        "status": "done"
+      },
+      {
+        "path": "/api/routes",
+        "method": "GET",
+        "purpose": "线路列表（含起终点与正规终点）",
+        "status": "done"
+      },
+      {
+        "path": "/api/trips",
+        "method": "GET",
+        "purpose": "车次目录（辅助接口）",
+        "status": "done"
+      },
+      {
+        "path": "/api/health",
+        "method": "GET",
+        "purpose": "服务健康检查",
+        "status": "done"
+      },
+      {
+        "path": "/api/stats/trap-trips",
+        "method": "GET",
+        "purpose": "坑人车次统计（B 端，全网络 17 线）",
+        "status": "done"
+      },
+      {
+        "path": "/api/stats/hot-queries",
+        "method": "GET",
+        "purpose": "热门查询 TopN（MongoDB 聚合）",
+        "status": "done"
+      },
+      {
+        "path": "/api/stats/risk-report",
+        "method": "GET",
+        "purpose": "查询日志聚类 + 自然语言运营风险周报（AI 赋能）",
+        "status": "done"
+      },
+      {
+        "path": "/api/ai/chat",
+        "method": "GET/POST",
+        "purpose": "对话式出行问答助手（意图解析 + 接口编排）",
+        "status": "done"
+      },
+      {
+        "path": "/api/model/info",
+        "method": "GET",
+        "purpose": "模型信息与特征工程说明",
+        "status": "done"
+      },
+      {
+        "path": "/api/model/selftest",
+        "method": "GET",
+        "purpose": "Java 与 Python 特征一致性自检",
+        "status": "done"
+      },
+      {
+        "path": "/api/model/reload",
+        "method": "POST",
+        "purpose": "数据管线重跑后热更新模型与缓存",
+        "status": "done"
+      },
+      {
+        "path": "/api/predict/success-rate",
+        "method": "POST",
+        "purpose": "S1 赶车成功率智能预测（LR+Isotonic 校准，含风险归因）",
+        "status": "done"
+      },
+      {
+        "path": "/api/predict/optimal-departure",
+        "method": "GET",
+        "purpose": "S1 最优出发时刻推荐",
+        "status": "done"
+      },
+      {
+        "path": "/api/predict/attribution",
+        "method": "GET",
+        "purpose": "S1 风险归因分解",
+        "status": "done"
+      },
+      {
+        "path": "/api/predict/model-status",
+        "method": "GET",
+        "purpose": "S1 预测模型版本/AUC/ECE 分层评估与漂移状态",
+        "status": "done"
+      },
+      {
+        "path": "/api/boarding-window/action",
+        "method": "POST",
+        "purpose": "闭环动作受理落库（叫车/站务/推送）",
+        "status": "done"
+      },
+      {
+        "path": "/api/boarding-window/actions",
+        "method": "GET",
+        "purpose": "闭环动作流水回查（含状态与反馈结果）",
+        "status": "done"
+      },
+      {
+        "path": "/api/boarding-window/action/{actionNo}/status",
+        "method": "PUT",
+        "purpose": "闭环动作状态流转 ACCEPTED→COMPLETED→FEEDBACK",
+        "status": "done"
+      },
+      {
+        "path": "/api/feedback",
+        "method": "POST",
+        "purpose": "乘车结果回流（可用于闭环动作 FEEDBACK 关联）",
+        "status": "done"
+      },
+      {
+        "path": "/api/profile/timeline",
+        "method": "GET",
+        "purpose": "C1 出行档案历史时间线（查询/动作/反馈）",
+        "status": "done"
+      },
+      {
+        "path": "/api/profile/summary",
+        "method": "GET",
+        "purpose": "C1 出行统计摘要",
+        "status": "done"
+      },
+      {
+        "path": "/api/settings/preferences",
+        "method": "GET/PUT",
+        "purpose": "D1 偏好设置读写",
+        "status": "done"
+      },
+      {
+        "path": "/api/feedback/submit",
+        "method": "POST",
+        "purpose": "D3 系统意见反馈提交",
+        "status": "done"
+      },
+      {
+        "path": "/api/lf/official",
+        "method": "GET",
+        "purpose": "官网官方失物招领实时抓取（30分钟缓存+降级快照）",
+        "status": "done"
+      },
+      {
+        "path": "/api/user/reminders",
+        "method": "GET/POST",
+        "purpose": "出门提醒增删查（MySQL 持久化 + Service Worker 后台通知）",
+        "status": "done"
+      },
+      {
+        "path": "/api/user/favorites",
+        "method": "GET/POST/DELETE",
+        "purpose": "常用路线收藏（MySQL 持久化 + 本地降级）",
+        "status": "done"
+      },
+      {
+        "path": "/api/reminders/status",
+        "method": "GET",
+        "purpose": "O4 提醒后台扫描器状态与可达边界（可传 deviceId）",
+        "status": "done"
+      },
+      {
+        "path": "/api/reminders/due",
+        "method": "GET",
+        "purpose": "O4 拉取待推送提醒队列（Service Worker 后台）",
+        "status": "done"
+      },
+      {
+        "path": "/api/reminders/due/ack",
+        "method": "POST",
+        "purpose": "O4 确认提醒推送并标记当天已触发",
+        "status": "done"
+      }
+    ]
+  },
+  "P0_1": {
+    "A1_生成乘车窗口并登记行动": [
+      {
+        "stage": "发起",
+        "ts": "2026-12-24 14:45:25",
+        "method": "GET",
+        "path": "/api/boarding-window?from=%E6%98%A5%E7%86%99%E8%B7%AF&to=%E7%8A%80%E6%B5%A6&time=22:30",
+        "ms": 12.5,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "from": "春熙路",
+          "to": "犀浦",
+          "status": "OK",
+          "pBoard": 0.676,
+          "pBoardPct": 68,
+          "level": "medium",
+          "actionSeconds": 3060,
+          "actionMinutes": 51.0,
+          "latestBoard": "23:32",
+          "baseBoard": "23:32",
+          "leaveHome": "23:21",
+          "recommendedExit": "A",
+          "decision": "从 A 口进站，约 8.0 分钟到站台；23:32 发车（L20239），00:10 到达。",
+          "tripId": "L20239",
+          "arriveTime": "00:10",
+          "serviceProb": 0.88317,
+          "crowd": 47,
+          "crowdLevel": "正常",
+          "profile": "normal",
+          "delayMinutes": 0,
+          "effectiveWalkMinutes": 8.0,
+          "effectiveBufferMinutes": 3,
+          "bufferDynamicAdd": 1,
+          "bufferBasis": "基础缓冲 2 分钟 + 动态保守补偿 1 分钟（换乘站线路数 / 天气），安全方向只增不减",
+          "fallbackOptions": [],
+          "fallbackMessage": "按当前假设仍赶得上，无需兜底方案；赶不上后将自动计算",
+          "dataBasis": {
+            "time": "REAL",
+            "trip": "REAL",
+            "serviceProb": "REAL_MODEL",
+            "crowd": "SIMULATED",
+            "delay": "DEFAULT_0",
+            "profile": "DEFAULT_NORMAL"
+          },
+          "disclaimer": "登车概率为推演值，非官方承诺；时刻与车次经真实列车级校验，拥挤与延误为模拟/输入信号。"
+        },
+        "msg": null
+      },
+      {
+        "stage": "处理",
+        "ts": "2026-12-24 14:45:25",
+        "method": "POST",
+        "path": "/api/boarding-window/action",
+        "ms": 13.2,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "actionNo": "PUSH-20261224-000007",
+          "actionType": "push",
+          "status": "ACCEPTED",
+          "detail": "P0-1 验收实测",
+          "acceptedAt": "2026-12-24 14:45:25",
+          "note": "已真实写入 MySQL 动作流水表；尚未对接第三方平台，当前为业务受理状态。",
+          "receipt": {
+            "fulfillmentCode": "ACCEPTED",
+            "disclaimer": "业务受理回执；非第三方真实下单，可通过 GET /api/boarding-window/actions 凭设备回查。",
+            "receiptNo": "PUSH-20261224-000007",
+            "acceptedAt": "2026-12-24 14:45:25"
+          }
+        },
+        "msg": null
+      },
+      {
+        "stage": "结果",
+        "ts": "2026-12-24 14:45:25",
+        "method": "GET",
+        "path": "/api/boarding-window/actions?deviceId=p0-verify-20261224&limit=10",
+        "ms": 9.1,
+        "http": 200,
+        "status": 0,
+        "data": [
+          {
+            "actionNo": "PUSH-20261224-000007",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "ACCEPTED",
+            "createdAt": "2026-12-24 14:45:25"
+          },
+          {
+            "actionNo": "PUSH-20261224-000006",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:59",
+            "updatedAt": "2026-12-24 14:44:59"
+          },
+          {
+            "actionNo": "PUSH-20261224-000005",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:46",
+            "updatedAt": "2026-12-24 14:44:46"
+          },
+          {
+            "actionNo": "PUSH-20261224-000004",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:31",
+            "updatedAt": "2026-12-24 14:44:31"
+          },
+          {
+            "actionNo": "PUSH-20261224-000003",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:17",
+            "updatedAt": "2026-12-24 14:44:17"
+          },
+          {
+            "actionNo": "PUSH-20261224-000002",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:43:56",
+            "updatedAt": "2026-12-24 14:43:56"
+          },
+          {
+            "actionNo": "PUSH-20261224-000001",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:43:43",
+            "updatedAt": "2026-12-24 14:43:43"
+          }
+        ],
+        "msg": null
+      },
+      {
+        "stage": "状态流转",
+        "ts": "2026-12-24 14:45:25",
+        "method": "PUT",
+        "path": "/api/boarding-window/action/PUSH-20261224-000007/status",
+        "ms": 12.5,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "actionNo": "PUSH-20261224-000007",
+          "from": "ACCEPTED",
+          "status": "COMPLETED",
+          "feedbackResult": null,
+          "updatedAt": "2026-12-24 14:45:25",
+          "note": "状态已真实写入 MySQL；平台未对接第三方，COMPLETED 表示用户/运营确认完成。"
+        },
+        "msg": null
+      },
+      {
+        "stage": "回查",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/boarding-window/actions?deviceId=p0-verify-20261224&limit=10",
+        "ms": 29.4,
+        "http": 200,
+        "status": 0,
+        "data": [
+          {
+            "actionNo": "PUSH-20261224-000007",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "COMPLETED",
+            "createdAt": "2026-12-24 14:45:25",
+            "updatedAt": "2026-12-24 14:45:25"
+          },
+          {
+            "actionNo": "PUSH-20261224-000006",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:59",
+            "updatedAt": "2026-12-24 14:44:59"
+          },
+          {
+            "actionNo": "PUSH-20261224-000005",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:46",
+            "updatedAt": "2026-12-24 14:44:46"
+          },
+          {
+            "actionNo": "PUSH-20261224-000004",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:31",
+            "updatedAt": "2026-12-24 14:44:31"
+          },
+          {
+            "actionNo": "PUSH-20261224-000003",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:44:17",
+            "updatedAt": "2026-12-24 14:44:17"
+          },
+          {
+            "actionNo": "PUSH-20261224-000002",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:43:56",
+            "updatedAt": "2026-12-24 14:43:56"
+          },
+          {
+            "actionNo": "PUSH-20261224-000001",
+            "actionType": "push",
+            "from": "春熙路",
+            "to": "犀浦",
+            "tripId": "L20239",
+            "pBoard": 0,
+            "detail": "P0-1 验收实测",
+            "status": "FEEDBACK",
+            "feedbackResult": "caught",
+            "createdAt": "2026-12-24 14:43:43",
+            "updatedAt": "2026-12-24 14:43:43"
+          }
+        ],
+        "msg": null
+      }
+    ],
+    "A2_回填乘车结果并查看校准提醒": [
+      {
+        "stage": "发起",
+        "ts": "2026-12-24 14:45:26",
+        "method": "POST",
+        "path": "/api/feedback",
+        "ms": 14.3,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "feedbackNo": "FB-20261224-000007",
+          "result": "caught",
+          "submittedAt": "2026-12-24 14:45:26",
+          "linkedActionNo": "PUSH-20261224-000007",
+          "note": "真实结果已写入 MySQL；将用于模型校准与效果验证。"
+        },
+        "msg": null
+      },
+      {
+        "stage": "结果_汇总",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/feedback/summary",
+        "ms": 19.7,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "total": 38,
+          "caught": 36,
+          "missed": 2,
+          "rate": 94.7,
+          "reasons": [
+            {
+              "reason": "自动化测试",
+              "cnt": 15
+            },
+            {
+              "reason": "P0-1 验收实测",
+              "cnt": 7
+            },
+            {
+              "reason": "预测准确",
+              "cnt": 6
+            },
+            {
+              "reason": "进站排队久",
+              "cnt": 1
+            },
+            {
+              "reason": "UI验收",
+              "cnt": 1
+            }
+          ],
+          "calibration": [
+            {
+              "bucket": "high(80-100)",
+              "cnt": 5,
+              "caught": 5,
+              "avgPredicted": 80.0,
+              "actualRate": 100.0
+            },
+            {
+              "bucket": "low(0-49)",
+              "cnt": 7,
+              "caught": 7,
+              "avgPredicted": 0.0,
+              "actualRate": 100.0
+            },
+            {
+              "bucket": "mid(50-79)",
+              "cnt": 7,
+              "caught": 6,
+              "avgPredicted": 78.0,
+              "actualRate": 85.7
+            }
+          ],
+          "trend": [
+            {
+              "day": "2026-12-17",
+              "cnt": 8,
+              "caught": 6
+            },
+            {
+              "day": "2026-12-21",
+              "cnt": 16,
+              "caught": 16
+            },
+            {
+              "day": "2026-12-23",
+              "cnt": 7,
+              "caught": 7
+            },
+            {
+              "day": "2026-12-24",
+              "cnt": 7,
+              "caught": 7
+            }
+          ],
+          "suggestion": "在「high(80-100)」档，实际赶上率比预测高 20 个百分点，该档概率偏保守，可适度上调。",
+          "basisNote": "基于用户主动回传的真实结果；样本量小于20时仅供参考，不作为模型参数调整依据。"
+        },
+        "msg": null
+      },
+      {
+        "stage": "结果_校准",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/profile/summary?deviceId=p0-verify-20261224",
+        "ms": 15.8,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "queryCount": 0,
+          "actionCount": 7,
+          "feedbackCount": 7,
+          "caughtRate": 1.0,
+          "topFrom": "春熙路",
+          "topTo": "犀浦",
+          "joinDays": 1,
+          "accuracy": {
+            "sampleCount": 7,
+            "buckets": [
+              {
+                "bucket": "low(0-49)",
+                "cnt": 7,
+                "avgPredicted": 0.0,
+                "actualRate": 100.0
+              }
+            ],
+            "avgPredicted": 0.0,
+            "avgActual": 100.0,
+            "basis": "REAL",
+            "basisNote": "基于本人 7 条真实反馈，样本不足 20 条仅供个人参考，不作为模型调参依据。"
+          }
+        },
+        "msg": null
+      },
+      {
+        "stage": "回查",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/feedback/mine?deviceId=p0-verify-20261224&limit=10",
+        "ms": 6.6,
+        "http": 200,
+        "status": 0,
+        "data": [
+          {
+            "feedbackNo": "FB-20261224-000007",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:45:26"
+          },
+          {
+            "feedbackNo": "FB-20261224-000006",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:44:59"
+          },
+          {
+            "feedbackNo": "FB-20261224-000005",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:44:46"
+          },
+          {
+            "feedbackNo": "FB-20261224-000004",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:44:31"
+          },
+          {
+            "feedbackNo": "FB-20261224-000003",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:44:17"
+          },
+          {
+            "feedbackNo": "FB-20261224-000002",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:43:56"
+          },
+          {
+            "feedbackNo": "FB-20261224-000001",
+            "from": "春熙路",
+            "to": "犀浦",
+            "result": "caught",
+            "reason": "P0-1 验收实测",
+            "tripId": "",
+            "pBoard": 0,
+            "queryDate": "",
+            "createdAt": "2026-12-24 14:43:43"
+          }
+        ],
+        "msg": null
+      }
+    ],
+    "B1_获取运营公告与天气提示": [
+      {
+        "stage": "发起_公告",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/announcements",
+        "ms": 16.7,
+        "http": 200,
+        "status": 0,
+        "data": [
+          {
+            "type": "新线开通",
+            "title": "市域（郊）铁路成眉线，全线贯通！",
+            "date": "2026-11-23",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/141054.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "官方消息",
+            "title": "成都交通高级技工学校关于网络虚假招录信息的声明",
+            "date": "2026-10-23",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/138864.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "官方消息",
+            "title": "180亿！重磅发布！",
+            "date": "2026-10-20",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/138324.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "新线开通",
+            "title": "地下区间全部贯通！成眉线进度刷新！",
+            "date": "2026-10-14",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/137944.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "运营信息",
+            "title": "4105.16万人次！成都轨道交通国庆假期 “热力图”出炉！",
+            "date": "2026-10-09",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/137494.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "官方消息",
+            "title": "成都地铁行李寄存再扩容！新增至25座车站，年内将覆盖超百个...",
+            "date": "2026-09-29",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/137294.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          }
+        ],
+        "msg": null
+      },
+      {
+        "stage": "处理_天气",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/weather",
+        "ms": 4.1,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "text": "🌫 雾霾 11℃",
+          "emoji": "🌫",
+          "desc": "雾霾",
+          "temp": 11,
+          "tempMin": 5,
+          "tempMax": 11,
+          "tempRange": "5–11℃",
+          "code": 45,
+          "tip": "有雾，能见度较低，注意出行安全。",
+          "city": "成都",
+          "located": false,
+          "basis": "REAL",
+          "basisNote": "成都实况来自wttr.in 公共气象接口（近实时），为近实时观测值。",
+          "updatedAt": "2026-12-24 14:42:48",
+          "stale": false
+        },
+        "msg": null
+      },
+      {
+        "stage": "结果_服务状态",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/service/status",
+        "ms": 2.8,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "chip": "地铁运营中 · 末班车服务在线",
+          "detail": "当前处于常规运营时段（06:00–23:30），距全网参考收车约 524 分钟。具体线路末班时刻请以查询结果为准。",
+          "inService": true,
+          "now": "14:45",
+          "date": "2026-12-24",
+          "open": "06:00",
+          "close": "23:30",
+          "basis": "SCHEDULE_RULE",
+          "basisNote": "运营状态按全网参考时段（06:00–23:30）结合当前时刻计算，非实时调度信号；精确末班时刻以 /api/last-train 结果为准。"
+        },
+        "msg": null
+      },
+      {
+        "stage": "回查_公告",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/announcements",
+        "ms": 25.3,
+        "http": 200,
+        "status": 0,
+        "data": [
+          {
+            "type": "新线开通",
+            "title": "市域（郊）铁路成眉线，全线贯通！",
+            "date": "2026-11-23",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/141054.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "官方消息",
+            "title": "成都交通高级技工学校关于网络虚假招录信息的声明",
+            "date": "2026-10-23",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/138864.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "官方消息",
+            "title": "180亿！重磅发布！",
+            "date": "2026-10-20",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/138324.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "新线开通",
+            "title": "地下区间全部贯通！成眉线进度刷新！",
+            "date": "2026-10-14",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/137944.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "运营信息",
+            "title": "4105.16万人次！成都轨道交通国庆假期 “热力图”出炉！",
+            "date": "2026-10-09",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/137494.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          },
+          {
+            "type": "官方消息",
+            "title": "成都地铁行李寄存再扩容！新增至25座车站，年内将覆盖超百个...",
+            "date": "2026-09-29",
+            "summary": "官网最新发布，点击“查看官网原文”核对全文。",
+            "url": "https://www.chengdurail.com/info/1151/137294.htm",
+            "basis": "REAL_LIVE",
+            "sourceNote": "来源：成都轨道集团官网实时抓取 · 更新于 2026-12-24 14:42:48 · 以官网原文为准"
+          }
+        ],
+        "msg": null
+      }
+    ]
+  },
+  "P0_3": {
+    "chain": [
+      {
+        "stage": "状态自检",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/reminders/status?deviceId=p0-verify-20261224",
+        "ms": 4.6,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "schedulerEnabled": true,
+          "lastEnqueued": 0,
+          "pendingCount": 0,
+          "notifyTypes": [
+            "出门提醒",
+            "到站提醒"
+          ],
+          "reachability": "页面关闭但浏览器仍运行时由 Service Worker 后台通知触达；浏览器进程完全退出后纯 Web 无法保证触达（平台限制）。",
+          "note": "服务端每30秒扫描进入出门前10分钟窗口的提醒并入队；Service Worker 后台拉取后弹系统通知并 ack。"
+        },
+        "msg": null
+      },
+      {
+        "stage": "设置提醒",
+        "ts": "2026-12-24 14:45:26",
+        "method": "POST",
+        "path": "/api/user/reminders?deviceId=p0-verify-20261224&from=%E6%98%A5%E7%86%99%E8%B7%AF&to=%E7%8A%80%E6%B5%A6&leaveTime=23:21",
+        "ms": 33.6,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "msg": "已添加提醒"
+        },
+        "msg": null
+      },
+      {
+        "stage": "提醒列表",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/user/reminders?deviceId=p0-verify-20261224",
+        "ms": 6.1,
+        "http": 200,
+        "status": 0,
+        "data": [
+          {
+            "id": 19,
+            "from": "春熙路",
+            "to": "犀浦",
+            "leaveTime": "23:21",
+            "createdAt": "2026-12-24 14:45:26"
+          }
+        ],
+        "msg": null
+      },
+      {
+        "stage": "拉取待推送队列",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/reminders/due?deviceId=p0-verify-20261224",
+        "ms": 20.8,
+        "http": 200,
+        "status": 0,
+        "data": [],
+        "msg": null
+      }
+    ]
+  },
+  "P0_4": {
+    "chain": [
+      {
+        "stage": "发起_注册",
+        "ts": "2026-12-24 14:45:26",
+        "method": "POST",
+        "path": "/api/account/register?provider=phone&identifier=13914452688&password=Verify@2026&nickname=P0%E9%AA%8C%E6%94%B6",
+        "ms": 43.0,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "id": 13,
+          "provider": "phone",
+          "identifier": "139****2688",
+          "nickname": "P0验收",
+          "avatar": null
+        },
+        "msg": null
+      },
+      {
+        "stage": "发起_登录",
+        "ts": "2026-12-24 14:45:26",
+        "method": "POST",
+        "path": "/api/account/login?provider=phone&identifier=13914452688&password=Verify@2026&deviceId=p0-verify-20261224",
+        "ms": 24.7,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "id": 13,
+          "provider": "phone",
+          "identifier": "139****2688",
+          "nickname": "P0验收",
+          "avatar": null,
+          "token": "49b13fdc3c714296bf46a847160b99e94b939e2b28bb414187f990ed6b5647cc"
+        },
+        "msg": null
+      },
+      {
+        "stage": "发起_失物指引",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/lostfound",
+        "ms": 23.7,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "steps": [
+            "回忆并记录丢失位置：线路、车站、车厢编号或列车方向",
+            "就近前往车站客服中心现场登记寻物信息",
+            "通过地铁官方 App / 官方渠道提交线上寻物申请，与各站登记信息比对",
+            "贵重物品（证件、大额财物）建议同步向警方报案"
+          ],
+          "note": "流程为通用指引，受理渠道与保管期限以所在城市地铁官方公布为准。",
+          "basis": "SIMULATED"
+        },
+        "msg": null
+      },
+      {
+        "stage": "处理_官方失物",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/lf/official",
+        "ms": 15.5,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "items": [
+            {
+              "title": "【官方】校园卡",
+              "pickplace": "机车厂",
+              "picktime": "2026-12-24 14:35:24",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "石油大学",
+              "picktime": "2026-12-24 14:31:04",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】现金",
+              "pickplace": "二江寺",
+              "picktime": "2026-12-24 14:29:18",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】一串钥匙",
+              "pickplace": "石油大学",
+              "picktime": "2026-12-24 14:29:06",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】一只黑蓝色手套（带英文字母）",
+              "pickplace": "永丰",
+              "picktime": "2026-12-24 14:28:44",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】红领巾",
+              "pickplace": "高升桥",
+              "picktime": "2026-12-24 14:28:36",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】文件袋（租车订单）",
+              "pickplace": "崔家店",
+              "picktime": "2026-12-24 14:27:50",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】医药",
+              "pickplace": "瓦窑滩",
+              "picktime": "2026-12-24 14:26:51",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手机",
+              "pickplace": "中医大省医院",
+              "picktime": "2026-12-24 14:25:49",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】白色口袋内有食物",
+              "pickplace": "韦家碾",
+              "picktime": "2026-12-24 14:25:29",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】帽子",
+              "pickplace": "武青南路",
+              "picktime": "2026-12-24 14:24:04",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】帽子",
+              "pickplace": "桂龙路",
+              "picktime": "2026-12-24 14:20:18",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】文件袋（内有平面图）",
+              "pickplace": "金融城东",
+              "picktime": "2026-12-24 14:14:13",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】贝雷帽",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:12:24",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】身份证(010x)",
+              "pickplace": "金融城东",
+              "picktime": "2026-12-24 14:12:08",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】灰色手套",
+              "pickplace": "蓉2号线成都西站",
+              "picktime": "2026-12-24 14:11:56",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】儿童手表",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:11:42",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】粉色围巾",
+              "pickplace": "蓉2号线成都西站",
+              "picktime": "2026-12-24 14:11:20",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】身份证（6721）",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:10:56",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】挂件玩偶",
+              "pickplace": "益州大道",
+              "picktime": "2026-12-24 14:10:28",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】毛线帽",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:10:19",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】保温杯",
+              "pickplace": "双桥路",
+              "picktime": "2026-12-24 14:09:14",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】1个白色塑料袋",
+              "pickplace": "茶店子客运站",
+              "picktime": "2026-12-24 14:08:50",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】鞋",
+              "pickplace": "锦城广场东",
+              "picktime": "2026-12-24 14:08:34",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】玩偶",
+              "pickplace": "西南财大",
+              "picktime": "2026-12-24 14:02:40",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】雨伞",
+              "pickplace": "双店路",
+              "picktime": "2026-12-24 13:59:44",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】钥匙",
+              "pickplace": "双店路",
+              "picktime": "2026-12-24 13:59:07",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】围脖",
+              "pickplace": "五津",
+              "picktime": "2026-12-24 13:58:37",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】线帽",
+              "pickplace": "三瓦窑",
+              "picktime": "2026-12-24 13:58:25",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】耳机",
+              "pickplace": "成都西站",
+              "picktime": "2026-12-24 13:58:03",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】粉色口袋内有零食等",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:56:03",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】墨镜",
+              "pickplace": "成都医学院",
+              "picktime": "2026-12-24 13:56:01",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】纱巾",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:54:47",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】热狗玩偶",
+              "pickplace": "成都医学院",
+              "picktime": "2026-12-24 13:54:22",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】天府通卡（8126）",
+              "pickplace": "犀浦",
+              "picktime": "2026-12-24 13:54:09",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】袋子内有手机",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:54:03",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "成都西站",
+              "picktime": "2026-12-24 13:53:54",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】毛线帽",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:53:54",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】贝雷帽",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:53:35",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】保温杯",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:52:56",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:52:45",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "蓝家店",
+              "picktime": "2026-12-24 13:52:44",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】保温杯",
+              "pickplace": "成都医学院",
+              "picktime": "2026-12-24 13:52:33",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】黑色袋子内有凳子",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:52:22",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】天府通卡",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:50:55",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】耳机仓",
+              "pickplace": "蓝家店",
+              "picktime": "2026-12-24 13:50:30",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】身份证(7011)",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:50:05",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】绿色饭袋",
+              "pickplace": "科学城",
+              "picktime": "2026-12-24 13:49:38",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】毛线帽子",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:49:16",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】天府通老年卡（0039）",
+              "pickplace": "锦城大道",
+              "picktime": "2026-12-24 13:47:39",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            }
+          ],
+          "count": 50,
+          "basis": "REAL_LIVE",
+          "source": "成都轨道集团官网实时抓取",
+          "updatedAt": "2026-12-24 14:43:43",
+          "note": "数据来自成都轨道集团官网失物招领栏目，点击可前往官网核对详情；领取请以官网与车站工作人员核对为准。",
+          "hotline": "028-61638000"
+        },
+        "msg": null
+      },
+      {
+        "stage": "处理_论坛频道",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/lf/channels",
+        "ms": 20.5,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "channels": [
+            {
+              "key": "1",
+              "name": "1号线",
+              "color": "#222A8C",
+              "members": 3,
+              "joined": false
+            },
+            {
+              "key": "2",
+              "name": "2号线",
+              "color": "#EB5A35",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "3",
+              "name": "3号线",
+              "color": "#D5006A",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "4",
+              "name": "4号线",
+              "color": "#00AA58",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "5",
+              "name": "5号线",
+              "color": "#a23e92",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "6",
+              "name": "6号线",
+              "color": "#BE7331",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "7",
+              "name": "7号线",
+              "color": "#6DC6D6",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "8",
+              "name": "8号线",
+              "color": "#A6C214",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "9",
+              "name": "9号线",
+              "color": "#F1AD17",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "10",
+              "name": "10号线",
+              "color": "#0050A3",
+              "members": 1,
+              "joined": false
+            },
+            {
+              "key": "13",
+              "name": "13号线",
+              "color": "#CAAC1C",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "17",
+              "name": "17号线",
+              "color": "#87E0AA",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "18",
+              "name": "18号线",
+              "color": "#006268",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "19",
+              "name": "19号线",
+              "color": "#93A0FE",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "27",
+              "name": "27号线",
+              "color": "#0097CE",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "30",
+              "name": "30号线",
+              "color": "#F97695",
+              "members": 0,
+              "joined": false
+            },
+            {
+              "key": "S3",
+              "name": "S3线",
+              "color": "#9d9d9e",
+              "members": 0,
+              "joined": false
+            }
+          ],
+          "loggedIn": true,
+          "verified": false,
+          "realname": null
+        },
+        "msg": null
+      },
+      {
+        "stage": "处理_实名登记",
+        "ts": "2026-12-24 14:45:26",
+        "method": "POST",
+        "path": "/api/lf/verify?realName=%E6%B5%8B%E8%AF%95%E7%94%A8%E6%88%B7&idNo=51010119900101123X",
+        "ms": 35.0,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "realName": "测试用户",
+          "idNoMasked": "510101********123X",
+          "basis": "SIMULATED"
+        },
+        "msg": null
+      },
+      {
+        "stage": "处理_加入线路",
+        "ts": "2026-12-24 14:45:26",
+        "method": "POST",
+        "path": "/api/lf/join?line=1",
+        "ms": 31.3,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "lineKey": "1",
+          "joined": true
+        },
+        "msg": null
+      },
+      {
+        "stage": "结果_线路失物消息",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/lf/messages?line=1&limit=20",
+        "ms": 21.4,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "messages": [],
+          "userId": 13,
+          "lastId": 0
+        },
+        "msg": null
+      },
+      {
+        "stage": "回查_官方失物",
+        "ts": "2026-12-24 14:45:26",
+        "method": "GET",
+        "path": "/api/lf/official",
+        "ms": 3.4,
+        "http": 200,
+        "status": 0,
+        "data": {
+          "items": [
+            {
+              "title": "【官方】校园卡",
+              "pickplace": "机车厂",
+              "picktime": "2026-12-24 14:35:24",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "石油大学",
+              "picktime": "2026-12-24 14:31:04",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】现金",
+              "pickplace": "二江寺",
+              "picktime": "2026-12-24 14:29:18",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】一串钥匙",
+              "pickplace": "石油大学",
+              "picktime": "2026-12-24 14:29:06",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】一只黑蓝色手套（带英文字母）",
+              "pickplace": "永丰",
+              "picktime": "2026-12-24 14:28:44",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】红领巾",
+              "pickplace": "高升桥",
+              "picktime": "2026-12-24 14:28:36",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】文件袋（租车订单）",
+              "pickplace": "崔家店",
+              "picktime": "2026-12-24 14:27:50",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】医药",
+              "pickplace": "瓦窑滩",
+              "picktime": "2026-12-24 14:26:51",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手机",
+              "pickplace": "中医大省医院",
+              "picktime": "2026-12-24 14:25:49",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】白色口袋内有食物",
+              "pickplace": "韦家碾",
+              "picktime": "2026-12-24 14:25:29",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】帽子",
+              "pickplace": "武青南路",
+              "picktime": "2026-12-24 14:24:04",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】帽子",
+              "pickplace": "桂龙路",
+              "picktime": "2026-12-24 14:20:18",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】文件袋（内有平面图）",
+              "pickplace": "金融城东",
+              "picktime": "2026-12-24 14:14:13",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】贝雷帽",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:12:24",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】身份证(010x)",
+              "pickplace": "金融城东",
+              "picktime": "2026-12-24 14:12:08",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】灰色手套",
+              "pickplace": "蓉2号线成都西站",
+              "picktime": "2026-12-24 14:11:56",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】儿童手表",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:11:42",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】粉色围巾",
+              "pickplace": "蓉2号线成都西站",
+              "picktime": "2026-12-24 14:11:20",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】身份证（6721）",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:10:56",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】挂件玩偶",
+              "pickplace": "益州大道",
+              "picktime": "2026-12-24 14:10:28",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】毛线帽",
+              "pickplace": "天府机场北",
+              "picktime": "2026-12-24 14:10:19",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】保温杯",
+              "pickplace": "双桥路",
+              "picktime": "2026-12-24 14:09:14",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】1个白色塑料袋",
+              "pickplace": "茶店子客运站",
+              "picktime": "2026-12-24 14:08:50",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】鞋",
+              "pickplace": "锦城广场东",
+              "picktime": "2026-12-24 14:08:34",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】玩偶",
+              "pickplace": "西南财大",
+              "picktime": "2026-12-24 14:02:40",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】雨伞",
+              "pickplace": "双店路",
+              "picktime": "2026-12-24 13:59:44",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】钥匙",
+              "pickplace": "双店路",
+              "picktime": "2026-12-24 13:59:07",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】围脖",
+              "pickplace": "五津",
+              "picktime": "2026-12-24 13:58:37",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】线帽",
+              "pickplace": "三瓦窑",
+              "picktime": "2026-12-24 13:58:25",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】耳机",
+              "pickplace": "成都西站",
+              "picktime": "2026-12-24 13:58:03",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】粉色口袋内有零食等",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:56:03",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】墨镜",
+              "pickplace": "成都医学院",
+              "picktime": "2026-12-24 13:56:01",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】纱巾",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:54:47",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】热狗玩偶",
+              "pickplace": "成都医学院",
+              "picktime": "2026-12-24 13:54:22",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】天府通卡（8126）",
+              "pickplace": "犀浦",
+              "picktime": "2026-12-24 13:54:09",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】袋子内有手机",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:54:03",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "成都西站",
+              "picktime": "2026-12-24 13:53:54",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】毛线帽",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:53:54",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】贝雷帽",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:53:35",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】保温杯",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:52:56",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:52:45",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】手套",
+              "pickplace": "蓝家店",
+              "picktime": "2026-12-24 13:52:44",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】保温杯",
+              "pickplace": "成都医学院",
+              "picktime": "2026-12-24 13:52:33",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】黑色袋子内有凳子",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:52:22",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】天府通卡",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:50:55",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】耳机仓",
+              "pickplace": "蓝家店",
+              "picktime": "2026-12-24 13:50:30",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】身份证(7011)",
+              "pickplace": "武侯大道",
+              "picktime": "2026-12-24 13:50:05",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】绿色饭袋",
+              "pickplace": "科学城",
+              "picktime": "2026-12-24 13:49:38",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】毛线帽子",
+              "pickplace": "龙泉驿",
+              "picktime": "2026-12-24 13:49:16",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            },
+            {
+              "title": "【官方】天府通老年卡（0039）",
+              "pickplace": "锦城大道",
+              "picktime": "2026-12-24 13:47:39",
+              "status": "未领取",
+              "date": "2026-12-24",
+              "url": "https://www.chengdurail.com/kf_swl.jsp?urltype=tree.TreeTempUrl&wbtreeid=1791",
+              "basis": "REAL_LIVE",
+              "sourceNote": "来源：成都轨道集团官网失物招领栏目 · 更新于 2026-12-24 14:43:43 · 以官网原文为准"
+            }
+          ],
+          "count": 50,
+          "basis": "REAL_LIVE",
+          "source": "成都轨道集团官网实时抓取",
+          "updatedAt": "2026-12-24 14:43:43",
+          "note": "数据来自成都轨道集团官网失物招领栏目，点击可前往官网核对详情；领取请以官网与车站工作人员核对为准。",
+          "hotline": "028-61638000"
+        },
+        "msg": null
+      }
+    ],
+    "tokenUsed": true
+  }
+}

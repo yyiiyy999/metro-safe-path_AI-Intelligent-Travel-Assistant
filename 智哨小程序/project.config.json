@@ -1,0 +1,17 @@
+{
+  "description": "智哨出行 · 城市轨道交通末班车安全智能预警系统（微信小程序，复用现有 Spring Boot 后端）",
+  "packOptions": { "ignore": [] },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "bigPackageSizeSupport": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "zhishao-miniprogram",
+  "condition": {}
+}

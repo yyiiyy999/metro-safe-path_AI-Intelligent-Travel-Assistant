@@ -1,0 +1,86 @@
+<view class="wrap">
+  <!-- 账号 -->
+  <view class="hero">
+    <view class="row between">
+      <view>
+        <view class="h1">{{user ? user.nickname : '未登录'}}</view>
+        <view class="sub">{{user ? ('手机号 ' + user.identifier) : '登录后可跨设备同步收藏与提醒'}}</view>
+      </view>
+      <button class="btn sm" style="background:rgba(255,255,255,.2);color:#fff" bindtap="onAuth">{{user ? '退出' : '登录 / 注册'}}</button>
+    </view>
+  </view>
+
+  <!-- 个人准确率 -->
+  <view class="card" wx:if="{{summary}}">
+    <view class="card-title"><view class="bar"></view>我的出行与准确率 · 数据飞轮</view>
+    <view class="grid2">
+      <view class="stat-box"><view class="big-num">{{summary.feedbackCount}}</view><view class="k">反馈次数</view></view>
+      <view class="stat-box"><view class="big-num">{{caughtRate}}</view><view class="k">实际赶上率</view></view>
+      <view class="stat-box"><view class="big-num">{{summary.actionCount}}</view><view class="k">闭环动作</view></view>
+      <view class="stat-box"><view class="big-num">{{summary.queryCount}}</view><view class="k">查询次数</view></view>
+    </view>
+    <view class="muted small" style="margin-top:12rpx" wx:if="{{summary.accuracy && summary.accuracy.note}}">{{summary.accuracy.note}}</view>
+  </view>
+
+  <!-- 出门提醒 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>出门提醒</view>
+    <view class="muted small">到点前弹系统通知，页面关闭也能提醒（浏览器需保持运行）。小程序提醒以微信订阅消息为准，需用户授权。</view>
+    <view class="row" style="gap:12rpx;margin-top:16rpx">
+      <picker mode="selector" range="{{stations}}" value="{{fromIdx}}" bindchange="onFrom" class="picker flex1">
+        <view class="{{remFrom ? '' : 'ph'}}">{{remFrom || '出发站'}}</view>
+      </picker>
+      <picker mode="selector" range="{{stations}}" value="{{toIdx}}" bindchange="onTo" class="picker flex1">
+        <view class="{{remTo ? '' : 'ph'}}">{{remTo || '到达站'}}</view>
+      </picker>
+    </view>
+    <view class="row" style="gap:12rpx;margin-top:12rpx">
+      <picker mode="time" value="{{leaveTime}}" bindchange="onLeaveTime" class="picker flex1">
+        <view>出门时刻 {{leaveTime}}</view>
+      </picker>
+      <button class="btn primary sm" bindtap="addReminder">添加</button>
+    </view>
+    <view class="divider"></view>
+    <view wx:if="{{!reminders.length}}" class="empty">暂无提醒</view>
+    <view wx:for="{{reminders}}" wx:key="id" class="item-row">
+      <view class="row between">
+        <text class="v">{{item.from}} → {{item.to}} · {{item.leaveTime}}</text>
+        <button class="btn plain sm" data-id="{{item.id}}" bindtap="delReminder">删除</button>
+      </view>
+    </view>
+    <view class="muted small" style="margin-top:10rpx">{{remindStatus}}</view>
+  </view>
+
+  <!-- 常用路线 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>常用路线收藏</view>
+    <view wx:if="{{!favorites.length}}" class="empty">暂无收藏</view>
+    <view wx:for="{{favorites}}" wx:key="id" class="item-row">
+      <view class="row between">
+        <text class="v" data-from="{{item.from}}" data-to="{{item.to}}" bindtap="useFav">{{item.from}} → {{item.to}}</text>
+        <button class="btn plain sm" data-id="{{item.id}}" bindtap="delFav">删除</button>
+      </view>
+    </view>
+    <button class="btn ghost sm block" style="margin-top:12rpx" bindtap="addCurrentFav">收藏当前查询路线</button>
+  </view>
+
+  <!-- 出行档案 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>出行档案时间线</view>
+    <view wx:if="{{!timeline.length}}" class="empty">暂无历史记录</view>
+      <view wx:for="{{timeline}}" wx:key="index" class="item-row">
+      <view class="row between"><text class="v small">{{item.title || item.type || '记录'}}</text><text class="muted small">{{item.time || item.createdAt}}</text></view>
+    </view>
+  </view>
+
+  <!-- 偏好与反馈 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>偏好与意见</view>
+    <switch checked="{{prefs.notify}}" bindchange="onNotify" color="#5B5BD6" />
+    <view class="muted small" style="margin:8rpx 0 16rpx">开启提醒通知</view>
+    <view class="row" style="gap:12rpx">
+      <input class="input flex1" placeholder="意见或建议" value="{{fbText}}" bindinput="onFbInput" />
+      <button class="btn primary sm" bindtap="submitFeedback">提交</button>
+    </view>
+  </view>
+</view>

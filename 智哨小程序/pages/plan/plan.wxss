@@ -1,0 +1,3 @@
+.opt { padding: 18rpx 0; border-bottom: 1rpx solid #E6E9F2; }
+.opt:last-child { border-bottom: none; }
+.opt-detail { margin-top: 8rpx; }

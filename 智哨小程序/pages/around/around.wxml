@@ -1,0 +1,70 @@
+<view class="wrap">
+  <!-- 站点信息 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>站点查询</view>
+    <view class="row" style="gap:16rpx">
+      <picker mode="selector" range="{{stations}}" value="{{stIdx}}" bindchange="onStation" class="picker flex1">
+        <view class="{{station ? '' : 'ph'}}">{{station || '选择车站'}}</view>
+      </picker>
+      <button class="btn primary sm" bindtap="loadStation">查询</button>
+    </view>
+    <view wx:if="{{stInfo}}" style="margin-top:16rpx">
+      <view class="row between">
+        <text class="v strong">{{stInfo.name}}</text>
+        <text class="tag brand">{{stInfo.lines.length}} 条线路</text>
+      </view>
+      <view class="divider"></view>
+      <view class="k strong">首末班</view>
+      <view wx:for="{{stInfo.firstLast}}" wx:key="index" class="small muted">
+        {{item.lineNum}} 往 {{item.headsign}}：首 {{item.firstDep}} / 末 {{item.lastDep}}
+      </view>
+      <view class="divider"></view>
+      <view class="k strong">出口与设施</view>
+      <view class="small muted">出口：{{exitText}}</view>
+      <view class="small muted">设施：{{facilityText}}</view>
+      <view class="small muted" wx:if="{{stInfo.nightLinks.length}}">夜间接驳：{{linkText}}</view>
+    </view>
+  </view>
+
+  <!-- 官方失物 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>官方失物招领
+      <text class="tag ok" style="margin-left:auto">官网实时</text>
+    </view>
+    <view class="muted small">更新于 {{official.updatedAt}} · 热线 {{official.hotline}}</view>
+    <view wx:if="{{!official.items || !official.items.length}}" class="empty">暂无官方失物记录</view>
+    <view wx:for="{{official.items}}" wx:key="index" class="item-row" data-url="{{item.url}}" bindtap="openOfficial">
+      <view class="row between">
+        <text class="v strong">{{item.title}}</text>
+        <text class="tag warn">{{item.status}}</text>
+      </view>
+      <view class="muted small">{{item.pickplace}} · {{item.picktime}}</view>
+    </view>
+  </view>
+
+  <!-- 失物互助 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>失物互助频道</view>
+    <view wx:if="{{!user}}" class="empty">
+      失物互助需登录并实名后使用
+      <button class="btn ghost sm" style="margin-top:16rpx" bindtap="goLogin">去登录 / 注册</button>
+    </view>
+    <block wx:else>
+      <view class="row" style="gap:12rpx;flex-wrap:wrap">
+        <button wx:for="{{channels}}" wx:key="key" class="btn sm {{item.joined?'ghost':'plain'}}" data-key="{{item.key}}" bindtap="joinChannel">{{item.name}}</button>
+      </view>
+      <view class="divider"></view>
+      <view class="k strong">频道消息</view>
+      <view wx:if="{{!messages.length}}" class="empty">本频道暂无消息</view>
+      <view wx:for="{{messages}}" wx:key="index" class="item-row">
+        <view class="v">{{item.content}}</view>
+        <view class="muted small">{{item.createdAt || item.kind}}</view>
+      </view>
+      <view class="row" style="gap:12rpx;margin-top:16rpx">
+        <input class="input flex1" placeholder="发布寻物/招领信息" value="{{msgText}}" bindinput="onMsgInput" />
+        <button class="btn primary sm" bindtap="sendMsg">发布</button>
+      </view>
+    </block>
+  </view>
+  <view class="muted small" style="text-align:center;padding:20rpx">官方失物以官网与车站登记为准 · 互助信息请注意隐私</view>
+</view>

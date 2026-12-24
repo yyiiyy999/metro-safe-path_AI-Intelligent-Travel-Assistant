@@ -1,0 +1,86 @@
+/* 智哨出行 · 全局样式（品牌紫 #5B5BD6，浅色主题） */
+page {
+  --brand: #5B5BD6;
+  --brand-soft: #EEF0FF;
+  --ink: #1F2437;
+  --ink2: #5A6178;
+  --line: #E6E9F2;
+  --ok: #1F9D6B;
+  --ok-bg: #E7F7F0;
+  --warn: #C98A12;
+  --warn-bg: #FDF3DC;
+  --risk: #D94A4A;
+  --risk-bg: #FDECEC;
+  background: #F6F7FB;
+  color: #1F2437;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+.wrap { padding: 24rpx; }
+.card {
+  background: #fff;
+  border: 1rpx solid #E6E9F2;
+  border-radius: 20rpx;
+  padding: 26rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 18rpx rgba(31,36,55,.04);
+}
+.card-title {
+  font-size: 30rpx; font-weight: 600; color: #1F2437;
+  margin-bottom: 16rpx; display: flex; align-items: center; gap: 12rpx;
+}
+.card-title .bar { width: 8rpx; height: 30rpx; border-radius: 4rpx; background: #5B5BD6; }
+.hero {
+  background: linear-gradient(135deg, #4B4BC4, #5B5BD6 55%, #7C7CF0);
+  color: #fff; border-radius: 20rpx; padding: 30rpx; margin-bottom: 20rpx;
+}
+.hero .h1 { font-size: 40rpx; font-weight: 700; }
+.hero .sub { font-size: 24rpx; opacity: .9; margin-top: 8rpx; }
+.row { display: flex; align-items: center; gap: 16rpx; }
+.row.between { justify-content: space-between; }
+.col { display: flex; flex-direction: column; }
+.flex1 { flex: 1; }
+.muted { color: #5A6178; font-size: 24rpx; }
+.small { font-size: 22rpx; }
+.strong { font-weight: 600; }
+.tag {
+  display: inline-block; padding: 4rpx 14rpx; border-radius: 99rpx;
+  font-size: 20rpx; font-weight: 600; line-height: 1.5;
+}
+.tag.ok { color: #1F9D6B; background: #E7F7F0; }
+.tag.warn { color: #C98A12; background: #FDF3DC; }
+.tag.risk { color: #D94A4A; background: #FDECEC; }
+.tag.brand { color: #5B5BD6; background: #EEF0FF; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 18rpx 28rpx; border-radius: 14rpx; font-size: 28rpx;
+  font-weight: 600; border: none; line-height: 1.2;
+}
+.btn.primary { background: #5B5BD6; color: #fff; }
+.btn.ghost { background: #EEF0FF; color: #5B5BD6; }
+.btn.plain { background: #F3F4F9; color: #1F2437; }
+.btn.sm { padding: 12rpx 20rpx; font-size: 24rpx; }
+.btn.block { width: 100%; }
+.btn::after { border: none; }
+.input, .picker {
+  background: #F8F9FD; border: 1rpx solid #E6E9F2; border-radius: 12rpx;
+  padding: 16rpx 20rpx; font-size: 28rpx; color: #1F2437; height: 76rpx;
+  box-sizing: border-box; display: flex; align-items: center;
+}
+.picker .ph { color: #A0A6BA; }
+.divider { height: 1rpx; background: #E6E9F2; margin: 18rpx 0; }
+.big-num { font-size: 56rpx; font-weight: 800; color: #5B5BD6; line-height: 1.2; }
+.empty {
+  text-align: center; color: #8A90A6; padding: 40rpx 20rpx; font-size: 26rpx;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; }
+.item-row {
+  padding: 18rpx 0; border-bottom: 1rpx solid #E6E9F2;
+}
+.item-row:last-child { border-bottom: none; }
+.k { color: #5A6178; font-size: 24rpx; }
+.v { color: #1F2437; font-size: 28rpx; font-weight: 500; }
+.loading { text-align: center; color: #8A90A6; padding: 30rpx; font-size: 24rpx; }
+.link { color: #5B5BD6; }
+.section-gap { height: 12rpx; }

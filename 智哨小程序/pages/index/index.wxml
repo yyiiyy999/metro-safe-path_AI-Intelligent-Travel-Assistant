@@ -1,0 +1,98 @@
+<view class="wrap">
+  <view class="hero">
+    <view class="h1">智哨出行</view>
+    <view class="sub">深夜也能安心回家 · 末班车安全决策助手</view>
+    <view class="row" style="margin-top:18rpx;gap:12rpx;flex-wrap:wrap">
+      <text class="tag" style="background:rgba(255,255,255,.18);color:#fff">{{wxChip}}</text>
+      <text class="tag" style="background:rgba(255,255,255,.18);color:#fff">{{svcChip}}</text>
+    </view>
+  </view>
+
+  <!-- 快捷 OD 查询 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>查末班车 / 规划路线</view>
+    <view class="row" style="gap:16rpx">
+      <picker mode="selector" range="{{stations}}" value="{{fromIdx}}" bindchange="onFrom" class="picker flex1">
+        <view class="{{from ? '' : 'ph'}}">{{from || '出发站'}}</view>
+      </picker>
+      <text class="strong" style="color:#5B5BD6">→</text>
+      <picker mode="selector" range="{{stations}}" value="{{toIdx}}" bindchange="onTo" class="picker flex1">
+        <view class="{{to ? '' : 'ph'}}">{{to || '到达站'}}</view>
+      </picker>
+    </view>
+    <view class="row" style="margin-top:16rpx;gap:16rpx">
+      <picker mode="time" value="{{time}}" bindchange="onTime" class="picker flex1">
+        <view>出发时刻 {{time}}</view>
+      </picker>
+      <button class="btn primary" style="flex:1" bindtap="goLast">查末班车</button>
+    </view>
+    <view class="row" style="margin-top:14rpx;gap:12rpx">
+      <button class="btn ghost sm flex1" bindtap="goPlan">多方案对比</button>
+      <button class="btn plain sm flex1" bindtap="goFare">票价估算</button>
+      <button class="btn plain sm flex1" bindtap="goStation">站点详情</button>
+    </view>
+  </view>
+
+  <!-- 赶车成功率仪表盘 -->
+  <view class="card" wx:if="{{pred}}">
+    <view class="card-title"><view class="bar"></view>赶车成功率预测 · S1</view>
+    <view class="row between">
+      <view>
+        <view class="big-num">{{predPct}}</view>
+        <view class="muted small">{{pred.levelLabel}} · {{pred.modelVersion}}</view>
+      </view>
+      <view class="col" style="align-items:flex-end">
+        <text class="tag {{pred.level==='high'?'ok':(pred.level==='low'?'risk':'warn')}}">{{pred.levelLabel}}</text>
+        <text class="muted small" style="margin-top:8rpx">最佳出发 {{pred.optimalDeparture}}</text>
+      </view>
+    </view>
+    <view class="muted small" style="margin-top:12rpx">{{pred.advice}}</view>
+    <view class="row" style="margin-top:16rpx;gap:12rpx">
+      <button class="btn ghost sm flex1" data-result="caught" bindtap="feedback">赶上了</button>
+      <button class="btn plain sm flex1" data-result="missed" bindtap="feedback">没赶上</button>
+    </view>
+    <view class="muted small" wx:if="{{fbState}}" style="margin-top:10rpx">{{fbState}}</view>
+  </view>
+
+  <!-- 问一问 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>问一问 · AI 出行助手</view>
+    <view class="row" style="gap:12rpx">
+      <input class="input flex1" placeholder="如：春熙路到犀浦末班车几点" value="{{askQ}}" bindinput="onAskInput" confirm-type="search" bindconfirm="doAsk" />
+      <button class="btn primary sm" bindtap="doAsk">提问</button>
+    </view>
+    <view class="divider" wx:if="{{askResult}}"></view>
+    <view wx:if="{{askResult}}" class="ask-box">
+      <view class="muted small">意图：{{askIntent}} · 引擎：{{askEngine}}</view>
+      <view style="margin-top:10rpx">{{askResult}}</view>
+      <button class="btn ghost sm" style="margin-top:14rpx" bindtap="goChat">进入完整对话</button>
+    </view>
+  </view>
+
+  <!-- 运营公告 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>运营公告
+      <text class="tag brand" style="margin-left:auto">官网实时</text>
+    </view>
+    <view wx:if="{{announcements.length===0}}" class="empty">暂无公告</view>
+    <view wx:for="{{announcements}}" wx:key="title" class="item-row">
+      <view class="row between">
+        <text class="v strong">{{item.title}}</text>
+        <text class="muted small">{{item.date}}</text>
+      </view>
+      <view class="muted small" style="margin-top:6rpx">{{item.summary}}</view>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>更多功能</view>
+    <view class="grid2">
+      <button class="btn plain" bindtap="goDigest">信息聚合</button>
+      <button class="btn plain" bindtap="goAround">周边 / 失物</button>
+      <button class="btn plain" bindtap="goLast">登车窗口</button>
+      <button class="btn plain" bindtap="goMe">我的 / 提醒</button>
+    </view>
+  </view>
+  <view class="muted small" style="text-align:center;padding:20rpx">数据来自成都地铁 GTFS 时刻表 · 以官方实时信息为准</view>
+</view>

@@ -1,0 +1,2 @@
+.stat-box { background: #F8F9FD; border-radius: 12rpx; padding: 18rpx; text-align: center; }
+.stat-box .big-num { font-size: 42rpx; }

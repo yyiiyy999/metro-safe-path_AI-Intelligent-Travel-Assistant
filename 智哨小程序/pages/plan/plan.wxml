@@ -1,0 +1,68 @@
+<view class="wrap">
+  <view class="card">
+    <view class="card-title"><view class="bar"></view>输入起终点</view>
+    <view class="row" style="gap:16rpx">
+      <picker mode="selector" range="{{stations}}" value="{{fromIdx}}" bindchange="onFrom" class="picker flex1">
+        <view class="{{from ? '' : 'ph'}}">{{from || '出发站'}}</view>
+      </picker>
+      <text class="strong" style="color:#5B5BD6">→</text>
+      <picker mode="selector" range="{{stations}}" value="{{toIdx}}" bindchange="onTo" class="picker flex1">
+        <view class="{{to ? '' : 'ph'}}">{{to || '到达站'}}</view>
+      </picker>
+    </view>
+    <view class="row" style="margin-top:16rpx;gap:16rpx">
+      <picker mode="time" value="{{atTime}}" bindchange="onTime" class="picker flex1">
+        <view>计划时刻 {{atTime}}</view>
+      </picker>
+      <button class="btn primary" style="flex:1" bindtap="search">查询方案</button>
+    </view>
+    <view class="row" style="margin-top:14rpx;gap:12rpx">
+      <button class="btn ghost sm flex1" bindtap="calcFare">票价估算</button>
+      <button class="btn plain sm flex1" bindtap="goLast">末班反推</button>
+    </view>
+  </view>
+
+  <!-- 票价 -->
+  <view class="card" wx:if="{{fare}}">
+    <view class="card-title"><view class="bar"></view>票价估算</view>
+    <view class="row between">
+      <view><text class="big-num">¥{{fare.fee}}</text><text class="muted small"> · {{fare.stations}} 站 / {{fare.km}} km</text></view>
+      <text class="tag warn">{{fare.basis}}</text>
+    </view>
+    <view class="muted small" style="margin-top:10rpx">{{fare.note}}</view>
+  </view>
+
+  <!-- 多方案对比 -->
+  <view class="card" wx:if="{{options.length}}">
+    <view class="card-title"><view class="bar"></view>出行偏好方案对比
+      <text class="tag brand" style="margin-left:auto">{{modeLabel}}</text>
+    </view>
+    <view class="row" style="gap:10rpx;flex-wrap:wrap;margin-bottom:16rpx">
+      <button wx:for="{{modes}}" wx:key="key" class="btn sm {{item.current?'ghost':'plain'}}" data-mode="{{item.key}}" bindtap="switchMode">{{item.label}}</button>
+    </view>
+    <view wx:for="{{options}}" wx:key="id" class="opt" bindtap="toggleOpt" data-idx="{{index}}">
+      <view class="row between">
+        <view>
+          <text class="v strong">{{item.latestDeparture}} 发车</text>
+          <text class="muted small"> · 到达 {{item.arriveDestination}} · {{item.totalMin}} 分钟</text>
+        </view>
+        <text class="tag {{item.transferCount==0?'ok':'warn'}}">换乘 {{item.transferCount}} 次</text>
+      </view>
+      <view class="muted small" style="margin-top:8rpx" wx:if="{{item.viaLine || item.transferStation}}">
+        经 {{item.transferStation || item.via}} · {{item.viaLine || ''}}
+      </view>
+      <view wx:if="{{expandIdx===index}}" class="opt-detail">
+        <view class="divider"></view>
+        <view class="k">拥挤度：{{item.crowd.index}}（{{item.crowd.level || ''}}）</view>
+        <view class="k" wx:if="{{item.stops && item.stops.length}}">沿途停靠（{{item.stops.length}} 站）：</view>
+        <view class="small muted" wx:if="{{item.stops && item.stops.length}}">
+          {{item.stopsText}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">正在计算方案…</view>
+  <view wx:if="{{!loading && !options.length && !fare}}" class="empty">选择站名后点「查询方案」或「票价估算」</view>
+  <view class="muted small" style="text-align:center;padding:20rpx">所有候选项均经过车次级载客校验 · 时刻与票价以官方为准</view>
+</view>
