@@ -2,6 +2,7 @@ package com.metrosafepath.service;
 
 import com.metrosafepath.mapper.RideFeedbackMapper;
 import com.metrosafepath.model.entity.QueryLog;
+import com.metrosafepath.model.entity.TripFeature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -194,6 +195,11 @@ public class PredictionService {
         out.put("lastUpdated", st.trainedAt.format(TS));
         out.put("coldStart", st.coldStart);
         out.put("evalMethod", st.evalMethod);
+        // 准点率真实派生口径：按线路聚合 trip_features 发车间隔稳定性，无该线数据用全网平均
+        LinePunct lp = linePunct();
+        out.put("linePunctuality", lp.byLine);
+        out.put("networkPunctuality", round(lp.networkAvg, 4));
+        out.put("punctualityBasis", "DERIVED");
         out.put("basis", "DERIVED");
         out.put("basisNote", "realSamples 为真实乘车反馈（REAL）；derivedSamples 由 GTFS 时刻表车次特征派生"
                 + "（DERIVED/SIMULATED，非编造用户反馈）；auc/ece 在留出验证集上评估，并按线路/时段分层输出；"
@@ -354,11 +360,10 @@ public class PredictionService {
      */
     private Features featuresOf(String from, String to, String date, String calendar,
                                 int atMin, String deviceId) {
-        double[] lk = lookupSlack(from, to, date, calendar, atMin);
-        double slack = Math.max(-20, Math.min(60, lk[0]));
-        int transfer = (int) lk[1];
-        int h = CrowdModel.hash(from + "|" + to + "|" + str(date));
-        double punctuality = 0.86 + ((h / 13) % 13) / 100.0;   // 0.86–0.98，DERIVED
+        SlackInfo lk = lookupSlack(from, to, date, calendar, atMin);
+        double slack = Math.max(-20, Math.min(60, lk.slack));
+        int transfer = lk.transfer;
+        double punctuality = punctualityOf(lk.lineNum);   // 真实派生：来自 trip_features 发车间隔稳定性
         double weather = weatherSeverity(currentWeatherCode());
         int minute = Math.floorMod(atMin, 1440);
         double crowd = crowdModel.value(from, minute, 1) / 100.0;
@@ -381,7 +386,7 @@ public class PredictionService {
      * 末班车余量与换乘次数：单段用 lastTrain 的 depMin，跨线用 journey 的 latestDepartureMin。
      * 任何异常都降级为固定余量，绝不让预测接口因数据问题 500。
      */
-    private double[] lookupSlack(String from, String to, String date, String calendar, int atMin) {
+    private SlackInfo lookupSlack(String from, String to, String date, String calendar, int atMin) {
         try {
             TripService.QueryContext ctx = tripService.resolveContext(date, calendar);
             Map<String, Object> lt = tripService.lastTrain(from, to, null, ctx);
@@ -393,7 +398,7 @@ public class PredictionService {
                         dep = parseAtTime(String.valueOf(last.get("depTime")));
                     }
                     if (dep != null) {
-                        return new double[]{dep - atMin, 0};
+                        return new SlackInfo(dep - atMin, 0, lineNumOfLastTrain(lt));
                     }
                 }
             }
@@ -409,13 +414,112 @@ public class PredictionService {
                     tc = str(best.get("transferStation")).contains("→") ? 2 : 1;
                 }
                 if (dep != null) {
-                    return new double[]{dep - atMin, tc};
+                    return new SlackInfo(dep - atMin, tc, lineNumOfJourney(j));
                 }
             }
         } catch (Exception e) {
             log.debug("[预测] 末班车余量推演失败，降级固定余量: {}", e.getMessage());
         }
-        return new double[]{8, 1};
+        return new SlackInfo(8, 1, null);
+    }
+
+    private static String lineNumOfLastTrain(Map<String, Object> lt) {
+        Map<String, Object> line = asMap(lt.get("line"));
+        return line == null ? null : str(line.get("num"));
+    }
+
+    private static String lineNumOfJourney(Map<String, Object> j) {
+        Object segs = j.get("segs");
+        if (segs instanceof List && !((List<?>) segs).isEmpty()) {
+            Object first = ((List<?>) segs).get(0);
+            if (first instanceof Map) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> seg = asMap(((Map<String, Object>) first).get("seg"));
+                Map<String, Object> line = seg == null ? null : asMap(seg.get("line"));
+                if (line != null) {
+                    return str(line.get("num"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** 余量查询结果 */
+    private static final class SlackInfo {
+        final double slack;
+        final int transfer;
+        final String lineNum;
+
+        SlackInfo(double slack, int transfer, String lineNum) {
+            this.slack = slack;
+            this.transfer = transfer;
+            this.lineNum = lineNum;
+        }
+    }
+
+    // ============================================================ 准点率（真实派生）
+    // 线路准点率不再用哈希占位：从 trip_features 的发车间隔标准差（interval_std）聚合到线路，
+    // 间隔越稳准点率越高；无该线路数据时用全网平均。basis=DERIVED（非实时到站数据）。
+
+    /** 线路准点率表（缓存） */
+    private static final class LinePunct {
+        final Map<String, Double> byLine;
+        final double networkAvg;
+
+        LinePunct(Map<String, Double> byLine, double networkAvg) {
+            this.byLine = byLine;
+            this.networkAvg = networkAvg;
+        }
+    }
+
+    private volatile LinePunct linePunct;
+
+    private double punctualityOf(String lineNum) {
+        LinePunct p = linePunct();
+        Double v = lineNum == null ? null : p.byLine.get(lineNum);
+        return v == null ? p.networkAvg : v;
+    }
+
+    private LinePunct linePunct() {
+        LinePunct p = linePunct;
+        if (p != null) {
+            return p;
+        }
+        synchronized (this) {
+            if (linePunct != null) {
+                return linePunct;
+            }
+            Map<String, double[]> acc = new LinkedHashMap<>();
+            try {
+                List<TripFeature> feats = tripFeatureMapper.findAll();
+                if (feats != null) {
+                    for (TripFeature tf : feats) {
+                        if (tf.getIntervalStd() == null) {
+                            continue;
+                        }
+                        String line = lineOf(tf.getTripId());
+                        double[] a = acc.computeIfAbsent(line, k -> new double[2]);
+                        a[0] += tf.getIntervalStd().doubleValue();
+                        a[1] += 1;
+                    }
+                }
+            } catch (Exception ignored) {
+                // trip_features 不可用时用默认全网平均 0.90
+            }
+            Map<String, Double> m = new LinkedHashMap<>();
+            double sum = 0;
+            int n = 0;
+            for (Map.Entry<String, double[]> e : acc.entrySet()) {
+                double std = e.getValue()[0] / e.getValue()[1];
+                double v = clamp(0.98 - Math.min(0.12, std / 100.0), 0.82, 0.98);
+                m.put(e.getKey(), v);
+                sum += v;
+                n++;
+            }
+            LinePunct lp = new LinePunct(m, n == 0 ? 0.90 : sum / n);
+            linePunct = lp;
+            return lp;
+        }
     }
 
     /** 用户历史命中率：按 deviceId 统计 caught 占比；无数据取 0.5 */
@@ -941,7 +1045,7 @@ public class PredictionService {
             // 余量由当时给出的登车概率反推等效分钟，并叠加站名哈希抖动（确定性）
             double slack = 2 + (pBoard >= 0 ? pBoard * 15 : (h % 8)) + (h % 6);
             int transfer = (h / 7) % 3;
-            double punctuality = 0.86 + ((h / 13) % 13) / 100.0;
+            double punctuality = punctualityOf(lineOf(str(r.get("tripId"))));
             int minute = Math.floorMod(h, 1440);
             double crowd = crowdModel.value(from, minute, 1) / 100.0;
 
@@ -1046,7 +1150,7 @@ public class PredictionService {
             double slack = -2 + (hour % 3);          // 未查到末班 → 紧/负余量
             int transfer = ("transfer".equalsIgnoreCase(q.getResultType())
                     || "cross".equalsIgnoreCase(q.getLine())) ? 1 : 0;
-            double punctuality = 0.86 + ((hour / 13) % 13) / 100.0;
+            double punctuality = punctualityOf(lineOf(str(q.getLine())));
             double crowd = crowdModel.value(from, minute, 1) / 100.0;
             double history = 0.5;                    // 弱样本无个体历史
             double[] x = {

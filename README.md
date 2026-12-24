@@ -48,6 +48,7 @@
 | 运营事件 overlay | 新增 `GET /api/operation/events`：解析官网公告标题/摘要里的延时/加开/停运/临时调整，`/api/latest-departure` 响应带 `operationOverlay`（basis=ANNOUNCEMENT，不伪造实时时刻，以官网原文为准）。 |
 | 到站打卡半自动反馈 | 新增 `POST /api/feedback/checkin`：提醒卡片「到站打卡 / 没赶上」一键回填真实结果，降低反馈摩擦、加快样本积累（数据飞轮）。 |
 | 模型校准优化（深夜分层去偏 + 查询日志弱监督） | S1 成功率模型新增：按时段（早高峰/平峰/晚高峰/深夜）的残差收缩校正（`periodOffsets`，样本越少压得越轻），并用"夜间未查到可达末班车"的查询日志作弱负样本（`queryLogSamples`），压制深夜系统性高估。 |
+| 准点率真实派生 | 线路准点率从 `trip_features` 发车间隔标准差（`interval_std`）聚合派生（间隔越稳越准点，`basis=DERIVED`），替换原哈希占位；`/api/predict/model-status` 暴露 `linePunctuality` / `networkPunctuality`。 |
 
 ## 说明
 
